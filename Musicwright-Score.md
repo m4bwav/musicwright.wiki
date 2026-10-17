@@ -1,0 +1,25 @@
+`musicwright-score` writes music to picture: spotting a cut, choosing a tempo so hits land on beats, rendering movements with their own mood and key and joining them on the hit points, one continuous score instead of music per shot, shaping loudness to the scenes, ducking under dialogue, temp tracks and delivery loudness. It runs `mw.py join`, `duck`, `edit` and `master`.
+
+## When it starts
+
+"score this video", "music for my short film", "the music cuts abruptly between scenes", "make it build to the reveal", "duck the music under the voice", "refresh musicwright-score". Sound design and dialogue belong to a film plugin; when one owns the mix, this skill delivers the music stem it asks for.
+
+## The steps
+
+1. Spot the cut: a cue list in `brief.md` with each cue's start and end in seconds, its purpose, the hits it must land and what it must not do. Cue names 1M1, 1M2. Entries and exits matter as much as content.
+2. One score, in movements: one continuous score under the whole cut, because per-shot music re-attacks at every cut. A cue that travels (dread, dawn, triumph) is rendered as movements, each with its own caption, key and length a few seconds longer than its slot. Tempo for hits: bpm = 60 x beats / seconds between hits (16 beats in 7.5 s = 128 bpm); a hit may land within one frame (42 ms at 24 fps).
+3. Assemble: `mw.py join m1 m2 m3 --lengths 24,10,12 --xfade 2 --fade-out 1.5 --out out/score.wav`. Each part holds its length, then crossfades into the next; `crossfade_centres_s` lists the hit points ([Commands](Commands#join)).
+4. Sit it under the picture: duck 6 to 12 dB while people speak (attack 30 to 80 ms, release 250 to 700 ms) with `mw.py duck`, which remuxes when the output is a video. Then master to `web-video` (-16 LUFS, -1.5 dBTP) or `broadcast`.
+5. Hand over the score, the cue list with hit times, the numbers and what nobody has listened to yet; record the director's notes as verdicts.
+
+## What `duck` writes
+
+The output is the ducked music mixed with the `--under` audio, not a music stem: when the output is a video, the video stream is copied and the new mix replaces its sound. In the run on [Commands](Commands#duck), a 46-second score ducked under a 20-second dialogue file came out 20 seconds long. Keep the plain score file as the stem the skill's rules ask for, and duck a copy for review ([Errors and edge cases](Errors-and-Edge-Cases#duck-length-and-mix)).
+
+## Rules
+
+- Temp tracks guide pace and mood only: analyse them (tempo, key, instruments, density, swells) and write a caption from that. Never upload someone else's music as a reference.
+- Never name a living composer or artist in a prompt.
+- Keep the music stem separate from the mix.
+
+Files: `skills/musicwright-score/references/spotting.md` (spotting notes, hit maths, frame rates, ducking numbers, temp-track analysis). Maintenance: tier `moderate` (next check due 2026-11-16); 6 eval cases, no run recorded.

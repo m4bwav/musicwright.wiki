@@ -1,0 +1,40 @@
+`mw.py` reads two data files in the hub's `references/` folder: `recipes.json` (named generation settings for `gen`) and `loudness.json` (delivery targets for `master`). Both carry a source for every number. The repository's rule (AGENTS.md): a recipe is added only after a listener kept a take made with it, and a loudness number changes only with a source.
+
+## Generation recipes
+
+| Recipe | Route | Model and licence | Use | Key settings | Timing noted in the file |
+|---|---|---|---|---|---|
+| `acestep-xl-sft` (default) | ComfyUI | ACE-Step 1.5 XL SFT (MIT) | instrumentals from 30 s to 4 min: game beds, themes, solos, film movements | cfg 4.5, 50 steps, `er_sde` / `linear_quadratic`, shift 3, 1.7B planner, LM cfg 2, temperature 0.85, top-p 0.9 | about 80 to 100 s per 180 s track on a 16 GB card once loaded; peaks about 12.9 GB VRAM |
+| `acestep-xl-sft-classic` | ComfyUI | ACE-Step 1.5 XL SFT (MIT) | the ComfyUI template's defaults: firmer adherence, harsher top end; try when 4.5 drifts off the caption | cfg 7, 50 steps, `euler` / `simple`, shift 3, 4B planner | 10-minute tracks in about 9.5 to 10 minutes on a 16 GB card |
+| `minimax-music3` | ComfyUI | MiniMax Music 3 (MiniMax-Music3 Community License: free commercial use under USD 20M yearly revenue, show "MiniMax-Music3" in the product, disclose AI output) | a second opinion for songs and long instrumentals | cfg 1.7, 30 steps, `euler` / `simple`, LM cfg 2, top-k 50, duration padded x1.2, at most 340 s | 3 to 7 min per take; takes came back shorter than asked (98 to 170 s for 180 to 195 s); one 240 s request hung over an hour |
+| `acestep-rest` | ACE-Step REST server | ACE-Step 1.5 2B turbo with the 5Hz LM planner (MIT) | fast drafts, and the tasks ComfyUI core lacks (cover, repaint, extend, extract) | WAV, `thinking` on | a 60 s take in about 22 s warm, 120 s in 31 s; the first request after a server start loads models for about 2.5 min |
+
+Where the numbers came from, as each recipe's `source` says:
+
+- `acestep-xl-sft`: listener-approved batches in 2026-08 (bright melodic electronica with flute leads). cfg 7 sounded harsh to that listener and cfg 4.5 did not. The 1.7B planner fits beside the 10 GB model on a 16 GB card far better than the 4B one.
+- `acestep-xl-sft-classic`: ComfyUI's ACE-Step 1.5 XL template, used for long-form and short film cues from 2026-08 to 2026-10.
+- `minimax-music3`: ComfyUI's `audio_minimax_music_3` template, from an album attempt in 2026-08. No listener ever judged the quality.
+- `acestep-rest`: measured on 2026-09-12 and 2026-10-12 on a 16 GB RTX 5060 Ti.
+
+The README lists the MiniMax Music 3 timings among the things not yet verified, and the project's handoff notes add the MiniMax and REST recipes run through `mw.py gen`.
+
+### Overriding a recipe
+
+On the ComfyUI recipes, `--cfg`, `--steps`, `--sampler`, `--scheduler` and `--shift` replace those settings, `--planner` replaces the ACE-Step planner file (`clip2`), and `--set '{"key": value}'` replaces any parameter by name, for example `{"temperature":1.0}` or `{"lm_cfg":3}`. A named option beats the same key in `--set`. The merged settings are printed as `params` and stored with every take in the ledger. The REST recipe takes none of these. [Commands](Commands#gen) shows each override in a dry-run graph.
+
+## Loudness presets
+
+| Preset | LUFS | True peak (dBTP) | Note in `loudness.json` |
+|---|---|---|---|
+| `streaming` | -14 | -1.0 | Spotify normalises to -14 LUFS; keep the true peak below -1 dBTP (-2 if the master is louder than -14). YouTube turns loud tracks down to about -14. |
+| `apple` | -16 | -1.0 | Apple Sound Check at about -16 LUFS (secondary sources); AES TD1008 also suggests -16 for music streams. |
+| `web-video` | -16 | -1.5 | a music bed or score under web video; one level for every cue in a film. |
+| `game-music` | -18 | -1.0 | music assets for a game, mastered consistently below the full mix; balance in the engine mixer. |
+| `game-console-mix` | -24 | -1.0 | Sony ASWG / IESD whole-mix target (±2 LU over a long capture), for the final game mix, not a single music file. |
+| `game-mobile-mix` | -18 | -1.0 | handheld and mobile whole-mix target; sources disagree (-18 or -16). |
+| `broadcast` | -23 | -1.0 | EBU R128 v5.0 (Nov 2023): -23 LUFS ±0.5 LU. |
+| `broadcast-us` | -24 | -2.0 | ATSC A/85: -24 LKFS ±2. |
+
+The file says the targets were checked on 2026-10-17 (musicwright-produce RESEARCH.md, R-213). Game targets apply to the whole game mix: master every music asset of one game to one level and balance against sound effects in the engine.
+
+`new` picks a default preset from the project's use: `game-music` for `game-loop` and `game-cue`, `web-video` for `film-cue`, `streaming` for `listening` and `song`. `master` defaults to `streaming`. `--lufs` and `--tp` override a preset's numbers, and `--lra` (default 11) sets loudnorm's loudness-range target. Results on a real file are on [Commands](Commands#master); the "dynamic" fallback is on [Errors and edge cases](Errors-and-Edge-Cases#master-says-dynamic).
