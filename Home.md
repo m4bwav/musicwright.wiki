@@ -1,6 +1,6 @@
 # musicwright
 
-musicwright lets an AI agent make music with you: generate takes with local or hosted AI models, judge takes it cannot hear, finish them to a loudness target, cut seamless game loops, fit a score to a film cut, and remember what you liked. It is seven agent skills plus one command-line tool, `mw.py`, written in standard-library Python on top of ffmpeg, which prints one JSON object per command. It is not a music model, a DAW or an MCP server. The models run in your ComfyUI, the ACE-Step REST server or a hosted API, and you listen and decide.
+musicwright lets an AI agent make music with you: generate takes with local or hosted AI models, judge takes it cannot hear, check a mix and compare takes at one loudness, finish them to a loudness target, cut seamless game loops, fit a score to a film cut, layer a part over a kept take, play notation and tabs and write recordings down, and remember what you liked. It is seven agent skills plus one command-line tool, `mw.py`, written in standard-library Python on top of ffmpeg, which prints one JSON object per command. It is not a music model, a DAW or an MCP server. The models run in your ComfyUI, the ACE-Step REST server or a hosted API, and you listen and decide.
 
 The rule running through it: the agent cannot listen, so it reports what numbers and a picture show. Here `measure` reads two stand-in files: one went quiet for its last 6 seconds, the other was clipped flat at full scale.
 
@@ -60,17 +60,17 @@ The `[exit 0]` line is the exit code, added by the run that produced the output;
 
 - [Getting started](Getting-Started): install the plugin or the skills, what `mw.py` needs, `doctor`, the first commands.
 - The skills, one page each: [the hub](Musicwright-Hub), [generate](Musicwright-Generate), [compose](Musicwright-Compose), [produce](Musicwright-Produce), [game](Musicwright-Game), [score](Musicwright-Score), [curate](Musicwright-Curate).
-- [Commands](Commands): every `mw.py` command and option with real output.
-- [Recipes and loudness presets](Recipes-and-Loudness-Presets): the four generation recipes, the eight loudness presets, overriding them.
+- [Commands](Commands): all 25 `mw.py` commands and their options with real output.
+- [Recipes and loudness presets](Recipes-and-Loudness-Presets): the five generation recipes, the eight loudness presets, overriding them.
 - [The project contract and studio](The-Project-Contract-and-Studio): the project folder, `music.json`, the ledger and the private studio other plugins and later sessions read.
-- [Workflows](Workflows): a game loop, a film score under dialogue and a finished download, end to end.
+- [Workflows](Workflows): a game loop, a film score under dialogue, a finished download and choosing between takes, end to end.
 - [Errors and edge cases](Errors-and-Edge-Cases): every error a run showed, exit codes, and the behaviour the README does not mention.
 - [FAQ](FAQ): listening, licences, Suno and Udio, game loops in Unity, GPUs, privacy.
-- [Versions and upgrading](Versions-and-Upgrading): what has been released and what changed.
+- [Versions and upgrading](Versions-and-Upgrading): the releases, what changed in each, and what to check when you upgrade.
 - [Development](Development): the checks, the tests, CI and how a release is made.
 
-Elsewhere: the [README](https://github.com/m4bwav/musicwright#readme), the [CHANGELOG](https://github.com/m4bwav/musicwright/blob/main/CHANGELOG.md), the [research notes](https://github.com/m4bwav/musicwright/blob/main/ai-docs/research/index.md) and the [issues](https://github.com/m4bwav/musicwright/issues). The plugin is version 0.1.0; no release has been tagged yet, so these pages describe the `main` branch as of 2026-10-17 (commit 62231a9).
+Elsewhere: the [README](https://github.com/m4bwav/musicwright#readme), the [CHANGELOG](https://github.com/m4bwav/musicwright/blob/main/CHANGELOG.md), the [research notes](https://github.com/m4bwav/musicwright/blob/main/ai-docs/research/index.md) and the [issues](https://github.com/m4bwav/musicwright/issues). These pages describe release 0.1.1 (tag `v0.1.1`, commit 2e5052d, 2026-10-23).
 
 ## How the examples on these pages were made
 
-Every command on these pages was run on 2026-10-17 from a fresh clone of `main` (62231a9), in an empty scratch folder, on Linux (Ubuntu under WSL 2, Python 3.14.4, a static ffmpeg 7.0.2). The same program ran on Windows 11 (Python 3.14.6, ffmpeg 9.0.1) and printed the same numbers; only the path separators differed (`\` on Windows). Two outputs come from the Windows run only, and their pages say so: `doctor` against a local ComfyUI, and `analyze` with librosa. The audio is synthetic: the repository's test fixtures (`tests/fixtures/`, 22.05 kHz tones) and stand-in takes made with ffmpeg, shown on [Workflows](Workflows#a-stand-in-take). No take was generated with a model for these pages, and `gen` appears only with `--dry-run`. The scratch folder prints as `<work>`, the clone as `<plugin>`, and local timestamps as `<now>`.
+Every command on these pages was run on 2026-10-23 from a fresh clone of the `v0.1.1` tag (2e5052d), in an empty scratch folder, on Windows 11 (Python 3.14.6, ffmpeg 9.0.1, librosa 1.0.0) and on Linux (Ubuntu under WSL 2, Python 3.14.4, a static ffmpeg 7.0.2, no librosa). Apart from the versions `doctor` prints and the wording of one argparse message, the two runs printed the same output, with three exceptions: the path separators (`\` on Windows), `mixcheck` and `compare`, which stopped on that Linux ffmpeg for two files ([Errors](Errors-and-Edge-Cases#mixcheck-and-ffmpeg-70)), and the commands that need librosa. Most outputs come from the Linux run; the pages say where an output comes from the Windows run (`doctor` against a local ComfyUI, `analyze` and `transcribe` with librosa, `mixcheck` and `compare`). The audio is synthetic: the repository's test fixtures (`tests/fixtures/`: 8 kHz tones and two notation files) and stand-in takes made with ffmpeg, shown on [Workflows](Workflows#a-stand-in-take). No take was generated with a model for these pages, and `gen` appears only with `--dry-run`. `render` used its built-in synth (no FluidSynth on either machine). The scratch folder prints as `<work>`, the clone as `<plugin>`, and local timestamps as `<now>`.

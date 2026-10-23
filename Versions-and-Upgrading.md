@@ -1,19 +1,51 @@
-musicwright has no tagged release yet. The repository was created on 2026-10-17 with version 0.1.0 in `.claude-plugin/plugin.json` and `mw.py` (`mw.py --version` prints `0.1.0`), and the root CHANGELOG lists 0.1.0 as "unreleased". Installing from the marketplace takes the `main` branch as it is.
+musicwright is released as tags on GitHub. Each tag runs the release workflow, which attaches `musicwright-X.Y.Z.zip` (the skills with the README, LICENSE and SECURITY.md) to a [GitHub release](https://github.com/m4bwav/musicwright/releases). Installing from the marketplace takes the `main` branch as it is. `mw.py --version` prints the version, and every `music.json` records the version that made its folder.
 
-| Version | Date | State | What it holds |
+| Version | Date | Tag points at | What it holds |
 |---|---|---|---|
-| 0.1.0 | 2026-10-17 | on `main`, not tagged | the seven skills, `mw.py` with 15 commands, 4 recipes, 8 loudness presets, the checks and CI |
+| 0.1.1 | 2026-10-23 | 2e5052d (pull request #10) | 25 `mw.py` commands, 5 recipes, 8 loudness presets with an `lra_hint`, notation, mix checks, layering, the listening-check rulings and the bug fixes below |
+| 0.1.0 | 2026-10-17 | e22d9f9 (pull request #4) | the seven skills, `mw.py` with 15 commands, 4 recipes, 8 loudness presets, the checks and CI |
 
-## Changes on main since the first commit
+## 0.1.1 (2026-10-23)
 
-All on 2026-10-17, still version 0.1.0:
+From the root [CHANGELOG](https://github.com/m4bwav/musicwright/blob/main/CHANGELOG.md), with what these pages' runs showed.
 
-- 62231a9 (pull request #1): `loop` builds the crossfade on raw samples in Python instead of an ffmpeg `amix`/`concat` graph, which ffmpeg 6.1 refused; `join` names its `atrim` options; `.ogg` output falls back to ffmpeg's built-in Vorbis encoder when the build has no libvorbis (Homebrew's ffmpeg). Callers see the same options and fields. In these pages' runs, the seam numbers of the same loops moved slightly (ratio 0.87 to 0.85 on the 12-bar stand-in loop) and the OGG loop's seam ratio fell from 1.06 to 0.56.
-- 639a18c: the eval fixtures in `tests/fixtures/` were added to the repository.
-- 21220f2: the first commit, version 0.1.0.
+New commands, each on [Commands](Commands):
 
-## Upgrading
+- Listening checks: `mixcheck` (bands, peak-to-loudness, contour, stereo, flags), `compare` (a take beside a reference), `preview` (loudness-matched copies, `--blind`, `--as phone|quiet`), `monobass`.
+- Layering: `mix` (gain, offset, pan, `--shelves`, `--automate`, aligned stems), `pulse` (is there a beat), `answer` (does a part sit in the lead's rests), and `gen --task cover|repaint|lego|complete|extract` on the REST server with the new recipe `acestep-rest-lego`.
+- Notation: `render` (ABC, tab, MusicXML or MIDI to audio, `--check` with melody hints), `notate` (between the four), `transcribe` (a recording to notes with librosa's pyin or basic-pitch).
 
-Nothing to upgrade from yet. When a release is tagged, the release workflow attaches `musicwright-X.Y.Z.zip` to a GitHub release, and the [releases page](https://github.com/m4bwav/musicwright/releases) lists them. The project folder and the studio are designed to carry across versions: `contract.md` says fields are added, never renamed, and `music.json` records the version that made each folder.
+Changed commands:
 
-The root [CHANGELOG](https://github.com/m4bwav/musicwright/blob/main/CHANGELOG.md) has the plugin's versions; each skill's `CHANGELOG.md` has every change to that skill with its reason.
+- `analyze` adds tuning against A440, each later file's gap from the first, a repetition share and `--sections`, with the flags OFF-A440, DRIFT and TUNING-GAP. Tempo and key are unchanged (47.85 bpm and A major on the stand-in take, as in 0.1.0).
+- `master` adds `--peak` (gain only, no limiter), the preset's `lra_hint`, the name `custom` when only `--lufs` or `--tp` is given, and a dynamic-mode warning that no longer blames peaks on a source with no loudness range.
+- `duck` keeps the music's length when the key is shorter, adds `--stem`, and reports `returns` and `duration_s`.
+- `seam` reads the level jump as the median of 50 ms windows over half a second each side.
+- `gen` adds a scheme to a host given without `http://`, reports `filled_in` and `ignored`, creates `--out` only after checking the options and never on a dry run, and sends `--cfg`, `--steps`, `--shift` and `--set` on the REST route.
+- `new` refuses an unknown `--preset`; `verdict` fails on a missing file and records an unlogged take by its stem.
+- `master`, `edit`, `join`, `loop`, `duck` and `sheet` create a missing `--out` folder.
+
+The listening checks: the owner judged four blind pairs made with `preview --blind`, and they changed four rules before the release ([decision record](https://github.com/m4bwav/musicwright/blob/main/ai-docs/decisions/2026-10-23-listening-checks.md)). REPEATS was dropped as a flag (a bed at a share of 0.98 sounded less stuck than one at 0.13; the share is still reported). TUNING-GAP fires over 30 cents instead of 15 (a layer 27.6 cents off was heard as in tune). BRIGHT reads as a fatigue pointer (a take at -7.6 dB was slightly tiring, not harsh). Section tags that say who plays are kept in the generate skill but marked as not shown to help.
+
+The skills gained craft from two books (Oltheten, *Mixing With Impact*; DeSantis, *Making Music*) and the game skill builds cue lists from a level plan (after Rogers, *Level Up!*). The skill pages say what changed in each.
+
+## 0.1.0 (2026-10-17)
+
+The first release: seven skills, `mw.py` with 15 commands (doctor, new, gen, measure, sheet, master, edit, join, loop, seam, duck, analyze, verdict, ledger, note), four generation recipes, eight loudness presets, `tests/check_skills.py`, `tests/test_mw.py`, `scripts/budget.py` and CI on Ubuntu, macOS and Windows. This wiki's first version (2026-10-17) described `main` at 62231a9, three pull requests before the tag; between them the eval fixtures in `tests/fixtures/` were remade at 8 kHz, so `tone.wav` measured -13.5 LUFS then and -13.3 now.
+
+## Upgrading from 0.1.0
+
+Update the plugin (Claude Code's `/plugin` menu, or `git pull` in a plain-skills clone; the links stay valid). Nothing in a project folder or the studio needs converting: `contract.md` says fields are added, never renamed. What can change behaviour in a script or an agent that called 0.1.0:
+
+| If you relied on | 0.1.1 does |
+|---|---|
+| `master --lufs N` reporting `"preset": "streaming"` and writing `<name>_streaming.wav` | `"preset": "custom"`, `<name>_custom.wav`, `preset_note` and `lra_hint` null |
+| `duck` output being as long as the `--under` audio | an audio output keeps the music's length; a video output still ends with the video |
+| `seam`'s `level_jump_db` from the first and last 50 ms | the median over the first and last half second; the verdict can change ([Errors](Errors-and-Edge-Cases#seam-on-a-downbeat)) |
+| `verdict` accepting any path | a missing file that is not a logged take exits 1 |
+| verdict lines with `take` set to the file name with its extension | the stem; older lines keep their old value |
+| `new --preset <unknown>` writing the name | exits 1 |
+| `gen --dry-run` creating `--out` | creates nothing |
+| an `--out` folder that did not exist failing `master`, `edit`, `join`, `loop` or `duck` | the folder is created |
+
+Each skill's `CHANGELOG.md` has every change to that skill with its reason.

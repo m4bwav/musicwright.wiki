@@ -7,8 +7,8 @@ Its description names requests such as "make me a song", "a 1 minute flute solo"
 ## What it does
 
 1. The brief. It asks only what it cannot infer: the use (`game-loop`, `game-cue`, `film-cue`, `listening`, `song`), the length (and hit times for film, bars at a tempo for loops), the sound in words (genre, era, 3 to 5 instruments, 2 to 3 mood words, what must stay out), the destination and the licence needs. References are described in words, never by naming a living artist. `mw.py new` scaffolds the folder ([Commands](Commands#new)).
-2. The route. Generate (audio from a text brief), compose (notes first), produce (the audio exists), game, score or curate. Most requests run generate, then one of produce, game or score.
-3. The take loop. Render three takes by default with recorded seeds (`gen`), look before reporting (`sheet --measure`, then open the PNG), report the takes ranked with what the sheet shows and the numbers, say plainly that the agent has not heard them, record the listener's words with `verdict`, then change one knob at a time.
+2. The route. Generate (audio from a text brief), compose (notes first; since 0.1.1 also playing notation or tabs and transcribing a recording), produce (the audio exists), game, score or curate. Most requests run generate, then one of produce, game or score.
+3. The take loop. Render three takes by default with recorded seeds (`gen`), look before reporting (`sheet --measure`, then open the PNG), and add `mixcheck` for flags to listen for (`--lowest C4` catches a drone or bass under a solo). Report the takes ranked with what the sheet shows and the numbers, and say plainly that the agent has not heard them. Hand over loudness-matched copies rather than the raw takes (`preview`, `--blind` to hide which is which), record the listener's words with `verdict`, then change one knob at a time ([Workflows](Workflows#choosing-between-takes)).
 4. Finish and hand over. The chosen take goes to its finishing sibling; deliverables land in `out/` and are listed in `music.json` with model, licence, seed and disclosure line ([the contract](The-Project-Contract-and-Studio)).
 5. Keep what was learned through [curate](Musicwright-Curate), never only in the conversation.
 
@@ -33,6 +33,6 @@ Gotchas it carries: short renders often go quiet at the end (render longer, then
 
 ## Files
 
-`skills/musicwright/`: `SKILL.md`; `scripts/mw.py`; `references/cli.md` (every command), `listening.md` (sheets, the critique checklist, what to ask the listener), `contract.md` (the project folder for other plugins), `tools.md` (other skills, MCP servers and DAW bridges), `recipes.json` and `loudness.json` (the data `mw.py` reads, on [Recipes and loudness presets](Recipes-and-Loudness-Presets)).
+`skills/musicwright/`: `SKILL.md`; `scripts/mw.py`; `references/cli.md` (all 25 commands), `listening.md` (sheets, the critique checklist, what to ask the listener), `contract.md` (the project folder for other plugins), `tools.md` (other skills, MCP servers and DAW bridges), `recipes.json` and `loudness.json` (the data `mw.py` reads, on [Recipes and loudness presets](Recipes-and-Loudness-Presets)).
 
-Maintenance: tier `fast` (next research check due 2026-10-31). `evals/evals.json` holds 6 cases; `TESTS.md` records no run yet.
+Maintenance: tier `fast` (next research check due 2026-10-31). `evals/evals.json` holds 7 cases; `TESTS.md` records three runs (4/6 and 6/6 on 2026-10-17, 6/6 on 2026-10-23).

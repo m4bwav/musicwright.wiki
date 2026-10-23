@@ -2,11 +2,11 @@ Questions the README, the skills and the runs behind these pages raise, answered
 
 ## Can the agent hear the music?
 
-No. It reads numbers (`mw.py measure`: loudness, peaks, silences, clipping signs) and looks at a picture (`mw.py sheet`: a spectrogram and waveform per take). Those rule takes out: a render that went quiet, a drone under a solo, drums in an ambient bed, clipping. Only a listener says a take is good, and the skills tell the agent to say plainly that it has not heard the takes and never to write that one sounds good. Your verdict, in your words, goes into the ledger and your studio ([the hub](Musicwright-Hub)).
+No. It reads numbers (`mw.py measure`: loudness, peaks, silences, clipping signs) and looks at a picture (`mw.py sheet`: a spectrogram and waveform per take). Since 0.1.1 it also reads `mw.py mixcheck` (band balance, peak-to-loudness, stereo and low-end width, a part below the instrument's range) and, with librosa, `mw.py analyze` (tuning and repetition). Those rule takes out: a render that went quiet, a drone under a solo, drums in an ambient bed, clipping, a layer out of tune with the lead. Only a listener says a take is good, and the skills tell the agent to say plainly that it has not heard the takes and never to write that one sounds good. Your verdict, in your words, goes into the ledger and your studio ([the hub](Musicwright-Hub)).
 
 ## What do I need to generate music locally?
 
-ComfyUI with the ACE-Step 1.5 XL weights (or MiniMax Music 3), or the ACE-Step REST server. The recipes record ACE-Step XL peaking at about 12.9 GB of VRAM on a 16 GB card, and the REST server's 2B turbo model at about 10.4 GB, so the two should not run at once on one 16 GB card. `mw.py doctor` lists the music models each host has and the recipes that can run ([Getting started](Getting-Started#first-commands)). Without a GPU, the finishing commands (`measure`, `sheet`, `master`, `edit`, `join`, `loop`, `seam`, `duck`) still work on audio from anywhere, and hosted models (Lyria, ElevenLabs Music) are an option you pay for.
+ComfyUI with the ACE-Step 1.5 XL weights (or MiniMax Music 3), or the ACE-Step REST server. The recipes record ACE-Step XL peaking at about 12.9 GB of VRAM on a 16 GB card, and the REST server's 2B turbo model at about 10.4 GB, so the two should not run at once on one 16 GB card. `mw.py doctor` lists the music models each host has and the recipes that can run ([Getting started](Getting-Started#first-commands)). Without a GPU, the finishing and checking commands (`measure`, `sheet`, `mixcheck`, `compare`, `preview`, `master`, `edit`, `join`, `loop`, `seam`, `duck`, `mix`, `monobass`) and the notation commands still work on audio and scores from anywhere, and hosted models (Lyria, ElevenLabs Music) are an option you pay for.
 
 ## Who owns music made with these models?
 
@@ -42,6 +42,18 @@ The usual causes, from the game and produce skills: an MP3 in the chain (encoder
 
 Beat trackers often return half or double the tempo; `analyze` says so in its `note`. On the 96 bpm stand-in it returned 47.85 ([Commands](Commands#analyze)). Key estimates on modal or pentatonic music often name the relative major or minor. Set `--bpm` and `--key` from the brief when you know them, and use `analyze` on audio you did not make.
 
+## Why does the louder take always win?
+
+A listener hears the louder of two copies as better, even by a fraction of a dB (the produce skill cites Oltheten, *Mixing With Impact* 5.3). `mw.py preview` writes copies at one loudness, and `--blind` hides which take is which until the listener has ranked them ([Workflows](Workflows#choosing-between-takes)). The owner's own listening checks for 0.1.1 were made this way.
+
+## Two layers sound out of tune. Can it tell?
+
+`mw.py analyze lead.flac layer.flac` (librosa) reports each file's tuning against A440 and each later file's `cents_from_first`, and flags a gap over 30 cents (TUNING-GAP). The line was 15 cents until a listener heard a layer 27.6 cents off as in tune; where a gap becomes audible above 30 is untested ([Commands](Commands#analyze)).
+
+## Can it play my guitar tab or write down a melody?
+
+Yes, as sketches. `mw.py render` plays ABC, ASCII tab, MusicXML or MIDI (FluidSynth with a SoundFont when installed, otherwise a built-in synth), `notate` converts between them, and `transcribe` turns a recording into notes. Tabs carry no rhythm, so give the tempo and check the step `render` chose. In this wiki's run, a transcription of a rendered tune got the pitches and key right and split most notes in two, so treat it as a draft ([Commands](Commands#transcribe)). Guitar Pro files are not read; export MusicXML from MuseScore or TuxGuitar (from the project's handoff notes).
+
 ## Can I ask for music "in the style of" an artist?
 
 The skills never put a living artist's, band's or composer's name in a prompt, caption, recipe or example, even where a model allows it. They describe the style instead: instruments, tempo, era and production. Long-dead composers and historical styles are fine ("baroque"). They also never upload someone else's recording as a reference unless you say you hold the rights.
@@ -60,4 +72,4 @@ Each skill keeps its own research notes with dates and a schedule for checking t
 
 ## Will it disturb other jobs on a shared GPU?
 
-The skills tell the agent to run one GPU-heavy job at a time, queue behind other jobs (`doctor` and `gen` report the queue) and never cancel someone else's job. `gen` only submits and polls; it never cancels anything.
+The skills tell the agent to run one GPU-heavy job at a time, queue behind other jobs (`doctor` and `gen` report the queue) and never cancel someone else's job. `gen` only submits and polls; it never cancels anything. The REST server's base model for `acestep-rest-lego` peaked at 7.5 GB, per its recipe.

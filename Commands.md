@@ -1,6 +1,18 @@
-`mw.py` 0.1.0 has 15 commands. Every one prints exactly one JSON object on standard output, indented by one space. A failure prints `{"ok": false, "command": ..., "error": ...}` and exits 1; an argument error is printed by Python's argparse instead, as usage text on standard error with exit code 2 ([Errors](Errors-and-Edge-Cases#exit-codes)). Paths in `out`, `dir` and `sheet` fields are absolute; paths in `file` fields are as you typed them.
+`mw.py` 0.1.1 has 25 commands. Every one prints exactly one JSON object on standard output, indented by one space. A failure prints `{"ok": false, "command": ..., "error": ...}` and exits 1; an argument error is printed by Python's argparse instead, as usage text on standard error with exit code 2 ([Errors](Errors-and-Edge-Cases#exit-codes)). Paths in `out`, `dir` and `sheet` fields are absolute; paths in `file` fields are as you typed them.
 
-In the outputs below, `[exit N]` is the exit code, added by the program that ran the examples; `<work>` is the scratch folder they ran in. Most examples use the stand-in files described on [Workflows](Workflows#a-stand-in-take). The commands that write a file (`master`, `edit`, `join`, `loop`, `duck`) need the output's folder to exist; `new` makes `out/`, `takes/` and `sheets/` for you.
+In the outputs below, `[exit N]` is the exit code, added by the program that ran the examples; `<work>` is the scratch folder they ran in. Most examples use the stand-in files described on [Workflows](Workflows#a-stand-in-take). Since 0.1.1 every command that writes a file creates the output's folder when it is missing ([Errors](Errors-and-Edge-Cases#output-folders)).
+
+| Group | Commands |
+|---|---|
+| Set up | [doctor](#doctor), [new](#new) |
+| Generate | [gen](#gen) |
+| Measure and look | [measure](#measure), [sheet](#sheet), [mixcheck](#mixcheck), [compare](#compare), [analyze](#analyze), [pulse](#pulse), [answer](#answer) |
+| Listen fairly | [preview](#preview) |
+| Finish | [master](#master), [edit](#edit), [join](#join), [loop](#loop), [seam](#seam), [duck](#duck), [mix](#mix), [monobass](#monobass) |
+| Notation | [render](#render), [notate](#notate), [transcribe](#transcribe) |
+| Remember | [verdict](#verdict), [ledger](#ledger), [note](#note) |
+
+The ten commands new in 0.1.1 are `mix`, `pulse`, `answer`, `mixcheck`, `compare`, `preview`, `monobass`, `render`, `notate` and `transcribe`.
 
 ## Usage
 
@@ -12,7 +24,7 @@ python mw.py --help
 
 ```text
 usage: mw.py [-h] [--version]
-             {doctor,new,gen,measure,sheet,master,edit,join,loop,seam,duck,analyze,verdict,ledger,note} ...
+             {doctor,new,gen,measure,sheet,master,edit,join,loop,seam,duck,mix,analyze,pulse,answer,mixcheck,compare,preview,monobass,render,notate,transcribe,verdict,ledger,note} ...
 
 musicwright CLI: generate, measure, look at, finish and log music.
 
@@ -24,7 +36,8 @@ Every command prints exactly one JSON object on stdout and fails soft with
 Commands
   doctor   what is installed and reachable (ffmpeg, ComfyUI hosts, music models, ACE-Step REST)
   new      scaffold a music project folder (brief.md, music.json, takes/, out/, sheets/)
-  gen      render takes through ComfyUI (ACE-Step 1.5 XL, MiniMax Music 3) or the ACE-Step REST API
+  gen      render takes through ComfyUI (ACE-Step 1.5 XL, MiniMax Music 3) or the ACE-Step REST API,
+           including parts added to an existing track (--task lego --src --track)
   measure  loudness (LUFS, LRA, true peak), duration, head and tail silence, clipping signs
   sheet    one PNG of spectrogram + waveform rows for several takes (the agent's way to look)
   master   two-pass loudness normalisation to a named preset
@@ -33,13 +46,23 @@ Commands
   loop     make a seamless loop (tail crossfaded into head), optionally bar-aligned, and check the seam
   seam     score how audible a file's loop seam is
   duck     duck music under dialogue or a video's own sound, optionally remux the video
-  analyze  tempo and key estimate (needs librosa; prints the uv one-liner when missing)
+  mix      layer stems (gain, offset, pan) into one file and write the aligned stems
+  pulse    is there a beat: onsets, inter-onset spread, autocorrelation and grid fit (stdlib)
+  answer   does a layered part answer the lead: its level in the lead's rests against under its notes
+  mixcheck band balance, peak-to-loudness, loudness contour, stereo and low-end mono, with flags (stdlib)
+  compare  mixcheck a take beside a reference the user owns, with the differences
+  preview  loudness-matched copies for fair listening (optionally blind, phone-speaker or quiet)
+  monobass fold the lows under a crossover to mono and leave the rest alone
+  analyze  tempo, key, tuning drift, repetition and --sections (needs librosa; prints the uv one-liner when missing)
+  render   notation to audio: ABC, ASCII tab, MusicXML or MIDI -> MIDI and audio (FluidSynth or a built-in synth)
+  notate   convert between ABC, MusicXML, MIDI and ASCII tab
+  transcribe audio to MIDI and notation (librosa pyin for one instrument, basic-pitch for several)
   verdict  record a listener's keep/reject/maybe with notes, copied to the studio
   ledger   list a project's takes with recipes and verdicts
   note     append a taste note, lesson or recipe to the studio
 
 positional arguments:
-  {doctor,new,gen,measure,sheet,master,edit,join,loop,seam,duck,analyze,verdict,ledger,note}
+  {doctor,new,gen,measure,sheet,master,edit,join,loop,seam,duck,mix,analyze,pulse,answer,mixcheck,compare,preview,monobass,render,notate,transcribe,verdict,ledger,note}
     doctor              what is installed and reachable
     new                 scaffold a music project folder
     gen                 render takes
@@ -51,7 +74,25 @@ positional arguments:
     loop                make a seamless loop
     seam                score a loop seam
     duck                duck music under dialogue or a video's sound
-    analyze             tempo and key (librosa)
+    mix                 layer stems with gain, offset and pan into one file
+    analyze             tempo, key, tuning, repetition and sections (librosa)
+    pulse               is there a beat? onsets, IOI spread, autocorrelation,
+                        grid fit (stdlib)
+    answer              does a part answer the lead? its level in the lead's
+                        rests vs under its notes
+    mixcheck            band balance, peak-to-loudness, loudness contour,
+                        stereo and low-end mono, with flags
+    compare             mixcheck a take beside a reference, with the
+                        differences
+    preview             loudness-matched copies of takes for fair listening
+    monobass            fold the lows under a crossover to mono, leave the
+                        rest
+    render              notation to audio: ABC, ASCII tab, MusicXML or MIDI ->
+                        MIDI + WAV/FLAC
+    notate              convert between notations: ABC, MusicXML, MIDI, ASCII
+                        tab
+    transcribe          audio to notation: one instrument (librosa pyin) or
+                        polyphonic (basic-pitch) -> MIDI, ABC, MusicXML, tab
     verdict             record a listener's verdict on a take
     ledger              list takes, recipes and verdicts
     note                append to the studio notes
@@ -68,7 +109,7 @@ Each command takes `-h` for its own options.
 
 ## doctor
 
-What is installed and reachable: ffmpeg and the five filters `mw.py` uses (`ebur128`, `loudnorm`, `showspectrumpic`, `sidechaincompress`, `acrossfade`), librosa, the studio folder, each ComfyUI host (version, GPU, VRAM, music models, queue), the ACE-Step REST server, and the recipes that can run. Option: `--host` (ComfyUI hosts, comma list). Output with nothing running and with a local ComfyUI: [Getting started](Getting-Started#first-commands).
+What is installed and reachable: ffmpeg and the five filters `mw.py` uses (`ebur128`, `loudnorm`, `showspectrumpic`, `sidechaincompress`, `acrossfade`), librosa, FluidSynth and a SoundFont (for `render`), basic-pitch (for `transcribe`), the studio folder, each ComfyUI host (version, GPU, VRAM, music models, queue), the ACE-Step REST server, and the recipes that can run. Option: `--host` (ComfyUI hosts, comma list; `http://` may be left off). Output with nothing running and with a local ComfyUI: [Getting started](Getting-Started#first-commands).
 
 ## new
 
@@ -83,7 +124,7 @@ python mw.py new music/menu --name "Main menu" --use game-loop --duration 150
  "ok": true,
  "dir": "<work>/music/menu",
  "manifest": {
-  "musicwright": "0.1.0",
+  "musicwright": "0.1.1",
   "name": "Main menu",
   "use": "game-loop",
   "duration_s": 150.0,
@@ -128,30 +169,34 @@ takes/
 [exit 0]
 ```
 
-`new` refuses a folder that already has `music.json`; it never overwrites. The fields of `music.json` are on [The project contract and studio](The-Project-Contract-and-Studio#musicjson).
+`new` refuses a folder that already has `music.json`, and since 0.1.1 a `--preset` that is not in `loudness.json` ([Errors](Errors-and-Edge-Cases#new)). The fields of `music.json` are on [The project contract and studio](The-Project-Contract-and-Studio#musicjson).
 
 ## gen
 
-Renders takes through ComfyUI (recipes `acestep-xl-sft`, `acestep-xl-sft-classic`, `minimax-music3`) or the ACE-Step REST server (recipe `acestep-rest`), downloads each take into `--out` as `<name>_s<seed>.<ext>`, measures it, and appends one `take` line per file to the ledger it finds at or above `--out`. Options:
+Renders takes through ComfyUI (recipes `acestep-xl-sft`, `acestep-xl-sft-classic`, `minimax-music3`) or the ACE-Step REST server (recipes `acestep-rest` and `acestep-rest-lego`), downloads each take into `--out` as `<name>_s<seed>.<ext>`, measures it, and appends one `take` line per file to the ledger it finds at or above `--out`. Options:
 
 | Option | Default | Meaning |
 |---|---|---|
 | `--recipe` | `acestep-xl-sft` | a name from `recipes.json` |
-| `--caption`, `--caption-file` | | what it sounds like (one is required) |
+| `--caption`, `--caption-file` | | what it sounds like (one is required, except for `--task extract`) |
 | `--lyrics`, `--lyrics-file` | `[Instrumental]` (ACE-Step), `[instrumental]` (MiniMax, REST) | lyrics or section tags |
 | `--sections` | | section tags joined by `\|`, each becoming `[tag]` on its own paragraph |
-| `--duration` | 120 | seconds |
+| `--duration` | 120, or the `--src` length for source tasks | seconds |
 | `--bpm`, `--key` | 90 and `C major` on the ACE-Step graph | tempo and key (`"A minor"`) |
 | `--seeds` | from the clock | comma list; one take per seed |
 | `--takes` | 3 | how many seeds when `--seeds` is not given |
 | `--name`, `--out` | `take`, `takes` | file names and folder |
-| `--host` | hosts from the environment, studio config or default | ComfyUI hosts or the REST host |
-| `--cfg`, `--steps`, `--sampler`, `--scheduler`, `--shift` | the recipe's | sampler overrides (ComfyUI recipes) |
+| `--host` | hosts from the environment, studio config or default | ComfyUI hosts or the REST host; `http://` may be left off |
+| `--cfg`, `--steps`, `--sampler`, `--scheduler`, `--shift` | the recipe's | sampler overrides (`--cfg`, `--steps` and `--shift` also reach the REST server) |
 | `--planner` | the recipe's | ACE-Step planner LM file (`clip_name2`) |
-| `--set` | | a JSON object of recipe parameter overrides |
+| `--set` | | a JSON object of recipe parameter overrides (merged into the payload on the REST route) |
+| `--task` | `text2music` | REST route only: `cover`, `repaint`, `lego`, `complete` or `extract` work from `--src` |
+| `--src` | | the source audio for `--task`, uploaded to the server |
+| `--track` | | the part for `lego` and `extract` (`woodwinds`, `brass`, `strings`, `drums` and eight more), a comma list for `complete` |
+| `--start`, `--end`, `--strength`, `--model` | | repaint or lego window, cover strength (0 to 1), the server's DiT |
 | `--timeout` | 3600 | seconds to wait for the takes |
 | `--no-wait` | | queue and return; nothing is downloaded, measured or logged |
-| `--dry-run` | | print the graph or payload, submit nothing |
+| `--dry-run` | | print the graph or payload, submit nothing, create no folder |
 
 Without `--seeds`, the first seed is the current Unix time modulo 90,000 plus 1,000, and each further take adds 111. The ComfyUI route uses the first host in the list that answers and lists the recipe's diffusion model; `--dry-run` takes the first host without asking it.
 
@@ -609,7 +654,7 @@ python mw.py gen --caption "solo flute, unaccompanied, breathy, intimate room" -
 
 </details>
 
-The `acestep-xl-sft-classic` recipe (the ComfyUI template's settings) with no `--bpm` or `--key`: the graph still says `"bpm": 90` and `"keyscale": "C major"`, and its `params` are cfg 7, `euler`, `simple` and the 4B planner:
+The `acestep-xl-sft-classic` recipe (the ComfyUI template's settings) with no `--bpm` or `--key`: the graph still says `"bpm": 90` and `"keyscale": "C major"`, and since 0.1.1 the result says so in `filled_in` and `filled_note`. Its `params` are cfg 7, `euler`, `simple` and the 4B planner:
 
 ```sh
 python mw.py gen --recipe acestep-xl-sft-classic --caption "orchestral fanfare, brass, timpani, triumphant" --duration 20 --seeds 7 --name fanfare --out music/fanfare/takes --dry-run
@@ -765,14 +810,19 @@ python mw.py gen --recipe acestep-xl-sft-classic --caption "orchestral fanfare, 
   "top_p": 0.9,
   "timesignature": "4",
   "language": "en"
- }
+ },
+ "filled_in": [
+  "bpm 90",
+  "key C major"
+ ],
+ "filled_note": "the ACE-Step text encoder needs a tempo and a key, so the recipe's values were sent; pass --bpm and --key to choose them"
 }
 [exit 0]
 ```
 
 </details>
 
-MiniMax Music 3 with its three-heading caption in a file (`caption.txt` holds a Global Metadata, a Vocal Details and an Arrangement line). Its graph has no tempo or key input, so `--bpm` and `--key` are not used on this recipe; `max_duration` is the duration times 1.2 (216 for 180 s), capped at 340:
+MiniMax Music 3 with its three-heading caption in a file (`caption.txt` holds a Global Metadata, a Vocal Details and an Arrangement line). Its graph has no tempo or key input; `max_duration` is the duration times 1.2 (216 for 180 s), capped at 340:
 
 ```sh
 python mw.py gen --recipe minimax-music3 --caption-file caption.txt --duration 180 --seeds 11 --name song --out music/song/takes --dry-run
@@ -918,7 +968,158 @@ python mw.py gen --recipe minimax-music3 --caption-file caption.txt --duration 1
 
 </details>
 
-The REST route prints one payload per seed. It takes `--bpm` and `--key` (as `bpm` and `key_scale`), and none of the sampler overrides or `--set`:
+Given `--bpm` and `--key` anyway, the same graph comes back unchanged and the result ends with `"ignored": ["bpm", "key"]` and a note to put them in the caption:
+
+```sh
+python mw.py gen --recipe minimax-music3 --caption-file caption.txt --duration 180 --bpm 92 --key "G major" --seeds 11 --name song --out music/song/takes --dry-run
+```
+
+<details><summary>The dry-run output</summary>
+
+```text
+{
+ "ok": true,
+ "dry_run": true,
+ "host": "http://127.0.0.1:8188",
+ "jobs": [
+  {
+   "seed": 11,
+   "graph": {
+    "3": {
+     "class_type": "CLIPLoader",
+     "inputs": {
+      "clip_name": "minimax_music3_text_encoder_pruned_int8_convrot.safetensors",
+      "type": "minimax",
+      "device": "default"
+     }
+    },
+    "6": {
+     "class_type": "UNETLoader",
+     "inputs": {
+      "unet_name": "minimax_music3_dit_fp16.safetensors",
+      "weight_dtype": "default"
+     }
+    },
+    "7": {
+     "class_type": "VAELoader",
+     "inputs": {
+      "vae_name": "minimax_music3_dav.safetensors"
+     }
+    },
+    "13": {
+     "class_type": "MiniMaxMusic3TextEncode",
+     "inputs": {
+      "clip": [
+       "3",
+       0
+      ],
+      "caption": "Global Metadata: indie folk, 2010s, warm and acoustic, 92 bpm\nVocal Details: none, instrumental\nArrangement: 0:00 fingerpicked guitar, 1:00 strings join, 2:30 guitar alone",
+      "lyrics": "[instrumental]",
+      "seed": 11,
+      "max_duration": 216.0,
+      "cfg_scale": 2.0,
+      "top_k": 50
+     }
+    },
+    "15": {
+     "class_type": "EmptyMiniMaxMusic3LatentAudio",
+     "inputs": {
+      "seconds": [
+       "13",
+       1
+      ],
+      "batch_size": 1
+     }
+    },
+    "10": {
+     "class_type": "ConditioningZeroOut",
+     "inputs": {
+      "conditioning": [
+       "13",
+       0
+      ]
+     }
+    },
+    "9": {
+     "class_type": "KSampler",
+     "inputs": {
+      "model": [
+       "6",
+       0
+      ],
+      "seed": 11,
+      "steps": 30,
+      "cfg": 1.7,
+      "sampler_name": "euler",
+      "scheduler": "simple",
+      "positive": [
+       "13",
+       0
+      ],
+      "negative": [
+       "10",
+       0
+      ],
+      "latent_image": [
+       "15",
+       0
+      ],
+      "denoise": 1.0
+     }
+    },
+    "42": {
+     "class_type": "VAEDecodeAudioTiled",
+     "inputs": {
+      "samples": [
+       "9",
+       0
+      ],
+      "vae": [
+       "7",
+       0
+      ],
+      "tile_size": 1536,
+      "overlap": 64
+     }
+    },
+    "35": {
+     "class_type": "SaveAudio",
+     "inputs": {
+      "audio": [
+       "42",
+       0
+      ],
+      "filename_prefix": "musicwright/song_s11"
+     }
+    }
+   }
+  }
+ ],
+ "params": {
+  "text_encoder": "minimax_music3_text_encoder_pruned_int8_convrot.safetensors",
+  "unet": "minimax_music3_dit_fp16.safetensors",
+  "vae": "minimax_music3_dav.safetensors",
+  "steps": 30,
+  "cfg": 1.7,
+  "sampler": "euler",
+  "scheduler": "simple",
+  "lm_cfg": 2.0,
+  "top_k": 50,
+  "duration_pad": 1.2,
+  "max_seconds": 340.0
+ },
+ "ignored": [
+  "bpm",
+  "key"
+ ],
+ "ignored_note": "MiniMax Music 3 has no tempo or key input; put them in the caption"
+}
+[exit 0]
+```
+
+</details>
+
+The REST route prints one payload per seed, and since 0.1.1 the task. It takes `--bpm` and `--key` (as `bpm` and `key_scale`):
 
 ```sh
 python mw.py gen --recipe acestep-rest --caption "lofi hip hop, dusty drums, mellow piano, instrumental" --duration 60 --bpm 80 --seeds 1,2 --name draft --out music/drafts --dry-run
@@ -929,6 +1130,7 @@ python mw.py gen --recipe acestep-rest --caption "lofi hip hop, dusty drums, mel
  "ok": true,
  "dry_run": true,
  "host": "http://127.0.0.1:8001",
+ "task": "text2music",
  "jobs": [
   {
    "seed": 1,
@@ -963,7 +1165,118 @@ python mw.py gen --recipe acestep-rest --caption "lofi hip hop, dusty drums, mel
 [exit 0]
 ```
 
-A real run returns the host, the queue before submitting, the jobs, the merged parameters, `elapsed_s`, each take's file and measure numbers (duration, loudness, true peak, tail silence, warnings) and the ledger path. That output is not shown here because no take was rendered for this wiki. `gen`'s errors are on [Errors and edge cases](Errors-and-Edge-Cases#gen).
+A host given without `http://` gets it added (in 0.1.0 it read as unreachable):
+
+```sh
+python mw.py gen --recipe acestep-rest --caption "ambient pads" --duration 30 --seeds 5 --host 127.0.0.1:8001 --dry-run
+```
+
+```text
+{
+ "ok": true,
+ "dry_run": true,
+ "host": "http://127.0.0.1:8001",
+ "task": "text2music",
+ "jobs": [
+  {
+   "seed": 5,
+   "payload": {
+    "audio_duration": 30.0,
+    "audio_format": "wav",
+    "batch_size": 1,
+    "thinking": true,
+    "prompt": "ambient pads",
+    "lyrics": "[instrumental]",
+    "use_random_seed": false,
+    "seed": 5
+   }
+  }
+ ]
+}
+[exit 0]
+```
+
+### Adding a part to a kept take
+
+`--task lego` asks the REST server for one new part that plays along with `--src`. The recipe `acestep-rest-lego` (kept by a listener on 2026-10-18, per its `source`) needs the server started on the 2B base model. The payload turns the planner off (`thinking`, `use_cot_caption` and `use_cot_language` false) so the new part hears the source, turns DCW off and asks for 50 steps; the duration is the source's length (45 s here), and the source is uploaded as `src_audio`:
+
+```sh
+python mw.py gen --recipe acestep-rest-lego --task lego --src take.wav --track woodwinds --caption "jazzy flute answering the lead, warm room" --bpm 96 --key "A major" --seeds 8101 --name reply --out music/reply/takes --dry-run
+```
+
+```text
+{
+ "ok": true,
+ "dry_run": true,
+ "host": "http://127.0.0.1:8001",
+ "task": "lego",
+ "jobs": [
+  {
+   "seed": 8101,
+   "payload": {
+    "audio_duration": 45.0,
+    "audio_format": "wav",
+    "batch_size": 1,
+    "thinking": false,
+    "prompt": "jazzy flute answering the lead, warm room",
+    "lyrics": "[instrumental]",
+    "use_random_seed": false,
+    "seed": 8101,
+    "bpm": 96,
+    "key_scale": "A major",
+    "task_type": "lego",
+    "use_cot_caption": false,
+    "use_cot_language": false,
+    "dcw_enabled": false,
+    "track_name": "woodwinds",
+    "inference_steps": 50
+   },
+   "upload": {
+    "src_audio": "take.wav"
+   }
+  }
+ ]
+}
+[exit 0]
+```
+
+The task options are checked before anything is created or sent:
+
+```sh
+python mw.py gen --task lego --src take.wav --track woodwinds --caption "flute" --dry-run
+python mw.py gen --recipe acestep-rest-lego --task lego --src take.wav --track flute --caption "flute" --dry-run
+python mw.py gen --recipe acestep-rest-lego --task lego --src take.wav --caption "flute" --dry-run
+python mw.py gen --recipe acestep-rest --track woodwinds --caption "flute" --dry-run
+```
+
+```text
+{
+ "ok": false,
+ "command": "gen",
+ "error": "--task lego runs on the ACE-Step REST server; use --recipe acestep-rest (ComfyUI's native ACE-Step nodes have no source-audio tasks)"
+}
+[exit 1]
+{
+ "ok": false,
+ "command": "gen",
+ "error": "unknown track flute; ACE-Step knows woodwinds, brass, fx, synth, strings, percussion, keyboard, guitar, bass, drums, backing_vocals, vocals (a flute is woodwinds)"
+}
+[exit 1]
+{
+ "ok": false,
+ "command": "gen",
+ "error": "--task lego needs --track, one of: woodwinds, brass, fx, synth, strings, percussion, keyboard, guitar, bass, drums, backing_vocals, vocals"
+}
+[exit 1]
+{
+ "ok": false,
+ "command": "gen",
+ "error": "--src and --track need --task (cover, repaint, lego, complete or extract)"
+}
+[exit 1]
+```
+
+A real run returns the host, the queue before submitting, the jobs, the merged parameters, `elapsed_s`, each take's file and measure numbers (duration, loudness, true peak, tail silence, warnings) and the ledger path. That output is not shown here because no take was rendered for this wiki. `gen`'s other errors are on [Errors and edge cases](Errors-and-Edge-Cases#gen).
 
 ## measure
 
@@ -980,16 +1293,16 @@ python mw.py measure tone.wav take.wav
   {
    "file": "tone.wav",
    "duration_s": 12.0,
-   "sample_rate": 22050,
+   "sample_rate": 8000,
    "channels": 1,
    "codec": "pcm_s16le",
-   "lufs_i": -13.5,
+   "lufs_i": -13.3,
    "lra": 0.0,
    "true_peak_dbtp": -5.2,
    "head_silence_s": 0.0,
    "tail_silence_s": 0.0,
    "gaps": [],
-   "sample_peak_db": -5.194385,
+   "sample_peak_db": -5.199689,
    "flat_factor": 0.0,
    "warnings": []
   },
@@ -1068,10 +1381,10 @@ python mw.py sheet take.wav take_s1.flac quiet_end.wav --out sheets/demo.png --m
   {
    "file": "take_s1.flac",
    "duration_s": 8.0,
-   "sample_rate": 22050,
+   "sample_rate": 8000,
    "channels": 1,
    "codec": "flac",
-   "lufs_i": -17.9,
+   "lufs_i": -17.8,
    "lra": 1.9,
    "true_peak_dbtp": -10.5,
    "head_silence_s": 0.0,
@@ -1106,17 +1419,538 @@ python mw.py sheet take.wav take_s1.flac quiet_end.wav --out sheets/demo.png --m
 
 The PNG is on [the hub page](Musicwright-Hub#reading-a-sheet). Each row spans its own file's length.
 
-## master
+## mixcheck
 
-Two-pass loudness normalisation with ffmpeg's `loudnorm` to a preset from `loudness.json`, resampled to 48 kHz, with before and after numbers. Options: `--preset` (default `streaming`), `--lufs` and `--tp` (override the preset's targets), `--lra` (default 11), `--rate` (default 48000), `--out` (default `<input name>_<preset>.wav` beside the input). WAV output is 24-bit.
+New in 0.1.1. One ffmpeg pass per file gives what a mix engineer listens for, and flags to listen for. It reads the mid signal in seven bands (sub 20-60 Hz, bass 60-250, lowmid 250-500, mid 500-2000, presence 2-5 kHz, sibilance 5-10 kHz, air 10-16 kHz) against the whole, the peak-to-loudness ratio (`plr_db`, true peak minus integrated loudness), a short-term loudness contour (10th, 50th and 90th percentile, the loudest 10 seconds, one value per tenth of the file), the stereo correlation, how much a mono speaker loses (`mono_fold_db`) and the correlation under 120 Hz. Option: `--lowest NOTE`, the lowest note the brief's instruments play.
+
+| Flag | Fires when (from the code) |
+|---|---|
+| OVER-LIMITED | `plr_db` under 8 |
+| FLAT | longer than 90 s and the short-term loudness spread is under 2 LU |
+| MUDDY | 250-500 Hz more than 3 dB above the average of bass and mid, when the bass band is above -15 dB |
+| BRIGHT | 2-5 kHz above -10 dB against 200 Hz-2 kHz for half the playing time |
+| MONO-LOSS | stereo correlation under 0 |
+| LOW-WIDE | correlation under 120 Hz below 0.7 |
+| BELOW-RANGE | with `--lowest`: energy from a whole tone under that note down to 0 Hz above -15 dB |
+
+How often each fired on 78 real AI renders is in musicwright-produce's `references/mixing.md`. The flags say what to listen for, not whether a take is good; the 0.1.1 listening checks moved BRIGHT to a fatigue pointer ([Versions](Versions-and-Upgrading#011-2026-10-23)). The stand-in take and the clipped tone:
 
 ```sh
-mkdir out
+python mw.py mixcheck take.wav hot.wav
+```
+
+<details><summary>The output (Windows run)</summary>
+
+```text
+{
+ "ok": true,
+ "files": [
+  {
+   "file": "take.wav",
+   "duration_s": 45,
+   "lufs_i": -16.0,
+   "true_peak_dbtp": -4.3,
+   "plr_db": 11.7,
+   "psr_db": 10.9,
+   "contour": {
+    "short_term_p10": -17.1,
+    "short_term_median": -16.0,
+    "short_term_p90": -15.2,
+    "spread_lu": 1.9,
+    "loudest_10s_at_s": 24,
+    "by_tenth_lufs": [
+     -15.6,
+     -16.0,
+     -16.0,
+     -16.0,
+     -16.2,
+     -16.0,
+     -16.2,
+     -16.0,
+     -15.9,
+     -16.0
+    ]
+   },
+   "bands_db": {
+    "sub": -17.5,
+    "bass": -5.6,
+    "lowmid": -6.8,
+    "mid": -20.1,
+    "presence": -42.7,
+    "sibilance": -47.5,
+    "air": -50.9
+   },
+   "lowmid_excess_db": 6.1,
+   "presence_db": -39.0,
+   "stereo": {
+    "correlation": 1.0,
+    "low_correlation": 1.0,
+    "mono_fold_db": -0.0
+   },
+   "flags": [
+    {
+     "code": "MUDDY",
+     "says": "250-500 Hz sits 6.1 dB above the bass and mid bands' average",
+     "try": "with stems, cut 250-500 Hz on the pad or keys (not the bass); in a prompt, ask for fewer sustained low-mid parts"
+    }
+   ]
+  },
+  {
+   "file": "hot.wav",
+   "duration_s": 6,
+   "lufs_i": -2.2,
+   "true_peak_dbtp": -3.0,
+   "plr_db": -0.8,
+   "psr_db": -0.8,
+   "contour": {
+    "short_term_p10": -2.2,
+    "short_term_median": -2.2,
+    "short_term_p90": -2.2,
+    "spread_lu": 0.0,
+    "loudest_10s_at_s": 0,
+    "by_tenth_lufs": []
+   },
+   "bands_db": {
+    "sub": -56.1,
+    "bass": -20.6,
+    "lowmid": -5.0,
+    "mid": -8.2,
+    "presence": -30.0,
+    "sibilance": -43.2,
+    "air": -53.1
+   },
+   "lowmid_excess_db": 9.4,
+   "presence_db": -29.6,
+   "stereo": {
+    "correlation": 1.0,
+    "low_correlation": null,
+    "mono_fold_db": -0.0
+   },
+   "flags": [
+    {
+     "code": "OVER-LIMITED",
+     "says": "peak-to-loudness ratio -0.8 dB (under 8): squashed; after streaming normalisation it plays duller, not louder",
+     "try": "master to the destination preset without extra limiting, or re-roll; never add compression to AI output"
+    }
+   ]
+  }
+ ],
+ "reading": "pointers for what to listen to, not verdicts: analysers miss timing and character. bands_db are each band's level against the whole mid signal; plr_db is true peak minus integrated loudness; mono_fold_db is the level lost when both channels are summed"
+}
+[exit 0]
+```
+
+</details>
+
+The take's 220 Hz tone sits in the lowmid band, so it reads MUDDY (6.1 dB); the clipped tone has a peak-to-loudness ratio of -0.8 dB. Any pure tone reads OVER-LIMITED, because a sine's peak is only 3 dB above its level. A brief for a solo flute, against `take_s1.flac`, a G3 tone under the flute's range:
+
+```sh
+python mw.py mixcheck take_s1.flac --lowest C4
+```
+
+<details><summary>The output (Windows run)</summary>
+
+```text
+{
+ "ok": true,
+ "files": [
+  {
+   "file": "take_s1.flac",
+   "duration_s": 8,
+   "lufs_i": -18.0,
+   "true_peak_dbtp": -13.5,
+   "plr_db": 4.5,
+   "psr_db": 3.6,
+   "contour": {
+    "short_term_p10": -19.1,
+    "short_term_median": -19.1,
+    "short_term_p90": -17.1,
+    "spread_lu": 2.0,
+    "loudest_10s_at_s": 0,
+    "by_tenth_lufs": []
+   },
+   "bands_db": {
+    "sub": -40.9,
+    "bass": -2.9,
+    "lowmid": -11.5,
+    "mid": -32.9,
+    "presence": -70.5,
+    "sibilance": -81.7,
+    "air": -100.0
+   },
+   "lowmid_excess_db": 6.4,
+   "presence_db": -88.4,
+   "stereo": {
+    "correlation": 1.0,
+    "low_correlation": 1.0,
+    "mono_fold_db": -0.0
+   },
+   "below_lowest": {
+    "note": "C4",
+    "under_hz": 233.1,
+    "level_db": -3.5
+   },
+   "flags": [
+    {
+     "code": "OVER-LIMITED",
+     "says": "peak-to-loudness ratio 4.5 dB (under 8): squashed; after streaming normalisation it plays duller, not louder",
+     "try": "master to the destination preset without extra limiting, or re-roll; never add compression to AI output"
+    },
+    {
+     "code": "MUDDY",
+     "says": "250-500 Hz sits 6.4 dB above the bass and mid bands' average",
+     "try": "with stems, cut 250-500 Hz on the pad or keys (not the bass); in a prompt, ask for fewer sustained low-mid parts"
+    },
+    {
+     "code": "BELOW-RANGE",
+     "says": "energy under C4 at -3.5 dB against the whole: a part lower than the named instrument can play",
+     "try": "for a solo brief, re-roll the seed; a drone or bass under a solo is the usual intruder"
+    }
+   ]
+  }
+ ],
+ "reading": "pointers for what to listen to, not verdicts: analysers miss timing and character. bands_db are each band's level against the whole mid signal; plr_db is true peak minus integrated loudness; mono_fold_db is the level lost when both channels are summed"
+}
+[exit 0]
+```
+
+</details>
+
+`below_lowest` reads -3.5 dB under 233.1 Hz (a whole tone under C4), so BELOW-RANGE fires. A stereo stand-in whose 55 Hz bass is in opposite phase in the two channels:
+
+```sh
+python mw.py mixcheck wide.wav
+```
+
+```text
+{
+ "ok": true,
+ "files": [
+  {
+   "file": "wide.wav",
+   "duration_s": 20,
+   "lufs_i": -11.6,
+   "true_peak_dbtp": -6.1,
+   "plr_db": 5.5,
+   "psr_db": 5.5,
+   "contour": {
+    "short_term_p10": -11.6,
+    "short_term_median": -11.6,
+    "short_term_p90": -11.6,
+    "spread_lu": 0.0,
+    "loudest_10s_at_s": 3,
+    "by_tenth_lufs": [
+     -120.0,
+     -11.6,
+     -11.6,
+     -11.6,
+     -11.6,
+     -11.6,
+     -11.6,
+     -11.6,
+     -11.6,
+     -11.6
+    ]
+   },
+   "bands_db": {
+    "sub": -61.2,
+    "bass": -20.5,
+    "lowmid": -4.9,
+    "mid": -8.6,
+    "presence": -53.9,
+    "sibilance": -74.9,
+    "air": -83.8
+   },
+   "lowmid_excess_db": 9.7,
+   "presence_db": -53.6,
+   "stereo": {
+    "correlation": -0.38,
+    "low_correlation": -1.0,
+    "mono_fold_db": -5.1
+   },
+   "flags": [
+    {
+     "code": "OVER-LIMITED",
+     "says": "peak-to-loudness ratio 5.5 dB (under 8): squashed; after streaming normalisation it plays duller, not louder",
+     "try": "master to the destination preset without extra limiting, or re-roll; never add compression to AI output"
+    },
+    {
+     "code": "MONO-LOSS",
+     "says": "more side than mid (correlation -0.38): a mono speaker plays it 5.1 dB quieter and thinner",
+     "try": "check on a phone speaker; if it must work in mono, re-roll or rebuild from stems"
+    },
+    {
+     "code": "LOW-WIDE",
+     "says": "below 120 Hz the channels disagree (correlation -1.0)",
+     "try": "mw.py monobass IN --out OUT folds the lows to mono and leaves the rest as it is"
+    }
+   ]
+  }
+ ],
+ "reading": "pointers for what to listen to, not verdicts: analysers miss timing and character. bands_db are each band's level against the whole mid signal; plr_db is true peak minus integrated loudness; mono_fold_db is the level lost when both channels are summed"
+}
+[exit 0]
+```
+
+On Linux with the static ffmpeg 7.0.2 build, `mixcheck` on the 44.1 kHz and 8 kHz files above stopped with an ffmpeg assertion; the 48 kHz `wide.wav` passed ([Errors](Errors-and-Edge-Cases#mixcheck-and-ffmpeg-70)).
+
+## compare
+
+New in 0.1.1. `mixcheck` on a take and a reference the user owns, then the take minus the reference: loudness, PLR, contour spread, each band and the correlation. Option: `--lowest`. The bands are relative to each file's own level, so a loudness gap does not move them.
+
+```sh
+python mw.py compare take.wav out/score.wav
+```
+
+<details><summary>The output (Windows run)</summary>
+
+```text
+{
+ "ok": true,
+ "take": {
+  "file": "take.wav",
+  "duration_s": 45,
+  "lufs_i": -16.0,
+  "true_peak_dbtp": -4.3,
+  "plr_db": 11.7,
+  "psr_db": 10.9,
+  "contour": {
+   "short_term_p10": -17.1,
+   "short_term_median": -16.0,
+   "short_term_p90": -15.2,
+   "spread_lu": 1.9,
+   "loudest_10s_at_s": 24,
+   "by_tenth_lufs": [
+    -15.6,
+    -16.0,
+    -16.0,
+    -16.0,
+    -16.2,
+    -16.0,
+    -16.2,
+    -16.0,
+    -15.9,
+    -16.0
+   ]
+  },
+  "bands_db": {
+   "sub": -17.5,
+   "bass": -5.6,
+   "lowmid": -6.8,
+   "mid": -20.1,
+   "presence": -42.7,
+   "sibilance": -47.5,
+   "air": -50.9
+  },
+  "lowmid_excess_db": 6.1,
+  "presence_db": -39.0,
+  "stereo": {
+   "correlation": 1.0,
+   "low_correlation": 1.0,
+   "mono_fold_db": -0.0
+  },
+  "flags": [
+   {
+    "code": "MUDDY",
+    "says": "250-500 Hz sits 6.1 dB above the bass and mid bands' average",
+    "try": "with stems, cut 250-500 Hz on the pad or keys (not the bass); in a prompt, ask for fewer sustained low-mid parts"
+   }
+  ]
+ },
+ "ref": {
+  "file": "out/score.wav",
+  "duration_s": 46,
+  "lufs_i": -17.4,
+  "true_peak_dbtp": -10.6,
+  "plr_db": 6.8,
+  "psr_db": 4.3,
+  "contour": {
+   "short_term_p10": -23.7,
+   "short_term_median": -17.8,
+   "short_term_p90": -15.5,
+   "spread_lu": 8.2,
+   "loudest_10s_at_s": 21,
+   "by_tenth_lufs": [
+    -15.2,
+    -18.9,
+    -18.1,
+    -17.3,
+    -18.9,
+    -16.1,
+    -18.0,
+    -17.5,
+    -17.8,
+    -18.3
+   ]
+  },
+  "bands_db": {
+   "sub": -43.3,
+   "bass": -4.5,
+   "lowmid": -7.4,
+   "mid": -21.7,
+   "presence": -68.7,
+   "sibilance": -90.3,
+   "air": -90.4
+  },
+  "lowmid_excess_db": 5.7,
+  "presence_db": -70.4,
+  "stereo": {
+   "correlation": 1.0,
+   "low_correlation": 1.0,
+   "mono_fold_db": -0.0
+  },
+  "flags": [
+   {
+    "code": "OVER-LIMITED",
+    "says": "peak-to-loudness ratio 6.8 dB (under 8): squashed; after streaming normalisation it plays duller, not louder",
+    "try": "master to the destination preset without extra limiting, or re-roll; never add compression to AI output"
+   },
+   {
+    "code": "MUDDY",
+    "says": "250-500 Hz sits 5.7 dB above the bass and mid bands' average",
+    "try": "with stems, cut 250-500 Hz on the pad or keys (not the bass); in a prompt, ask for fewer sustained low-mid parts"
+   }
+  ]
+ },
+ "take_minus_ref": {
+  "lufs_i": 1.4,
+  "plr_db": 4.9,
+  "spread_lu": -6.3,
+  "bands_db": {
+   "sub": 25.8,
+   "bass": -1.1,
+   "lowmid": 0.6,
+   "mid": 1.6,
+   "presence": 26.0,
+   "sibilance": 42.8,
+   "air": 39.5
+  },
+  "correlation": 0.0
+ },
+ "reading": "bands are relative, so the loudness gap does not move them; a louder take sounds better to every listener: rank only on matched copies (mw.py preview). Use the reference for the concept, not to copy its spectrum. pointers for what to listen to, not verdicts: analysers miss timing and character. bands_db are each band's level against the whole mid signal; plr_db is true peak minus integrated loudness; mono_fold_db is the level lost when both channels are summed"
+}
+[exit 0]
+```
+
+</details>
+
+The `reading` repeats the skill's rule: rank takes only on loudness-matched copies ([preview](#preview)), and use a reference for the idea, not to copy its spectrum.
+
+## preview
+
+New in 0.1.1. Copies of several files at one loudness, for listening: a listener hears the louder of two copies as better, so raw takes are never compared. The level is `--lufs` (default -16), lowered when a copy would need more than plain gain to stay under -1 dBTP. Options: `--out` (required: the folder), `--lufs`, `--as normal|phone|quiet` (phone: mono, 300 Hz-6 kHz; quiet: 20 dB down, the low-level check), `--blind` (names the copies `take_A`, `take_B` ... in a shuffled order), `--seed` (the shuffle). Copies are 48 kHz WAV.
+
+```sh
+python mw.py preview take.wav m1.wav quiet_end.wav --out previews
+```
+
+```text
+{
+ "ok": true,
+ "as": "normal",
+ "matched_lufs": -16.0,
+ "previews": [
+  {
+   "preview": "<work>/previews/take_normal.wav",
+   "gain_db": 0.0,
+   "source_lufs": -16.0
+  },
+  {
+   "preview": "<work>/previews/m1_normal.wav",
+   "gain_db": 1.4,
+   "source_lufs": -17.4
+  },
+  {
+   "preview": "<work>/previews/quiet_end_normal.wav",
+   "gain_db": 5.8,
+   "source_lufs": -21.8
+  }
+ ],
+ "reading": "every copy plays at one loudness, so the louder take no longer wins by being louder; rank on these, never on the raw takes"
+}
+[exit 0]
+```
+
+Blind, with seed 7. The key goes to `<folder>_blind_key.json` beside the folder, not in it, so the listener can open the folder without seeing it:
+
+```sh
+python mw.py preview take.wav m1.wav quiet_end.wav --out blind --blind --seed 7
+ls blind
+cat blind_blind_key.json
+```
+
+```text
+{
+ "ok": true,
+ "as": "normal",
+ "matched_lufs": -16.0,
+ "previews": [
+  {
+   "preview": "<work>/blind/take_A.wav",
+   "gain_db": 5.8
+  },
+  {
+   "preview": "<work>/blind/take_B.wav",
+   "gain_db": 0.0
+  },
+  {
+   "preview": "<work>/blind/take_C.wav",
+   "gain_db": 1.4
+  }
+ ],
+ "reading": "every copy plays at one loudness, so the louder take no longer wins by being louder; rank on these, never on the raw takes; the key file (beside the folder, not in it) maps letters to takes: do not open it until the listener has ranked them",
+ "key_file": "<work>/blind_blind_key.json"
+}
+[exit 0]
+take_A.wav
+take_B.wav
+take_C.wav
+[exit 0]
+{
+ "take_A": "quiet_end.wav",
+ "take_B": "take.wav",
+ "take_C": "m1.wav"
+}
+[exit 0]
+```
+
+The phone check filters before matching, so the 196 Hz movement (`m1.wav`) needed 17.6 dB of gain to reach -16 LUFS through a 300 Hz high-pass:
+
+```sh
+python mw.py preview take.wav m1.wav --out phone --as phone
+```
+
+```text
+{
+ "ok": true,
+ "as": "phone",
+ "matched_lufs": -16.0,
+ "previews": [
+  {
+   "preview": "<work>/phone/take_phone.wav",
+   "gain_db": 7.9,
+   "source_lufs": -23.9
+  },
+  {
+   "preview": "<work>/phone/m1_phone.wav",
+   "gain_db": 17.6,
+   "source_lufs": -33.6
+  }
+ ],
+ "reading": "every copy plays at one loudness, so the louder take no longer wins by being louder; rank on these, never on the raw takes"
+}
+[exit 0]
+```
+
+## master
+
+Two-pass loudness normalisation with ffmpeg's `loudnorm` to a preset from `loudness.json`, resampled to 48 kHz, with before and after numbers. Options: `--preset` (default `streaming`), `--lufs` and `--tp` (override the targets), `--lra` (default 11), `--peak` (gain only instead, below), `--rate` (default 48000), `--out` (default `<input name>_<preset>.wav` beside the input). WAV output is 24-bit. Since 0.1.1 the result carries the preset's `lra_hint`, advice on how much loudness range suits the destination.
+
+```sh
 python mw.py master take.wav --preset streaming --out out/take_streaming.wav
 ```
 
 ```text
-[exit 0]
 {
  "ok": true,
  "out": "<work>/out/take_streaming.wav",
@@ -1126,6 +1960,7 @@ python mw.py master take.wav --preset streaming --out out/take_streaming.wav
   "true_peak": -1.0
  },
  "preset_note": "Spotify normalises to -14 LUFS; keep TP below -1 dBTP (-2 if the master is louder than -14). YouTube turns loud tracks down to about -14.",
+ "lra_hint": "wide is fine: normalisation turns loud masters down, so dynamics cost nothing here",
  "normalization": "linear",
  "before": {
   "lufs_i": -16.0,
@@ -1160,6 +1995,7 @@ python mw.py master take.wav --preset game-music --out out/take_game.wav
   "true_peak": -1.0
  },
  "preset_note": "music assets for a game, mastered consistently below the full mix; balance in the engine mixer.",
+ "lra_hint": "narrow for beds heard for minutes under sound effects; let one-shot cues swell",
  "normalization": "linear",
  "before": {
   "lufs_i": -16.0,
@@ -1178,7 +2014,7 @@ python mw.py master take.wav --preset game-music --out out/take_game.wav
 [exit 0]
 ```
 
-`--lufs` and `--tp` override the targets. The result still names the preset it started from (`streaming`, the default) and that preset's note:
+With `--lufs` or `--tp` and no `--preset`, the result is named `custom`, with no preset note or hint (0.1.0 called it `streaming`). The default file name is then `<input name>_custom.wav`:
 
 ```sh
 python mw.py master take.wav --lufs -20 --tp -2 --out out/take_minus20.wav
@@ -1188,12 +2024,13 @@ python mw.py master take.wav --lufs -20 --tp -2 --out out/take_minus20.wav
 {
  "ok": true,
  "out": "<work>/out/take_minus20.wav",
- "preset": "streaming",
+ "preset": "custom",
  "target": {
   "lufs": -20.0,
   "true_peak": -2.0
  },
- "preset_note": "Spotify normalises to -14 LUFS; keep TP below -1 dBTP (-2 if the master is louder than -14). YouTube turns loud tracks down to about -14.",
+ "preset_note": null,
+ "lra_hint": null,
  "normalization": "linear",
  "before": {
   "lufs_i": -16.0,
@@ -1212,7 +2049,7 @@ python mw.py master take.wav --lufs -20 --tp -2 --out out/take_minus20.wav
 [exit 0]
 ```
 
-Without `--out`, the file is written beside the input. This one is a steady test tone, which loudnorm will not treat linearly; why is on [Errors and edge cases](Errors-and-Edge-Cases#master-says-dynamic):
+Without `--out`, the file is written beside the input. This one is a steady test tone, which loudnorm will not treat linearly; the warning now says that peaks were not the cause ([Errors](Errors-and-Edge-Cases#master-says-dynamic)):
 
 ```sh
 python mw.py master tone.wav --preset broadcast
@@ -1228,9 +2065,10 @@ python mw.py master tone.wav --preset broadcast
   "true_peak": -1.0
  },
  "preset_note": "EBU R128 v5.0 (Nov 2023): -23 LUFS +-0.5 LU.",
+ "lra_hint": "moderate: narrower than cinema, wider than phones",
  "normalization": "dynamic",
  "before": {
-  "lufs_i": -13.5,
+  "lufs_i": -13.3,
   "true_peak_dbtp": -5.2,
   "lra": 0.0
  },
@@ -1242,7 +2080,7 @@ python mw.py master tone.wav --preset broadcast
   "sample_rate": 48000
  },
  "warnings": [
-  "loudnorm fell back to dynamic mode (the target needs more gain than the peaks allow); dynamics were changed. Lower the target or accept it."
+  "loudnorm used dynamic mode on a source with almost no loudness range (LRA 0.0), as it does on steady tones and drones; peaks were not the cause. Check the result's level; the sound is usually unchanged."
  ]
 }
 [exit 0]
@@ -1259,6 +2097,50 @@ python mw.py master take.wav --preset spotify
  "ok": false,
  "command": "master",
  "error": "unknown preset spotify; choose from apple, broadcast, broadcast-us, game-console-mix, game-mobile-mix, game-music, streaming, web-video"
+}
+[exit 1]
+```
+
+### A pre-master for a mastering engineer
+
+`--peak -6` applies one gain so the sample peak sits at -6 dBFS: no loudnorm, no limiter, and the source's sample rate (44.1 kHz here). The default name is `<input name>_premaster.wav`.
+
+```sh
+python mw.py master take.wav --peak -6 --out out/take_premaster.wav
+```
+
+```text
+{
+ "ok": true,
+ "out": "<work>/out/take_premaster.wav",
+ "mode": "peak",
+ "gain_db": -1.66,
+ "before": {
+  "lufs_i": -16.0,
+  "sample_peak_db": -4.343293,
+  "true_peak_dbtp": -4.3
+ },
+ "after": {
+  "lufs_i": -17.7,
+  "sample_peak_db": -6.003292,
+  "true_peak_dbtp": -6.0,
+  "sample_rate": 44100
+ },
+ "warnings": [],
+ "next": "hand this to the mastering engineer with the reference and the destination; do not master it again here"
+}
+[exit 0]
+```
+
+```sh
+python mw.py master take.wav --peak 3 --out out/x.wav
+```
+
+```text
+{
+ "ok": false,
+ "command": "master",
+ "error": "--peak is a level in dBFS at or below 0, such as -6"
 }
 [exit 1]
 ```
@@ -1394,7 +2276,7 @@ python mw.py loop take.wav --start 5 --bars 12 --bpm 96 --xfade 1.5 --out out/ta
   "seam_jump": 262,
   "p99_step": 308,
   "ratio": 0.85,
-  "level_jump_db": 4.51,
+  "level_jump_db": 3.5,
   "verdict": "check by ear"
  },
  "ogg": "<work>/out/take_loop.ogg",
@@ -1405,7 +2287,7 @@ python mw.py loop take.wav --start 5 --bars 12 --bpm 96 --xfade 1.5 --out out/ta
 [exit 0]
 ```
 
-The seam ratio (0.85) is well under 1, but the level jump (4.51 dB) makes it "check by ear": the loop starts on the take's kick. The same loop from 5.3 seconds:
+The seam ratio (0.85) is well under 2, but the level jump (3.5 dB) makes it "check by ear": the loop starts on the take's kick ([Errors](Errors-and-Edge-Cases#seam-on-a-downbeat)). The same loop from 5.3 seconds:
 
 ```sh
 python mw.py loop take.wav --start 5.3 --bars 12 --bpm 96 --out out/take_loop_b.wav
@@ -1426,7 +2308,7 @@ python mw.py loop take.wav --start 5.3 --bars 12 --bpm 96 --out out/take_loop_b.
   "seam_jump": 273,
   "p99_step": 308,
   "ratio": 0.89,
-  "level_jump_db": 0.47,
+  "level_jump_db": 2.58,
   "verdict": "clean"
  },
  "bars": 12,
@@ -1456,7 +2338,7 @@ python mw.py loop take.wav --start 2.5 --end 40 --out out/take_window_loop.flac
   "seam_jump": 71,
   "p99_step": 296,
   "ratio": 0.24,
-  "level_jump_db": 0.4,
+  "level_jump_db": -0.08,
   "verdict": "clean"
  }
 }
@@ -1492,7 +2374,7 @@ python mw.py loop take.wav --start 10 --end 12 --out out/x.wav
 
 ## seam
 
-Scores how audible a file's loop point is: `seam_jump` is the difference between the last and the first sample (16-bit, left channel), `p99_step` the file's own 99th-percentile sample-to-sample step, `ratio` the first over the second, and `level_jump_db` the loudness of the first 50 ms against the last 50 ms. Verdicts: "clean" (ratio 2 or less, level jump under 3 dB), "check by ear" (ratio 5 or less, under 6 dB), otherwise "audible seam likely". Files that are not 16-bit WAV are converted first.
+Scores how audible a file's loop point is: `seam_jump` is the difference between the last and the first sample (16-bit, left channel), `p99_step` the file's own 99th-percentile sample-to-sample step, `ratio` the first over the second, and `level_jump_db` the level of the first half second against the last half second. Since 0.1.1 that level is the median of 50 ms windows over each half second (0.1.0 compared the first and last 50 ms alone). Verdicts: "clean" (ratio 2 or less, level jump under 3 dB), "check by ear" (ratio 5 or less, under 6 dB), otherwise "audible seam likely". Files that are not 16-bit WAV are converted first.
 
 A tone cut mid-cycle, the loop above, and its OGG:
 
@@ -1517,7 +2399,7 @@ python mw.py seam hardcut.wav out/take_loop.wav out/take_loop.ogg
    "seam_jump": 262,
    "p99_step": 308,
    "ratio": 0.85,
-   "level_jump_db": 4.51,
+   "level_jump_db": 3.5,
    "verdict": "check by ear"
   },
   {
@@ -1525,7 +2407,7 @@ python mw.py seam hardcut.wav out/take_loop.wav out/take_loop.ogg
    "seam_jump": 173,
    "p99_step": 311,
    "ratio": 0.56,
-   "level_jump_db": 4.46,
+   "level_jump_db": 3.51,
    "verdict": "check by ear"
   }
  ]
@@ -1535,7 +2417,7 @@ python mw.py seam hardcut.wav out/take_loop.wav out/take_loop.ogg
 
 ## duck
 
-Ducks music under dialogue or a video's own sound with a sidechain compressor keyed by the `--under` input, and mixes the two. When `--under` has a video stream and `--out` ends in `.mp4`, `.mov` or `.mkv`, the video is copied and the new mix becomes its sound (AAC 256 kb/s). Options: `--under` and `--out` (required), `--music-gain` (dB before ducking, default 0), `--threshold` (0.03), `--ratio` (4), `--attack` (40 ms), `--release` (500 ms).
+Ducks music under dialogue or a video's own sound with a sidechain compressor keyed by the `--under` input, and mixes the two. When `--under` has a video stream and `--out` ends in `.mp4`, `.mov` or `.mkv`, the video is copied and the new mix becomes its sound (AAC 256 kb/s). Options: `--under` and `--out` (required), `--music-gain` (dB before ducking, default 0), `--threshold` (0.03), `--ratio` (4), `--attack` (40 ms), `--release` (500 ms), `--stem` (write the ducked music alone instead of the mix). Since 0.1.1 the result says what it `returns` and its `duration_s`.
 
 The joined score under a 20-second dialogue stand-in (bursts of a 900 Hz tone, two seconds in every six):
 
@@ -1547,6 +2429,8 @@ python mw.py duck out/score.wav --under dialogue.wav --out out/score_ducked.wav
 {
  "ok": true,
  "out": "<work>/out/score_ducked.wav",
+ "returns": "the ducked music mixed with the key",
+ "duration_s": 46.0,
  "remuxed_video": false,
  "settings": {
   "music_gain_db": 0.0,
@@ -1560,7 +2444,7 @@ python mw.py duck out/score.wav --under dialogue.wav --out out/score_ducked.wav
 [exit 0]
 ```
 
-Under a video, 3 dB quieter and with a harder ratio:
+Under a video, 3 dB quieter and with a harder ratio. A video output still ends with the video (20 seconds here):
 
 ```sh
 python mw.py duck out/score.wav --under cut.mp4 --music-gain -3 --ratio 6 --out out/cut_scored.mp4
@@ -1570,6 +2454,8 @@ python mw.py duck out/score.wav --under cut.mp4 --music-gain -3 --ratio 6 --out 
 {
  "ok": true,
  "out": "<work>/out/cut_scored.mp4",
+ "returns": "the video with the ducked mix",
+ "duration_s": 20.0,
  "remuxed_video": true,
  "settings": {
   "music_gain_db": -3.0,
@@ -1583,7 +2469,7 @@ python mw.py duck out/score.wav --under cut.mp4 --music-gain -3 --ratio 6 --out 
 [exit 0]
 ```
 
-Measuring the score and the ducked mix shows the length: the 46-second score came out 20 seconds long, the length of the dialogue file:
+Measuring the score and the ducked mix: since 0.1.1 the audio mix keeps the music's 46 seconds when the dialogue file is shorter (0.1.0 cut it to 20):
 
 ```sh
 python mw.py measure out/score.wav out/score_ducked.wav
@@ -1611,12 +2497,12 @@ python mw.py measure out/score.wav out/score_ducked.wav
   },
   {
    "file": "out/score_ducked.wav",
-   "duration_s": 20.0,
+   "duration_s": 46.0,
    "sample_rate": 48000,
    "channels": 2,
    "codec": "pcm_s24le",
-   "lufs_i": -16.6,
-   "lra": 8.0,
+   "lufs_i": -17.0,
+   "lra": 6.4,
    "true_peak_dbtp": -9.6,
    "head_silence_s": 0.0,
    "tail_silence_s": 0.0,
@@ -1630,9 +2516,258 @@ python mw.py measure out/score.wav out/score_ducked.wav
 [exit 0]
 ```
 
+`--stem` writes the ducked music without the dialogue, at the music's length. It is the part to hand to a film mix, or a layer ducked under a lead so it answers it ([answer](#answer)):
+
+```sh
+python mw.py duck out/score.wav --under dialogue.wav --stem --out out/score_stem.wav
+```
+
+```text
+{
+ "ok": true,
+ "out": "<work>/out/score_stem.wav",
+ "returns": "the ducked music alone, at the music's length",
+ "duration_s": 46.0,
+ "remuxed_video": false,
+ "settings": {
+  "music_gain_db": 0.0,
+  "threshold": 0.03,
+  "ratio": 4,
+  "attack_ms": 40,
+  "release_ms": 500
+ },
+ "next": "run measure on the result and master it to the destination preset"
+}
+[exit 0]
+```
+
+## mix
+
+Layers files into one, summed in Python at 48 kHz: per-file gain in dB, offset in seconds (negative trims the head), pan from -1 to 1 (equal power), a high shelf per file, and gain envelopes. When the sum peaks above -1 dBFS, the mix and its stems are scaled down to peak there (with a warning), unless `--no-limit`; a quieter sum is left alone (`scaled_db` 0.0 below). Options: `--out` (required), `--gains`, `--offsets`, `--pans`, `--shelves` (high-shelf dB per file; negative darkens a background part), `--shelf-hz` (default 3000), `--automate N:T=DB,T=DB` (file N, 1-based, gets a gain envelope on the mix timeline, linear in dB; repeat per file), `--length longest|first|<seconds>` (default `longest`), `--stems DIR` (also write each processed layer, aligned to the mix), `--rate`, `--no-limit`.
+
+Two movements, the second 6 dB down, starting 4 seconds in, panned apart, with the aligned stems:
+
+```sh
+python mw.py mix m1.wav m2.wav --gains 0,-6 --offsets 0,4 --pans -0.3,0.3 --stems out/stems --out out/mix.wav
+ls out/stems
+```
+
+```text
+{
+ "ok": true,
+ "out": "<work>/out/mix.wav",
+ "duration_s": 27.0,
+ "layers": [
+  {
+   "file": "m1.wav",
+   "gain_db": 0.0,
+   "offset_s": 0.0,
+   "pan": -0.3,
+   "high_shelf_db": 0.0,
+   "automation": null
+  },
+  {
+   "file": "m2.wav",
+   "gain_db": -6.0,
+   "offset_s": 4.0,
+   "pan": 0.3,
+   "high_shelf_db": 0.0,
+   "automation": null
+  }
+ ],
+ "scaled_db": 0.0,
+ "stems": [
+  "<work>/out/stems/01_m1.wav",
+  "<work>/out/stems/02_m2.wav"
+ ],
+ "measure": {
+  "lufs_i": -17.0,
+  "true_peak_dbtp": -9.9,
+  "lra": 7.5
+ },
+ "warnings": [],
+ "next": "sheet the mix beside its stems, then master it to the destination preset"
+}
+[exit 0]
+01_m1.wav
+02_m2.wav
+[exit 0]
+```
+
+The second file darkened by 6 dB above 3 kHz and faded from 0 to -12 dB over its first 6 seconds, the mix cut to the first file's length:
+
+```sh
+python mw.py mix m1.wav m2.wav --shelves 0,-6 --automate 2:0=0,6=-12,10=-12 --length first --out out/mix_auto.wav
+```
+
+```text
+{
+ "ok": true,
+ "out": "<work>/out/mix_auto.wav",
+ "duration_s": 27.0,
+ "layers": [
+  {
+   "file": "m1.wav",
+   "gain_db": 0.0,
+   "offset_s": 0.0,
+   "pan": 0.0,
+   "high_shelf_db": 0.0,
+   "automation": null
+  },
+  {
+   "file": "m2.wav",
+   "gain_db": 0.0,
+   "offset_s": 0.0,
+   "pan": 0.0,
+   "high_shelf_db": -6.0,
+   "automation": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     6.0,
+     -12.0
+    ],
+    [
+     10.0,
+     -12.0
+    ]
+   ]
+  }
+ ],
+ "scaled_db": 0.0,
+ "stems": [],
+ "measure": {
+  "lufs_i": -17.0,
+  "true_peak_dbtp": -9.3,
+  "lra": 9.9
+ },
+ "warnings": [],
+ "next": "sheet the mix beside its stems, then master it to the destination preset"
+}
+[exit 0]
+```
+
+```sh
+python mw.py mix m1.wav m2.wav --gains 0,-6,3 --out out/x.wav
+python mw.py mix m1.wav m2.wav --automate 3:0=0 --out out/x.wav
+```
+
+```text
+{
+ "ok": false,
+ "command": "mix",
+ "error": "--gains needs one value per file (2), got 3"
+}
+[exit 1]
+{
+ "ok": false,
+ "command": "mix",
+ "error": "--automate 3:0=0: file number must be 1 to 2, with at least one breakpoint"
+}
+[exit 1]
+```
+
+## monobass
+
+New in 0.1.1. A Linkwitz-Riley crossover (`--hz`, default 160): above it both channels are kept as they are; below it the mid signal goes to both channels. It prints `mixcheck`'s stereo numbers before and after. Options: `--out` (required), `--hz`.
+
+```sh
+python mw.py monobass wide.wav --out out/wide_monobass.wav
+```
+
+```text
+{
+ "ok": true,
+ "out": "<work>/out/wide_monobass.wav",
+ "hz": 160.0,
+ "before": {
+  "correlation": -0.38,
+  "low_correlation": -1.0,
+  "mono_fold_db": -5.1
+ },
+ "after": {
+  "correlation": 1.0,
+  "low_correlation": null,
+  "mono_fold_db": -0.0
+ },
+ "next": "listen: the low end should sit centred and firmer; nothing above the crossover changes"
+}
+[exit 0]
+```
+
+The correlation went from -0.38 to 1.0, and `low_correlation` became null: no low end was left to measure. The stand-in's bass was in exactly opposite phase, so its mid is silence, and the fold removed it. Measuring the result shows the loudness falling from -11.6 to -14.7 LUFS:
+
+```sh
+python mw.py mixcheck out/wide_monobass.wav
+```
+
+```text
+{
+ "ok": true,
+ "files": [
+  {
+   "file": "out/wide_monobass.wav",
+   "duration_s": 20,
+   "lufs_i": -14.7,
+   "true_peak_dbtp": -11.5,
+   "plr_db": 3.2,
+   "psr_db": 3.2,
+   "contour": {
+    "short_term_p10": -14.7,
+    "short_term_median": -14.7,
+    "short_term_p90": -14.7,
+    "spread_lu": 0.0,
+    "loudest_10s_at_s": 0,
+    "by_tenth_lufs": [
+     -120.0,
+     -14.7,
+     -14.7,
+     -14.7,
+     -14.7,
+     -14.7,
+     -14.7,
+     -14.7,
+     -14.7,
+     -14.7
+    ]
+   },
+   "bands_db": {
+    "sub": -61.2,
+    "bass": -20.5,
+    "lowmid": -4.9,
+    "mid": -8.5,
+    "presence": -52.8,
+    "sibilance": -82.3,
+    "air": -87.8
+   },
+   "lowmid_excess_db": 9.6,
+   "presence_db": -52.4,
+   "stereo": {
+    "correlation": 1.0,
+    "low_correlation": null,
+    "mono_fold_db": -0.0
+   },
+   "flags": [
+    {
+     "code": "OVER-LIMITED",
+     "says": "peak-to-loudness ratio 3.2 dB (under 8): squashed; after streaming normalisation it plays duller, not louder",
+     "try": "master to the destination preset without extra limiting, or re-roll; never add compression to AI output"
+    }
+   ]
+  }
+ ],
+ "reading": "pointers for what to listen to, not verdicts: analysers miss timing and character. bands_db are each band's level against the whole mid signal; plr_db is true peak minus integrated loudness; mono_fold_db is the level lost when both channels are summed"
+}
+[exit 0]
+```
+
+On real renders the lows are rarely in full opposite phase; listen to the result either way.
+
 ## analyze
 
-Tempo, beat count and a key estimate (Krumhansl profiles on a chroma average) per file, with librosa. When librosa is not importable it exits 1 with the command that runs it through uv, with nothing installed:
+Tempo, beat count and a key estimate (Krumhansl profiles on a chroma average) per file, with librosa, and since 0.1.1 tuning, repetition and sections. librosa stays optional. When it is not importable, `analyze` exits 1 with the command that runs it through uv, with nothing installed (Linux run):
 
 ```sh
 python mw.py analyze take.wav
@@ -1647,7 +2782,7 @@ python mw.py analyze take.wav
 [exit 1]
 ```
 
-Running that `fix` line on Windows (uv fetched librosa 1.0.0 into its cache) gave, for the stand-in take with a pulse every 0.625 s (96 bpm):
+With librosa 1.0.0 installed (Windows run), the same command gives:
 
 ```text
 {
@@ -1662,21 +2797,741 @@ Running that `fix` line on Windows (uv fetched librosa 1.0.0 into its cache) gav
    "key_confidence": 0.88,
    "runner_up": "A minor",
    "onset_strength_mean": 0.46,
-   "note": "tempo can come back doubled or halved; key estimates on modal or pentatonic music often name the relative major/minor"
+   "note": "tempo can come back doubled or halved; key estimates on modal or pentatonic music often name the relative major/minor",
+   "tuning": {
+    "cents": -3.0,
+    "spread_cents": 0.0,
+    "trend_cents": null,
+    "windows": 4
+   },
+   "repetition": {
+    "share": 0.75,
+    "block_period_s": 20.0
+   },
+   "flags": []
   }
- ]
+ ],
+ "reading": "pointers for what to listen to, not verdicts. tuning cents are against A440, one value per 10 s window; spread_cents is the 10th-90th percentile range (bends, vibrato and pitch effects raise it), trend_cents the last third against the first; repetition.share is the part of the track that repeats an 8 s block heard earlier (reported, not flagged: a listener heard a bed at 0.98 as less stuck than one at 0.13); sections come from timbre and harmony changes (4/4 assumed for bars; tempo can be doubled or halved)"
 }
 [exit 0]
 ```
 
-The tempo came back near half of 96, as the result's `note` warns. The key named the take's root (A) with the major and minor as the two candidates.
+The tempo came back near half of 96, as `note` warns. The new fields, from the code and the `reading` text:
+
+| Field | Meaning |
+|---|---|
+| `tuning.cents` | offset from A440, one estimate per 10-second window averaged on the circle (+49 and -49 are 2 cents apart) |
+| `tuning.spread_cents` | 10th to 90th percentile range of the windows; bends and vibrato raise it |
+| `tuning.trend_cents` | the last third against the first; null under nine windows |
+| `repetition.share` | the part of the track that repeats an 8-second block heard earlier; reported, not flagged |
+| `cents_from_first` | on every file after the first: its tuning gap from the first file |
+| `sections` | with `--sections`: start and end in seconds and bars (4/4 assumed), named from the tags |
+
+Flags: OFF-A440 (`cents` 15 or more either way), DRIFT (`trend_cents` 15 or more) and TUNING-GAP (a gap over 30 cents). A REPEATS flag, added while 0.1.1 was in development, was removed by the listening checks before the release ([Versions](Versions-and-Upgrading#011-2026-10-23)).
+
+Two 30-second A-major chords, the second 40 cents sharp, the lead first (Windows run):
+
+```sh
+python mw.py analyze in_tune.wav sharp.wav
+```
+
+<details><summary>The output (Windows run)</summary>
+
+```text
+{
+ "ok": true,
+ "librosa": "1.0.0",
+ "files": [
+  {
+   "file": "in_tune.wav",
+   "tempo_bpm": 0.0,
+   "beats": 0,
+   "key": "A major",
+   "key_confidence": 0.87,
+   "runner_up": "C# minor",
+   "onset_strength_mean": 0.08,
+   "note": "tempo can come back doubled or halved; key estimates on modal or pentatonic music often name the relative major/minor",
+   "tuning": {
+    "cents": -3.0,
+    "spread_cents": 0.0,
+    "trend_cents": null,
+    "windows": 3
+   },
+   "repetition": {
+    "share": 0.0,
+    "block_period_s": null
+   },
+   "flags": []
+  },
+  {
+   "file": "sharp.wav",
+   "tempo_bpm": 0.0,
+   "beats": 0,
+   "key": "A major",
+   "key_confidence": 0.83,
+   "runner_up": "C# minor",
+   "onset_strength_mean": 0.083,
+   "note": "tempo can come back doubled or halved; key estimates on modal or pentatonic music often name the relative major/minor",
+   "tuning": {
+    "cents": 41.0,
+    "spread_cents": 0.0,
+    "trend_cents": null,
+    "windows": 3
+   },
+   "repetition": {
+    "share": 0.66,
+    "block_period_s": 8.3
+   },
+   "flags": [
+    {
+     "code": "OFF-A440",
+     "says": "tuned +41.0 cents from A440: a part rendered or played at A440 will beat against it",
+     "try": "fine on its own; before layering, pick a take that agrees or pitch-shift the layer by the same cents"
+    },
+    {
+     "code": "TUNING-GAP",
+     "says": "+44.0 cents from in_tune.wav: held notes together will beat",
+     "try": "pick takes that agree, or pitch-shift one by the gap before mixing"
+    }
+   ],
+   "cents_from_first": 44.0
+  }
+ ],
+ "reading": "pointers for what to listen to, not verdicts. tuning cents are against A440, one value per 10 s window; spread_cents is the 10th-90th percentile range (bends, vibrato and pitch effects raise it), trend_cents the last third against the first; repetition.share is the part of the track that repeats an 8 s block heard earlier (reported, not flagged: a listener heard a bed at 0.98 as less stuck than one at 0.13); sections come from timbre and harmony changes (4/4 assumed for bars; tempo can be doubled or halved)"
+}
+[exit 0]
+```
+
+</details>
+
+The sharp chord reads +41.0 cents (OFF-A440) and +44.0 from the first file (TUNING-GAP). The pure-A440 chord reads -3.0. The two steady chords also got different repetition shares (0.0 and 0.66): treat `share` as a pointer, as its `reading` says.
+
+`--sections` alone picks the number of sections, a number fixes it, and tags joined by `\|` fix it and name them. The three-movement score, whose crossfades start at 24 and 34 seconds:
+
+```sh
+python mw.py analyze out/score.wav --sections "Dread|Turn|Dawn"
+```
+
+<details><summary>The output (Windows run)</summary>
+
+```text
+{
+ "ok": true,
+ "librosa": "1.0.0",
+ "files": [
+  {
+   "file": "out/score.wav",
+   "tempo_bpm": 0.0,
+   "beats": 0,
+   "key": "C major",
+   "key_confidence": 0.72,
+   "runner_up": "E minor",
+   "onset_strength_mean": 0.023,
+   "note": "tempo can come back doubled or halved; key estimates on modal or pentatonic music often name the relative major/minor",
+   "tuning": {
+    "cents": -3.4,
+    "spread_cents": 4.6,
+    "trend_cents": null,
+    "windows": 5
+   },
+   "repetition": {
+    "share": 0.37,
+    "block_period_s": 8.8
+   },
+   "sections": [
+    {
+     "name": "Dread",
+     "start_s": 0.0,
+     "end_s": 25.4,
+     "start_bar": null,
+     "bars": null
+    },
+    {
+     "name": "Turn",
+     "start_s": 25.4,
+     "end_s": 35.1,
+     "start_bar": null,
+     "bars": null
+    },
+    {
+     "name": "Dawn",
+     "start_s": 35.1,
+     "end_s": 46.0,
+     "start_bar": null,
+     "bars": null
+    }
+   ],
+   "sections_found": 3,
+   "flags": []
+  }
+ ],
+ "reading": "pointers for what to listen to, not verdicts. tuning cents are against A440, one value per 10 s window; spread_cents is the 10th-90th percentile range (bends, vibrato and pitch effects raise it), trend_cents the last third against the first; repetition.share is the part of the track that repeats an 8 s block heard earlier (reported, not flagged: a listener heard a bed at 0.98 as less stuck than one at 0.13); sections come from timbre and harmony changes (4/4 assumed for bars; tempo can be doubled or halved)"
+}
+[exit 0]
+```
+
+</details>
+
+The boundaries came back at 25.4 and 35.1 seconds, inside the two crossfades. The score has no beat, so `tempo_bpm` is 0.0 and the bar fields are null.
+
+## pulse
+
+New in 0.1.1, standard library only. Is there a beat a percussion part can lock to: onsets from a 10 ms envelope, their spread (`ioi_cv`, the inter-onset intervals' coefficient of variation), the onset autocorrelation's peak against its median, the best tempo, and how far the onsets sit from the best grid (beat, halves or thirds) against random onsets (`grid_chance`). `pulse` is `steady`, `weak` or `none`. No options.
+
+```sh
+python mw.py pulse take.wav m1.wav
+```
+
+```text
+{
+ "ok": true,
+ "files": [
+  {
+   "file": "take.wav",
+   "duration_s": 44.99,
+   "onsets": 71,
+   "onsets_per_min": 94.7,
+   "ioi_cv": 0.01,
+   "autocorr_peak": 0.92,
+   "autocorr_median": -0.05,
+   "autocorr_contrast": 0.97,
+   "tempo_bpm": 96.0,
+   "grid_deviation": 0.016,
+   "grid_chance": 0.217,
+   "pulse": "steady"
+  },
+  {
+   "file": "m1.wav",
+   "duration_s": 26.99,
+   "onsets": 77,
+   "onsets_per_min": 171.2,
+   "ioi_cv": 3.39,
+   "autocorr_peak": 0.98,
+   "autocorr_median": 0.27,
+   "autocorr_contrast": 0.7,
+   "tempo_bpm": 120.0,
+   "grid_deviation": 0.02,
+   "grid_chance": 0.219,
+   "pulse": "steady"
+  }
+ ],
+ "reading": "steady: a beat a percussion part can lock to (tempo_bpm may be doubled or halved); weak or none: free time, so place accents on phrases or re-render on a fixed tempo rather than adding a beat. grid_deviation near grid_chance means the onsets ignore the grid; ioi_cv above about 0.8 is rubato or phrase-led"
+}
+[exit 0]
+```
+
+The take's kick reads steady at 96.0 bpm with `ioi_cv` 0.01. The slowly swelling tone `m1.wav`, which has no beat, also read "steady" (120 bpm), although its `ioi_cv` of 3.39 is far over the 0.8 the `reading` names for rubato ([Errors](Errors-and-Edge-Cases#pulse-on-a-sustained-tone)).
+
+## answer
+
+New in 0.1.1. Does a layered part answer the lead or double it: the part's level under the lead's notes, in the lead's rests and in its tail, from 10 ms frames. `rests_minus_under_db` of 3 or more "answers"; -3 or less "doubles". Options: `--lead` (required), `--below` (dB under the lead's loud frames that still count as playing, default 30).
+
+Two stand-ins against `lead.wav` (a 440 Hz tone for two seconds in every four): `reply.wav` plays in the gaps, `double.wav` with the lead:
+
+```sh
+python mw.py answer reply.wav --lead lead.wav
+python mw.py answer double.wav --lead lead.wav
+```
+
+```text
+{
+ "ok": true,
+ "part": "reply.wav",
+ "lead": "lead.wav",
+ "lead_threshold_db": -40.9,
+ "lead_active_share": 0.5,
+ "part_under_lead_db": -37.1,
+ "part_in_rests_db": -13.5,
+ "part_in_tail_db": -13.5,
+ "rests_minus_under_db": 23.6,
+ "part_active_in_rests": 1.0,
+ "shape": "answers (louder in the lead's rests)",
+ "next": "to make a part answer, duck it under the lead: mw.py duck PART --under LEAD --stem --out answer.wav, then measure again"
+}
+[exit 0]
+{
+ "ok": true,
+ "part": "double.wav",
+ "lead": "lead.wav",
+ "lead_threshold_db": -40.9,
+ "lead_active_share": 0.5,
+ "part_under_lead_db": -13.5,
+ "part_in_rests_db": -80.6,
+ "part_in_tail_db": -80.7,
+ "rests_minus_under_db": -67.1,
+ "part_active_in_rests": 0.0,
+ "shape": "doubles (quieter in the rests)",
+ "next": "to make a part answer, duck it under the lead: mw.py duck PART --under LEAD --stem --out answer.wav, then measure again"
+}
+[exit 0]
+```
+
+## render
+
+New in 0.1.1. Notation to audio: ABC, ASCII guitar and bass tab, MusicXML or MIDI to a MIDI file plus audio, through FluidSynth and a SoundFont when both are found, otherwise a built-in sketch synth. The readers and writers are standard-library Python in `scripts/notation.py`. Options: `--out` (audio: `.wav`, `.flac`, `.mp3`, `.ogg`), `--midi` (default beside `--out`), `--synth auto|fluidsynth|builtin`, `--sf2` (or `MUSICWRIGHT_SOUNDFONT`, or `soundfont` in the studio `config.json`), `--gain` (FluidSynth), `--tail` (seconds of silence after a FluidSynth render), `--check`, `--bpm`, `--program` (General MIDI number or name), `--transpose`, `--chords` (play ABC chord symbols), `--tuning` (tab: `guitar`, `dropd`, `dadgad`, `openg`, `bass`, `bass5`, `guitar7`, `ukulele`, or pitches), `--tab-step` (beats per tab column), `--tune` (which `X:` of a multi-tune ABC file).
+
+`--check` reads the score without rendering, lists bars that do not add up, and gives melody hints per line. The repository's fixture tune (4 bars in G with a repeat, first and second endings, a triplet and chord symbols):
+
+```sh
+python mw.py render tune.abc --check
+```
+
+```text
+{
+ "ok": true,
+ "score": "<work>/tune.abc",
+ "read_as": "abc",
+ "title": "Fixture tune",
+ "tracks": [
+  {
+   "name": "1",
+   "program": 0,
+   "drums": false,
+   "notes": 25,
+   "range": [
+    "E4",
+    "E5"
+   ]
+  }
+ ],
+ "notes": 25,
+ "beats": 24.0,
+ "duration_s": 12.0,
+ "bpm": 120.0,
+ "tempo_changes": 0,
+ "meter": "4/4",
+ "key": "G major",
+ "warnings": [
+  "9 chord symbols were not played (add --chords to play them)"
+ ],
+ "melody": [
+  {
+   "track": "1",
+   "notes": 25,
+   "leap_share": 0.0,
+   "unrecovered_leaps": 0,
+   "longest_step_run": 5,
+   "top_note_visits": 2,
+   "motif_share": 0.64,
+   "hints": [
+    "only 64% of the notes sit in a rhythm that comes back: build the line from one or two short motifs, repeated and varied"
+   ]
+  }
+ ],
+ "next": "fix the warnings (a bar that is too long or short usually means a wrong note length); melody hints are rules of thumb for lines you wrote, not errors; then render with --out"
+}
+[exit 0]
+```
+
+Rendered with the built-in synth (this machine had no FluidSynth). The result is 13.5 seconds: 12 seconds of notes and the synth's decay:
+
+```sh
+python mw.py render tune.abc --out out/tune.wav --synth builtin
+```
+
+```text
+{
+ "ok": true,
+ "score": "<work>/tune.abc",
+ "read_as": "abc",
+ "title": "Fixture tune",
+ "tracks": [
+  {
+   "name": "1",
+   "program": 0,
+   "drums": false,
+   "notes": 25,
+   "range": [
+    "E4",
+    "E5"
+   ]
+  }
+ ],
+ "notes": 25,
+ "beats": 24.0,
+ "duration_s": 12.0,
+ "bpm": 120.0,
+ "tempo_changes": 0,
+ "meter": "4/4",
+ "key": "G major",
+ "warnings": [
+  "9 chord symbols were not played (add --chords to play them)"
+ ],
+ "out": "<work>/out/tune.wav",
+ "midi": "<work>/out/tune.mid",
+ "synth": "builtin",
+ "measure": {
+  "duration_s": 13.5,
+  "lufs_i": -13.5,
+  "true_peak_dbtp": -5.9
+ },
+ "next": "listen, or make it sound performed with an AI cover of this render: mw.py gen --recipe acestep-rest --task cover --src OUT --strength 0.6 --caption \"<instruments, style>\" --seeds 1,2,3 (try 0.5-0.9)"
+}
+[exit 0]
+```
+
+A two-bar drop D riff from the fixtures. Tab carries no rhythm, so `render` took each column as 0.125 beats, which makes the usual four-column gap between notes an eighth note, and played it at 100 bpm; the warning says so:
+
+```sh
+python mw.py render riff.txt --tuning dropd --out out/riff.wav --synth builtin
+```
+
+```text
+{
+ "ok": true,
+ "score": "<work>/riff.txt",
+ "read_as": "tab",
+ "title": "tab",
+ "tracks": [
+  {
+   "name": "tab",
+   "program": 25,
+   "drums": false,
+   "notes": 11,
+   "range": [
+    "D2",
+    "C4"
+   ]
+  }
+ ],
+ "notes": 11,
+ "beats": 4.0,
+ "duration_s": 2.4,
+ "bpm": 100.0,
+ "tempo_changes": 0,
+ "meter": "4/4",
+ "key": null,
+ "warnings": [
+  "tab has no rhythm: each column taken as 0.125 beats (the usual gap between notes = an eighth note); set --tab-step to change"
+ ],
+ "out": "<work>/out/riff.wav",
+ "midi": "<work>/out/riff.mid",
+ "synth": "builtin",
+ "measure": {
+  "duration_s": 3.9,
+  "lufs_i": -19.5,
+  "true_peak_dbtp": -5.4
+ },
+ "next": "listen, or make it sound performed with an AI cover of this render: mw.py gen --recipe acestep-rest --task cover --src OUT --strength 0.6 --caption \"<instruments, style>\" --seeds 1,2,3 (try 0.5-0.9)"
+}
+[exit 0]
+```
+
+The melody hints, on the fixture written to trip them (a random walk of leaps whose rhythm never repeats). They are rules of thumb from musicwright-compose's `references/theory.md`, calibrated on public-domain tunes against random walks:
+
+```sh
+python mw.py render wander.abc --check
+```
+
+```text
+{
+ "ok": true,
+ "score": "<work>/wander.abc",
+ "read_as": "abc",
+ "title": "Wandering line",
+ "tracks": [
+  {
+   "name": "1",
+   "program": 0,
+   "drums": false,
+   "notes": 20,
+   "range": [
+    "C3",
+    "B6"
+   ]
+  }
+ ],
+ "notes": 20,
+ "beats": 18.25,
+ "duration_s": 9.125,
+ "bpm": 120.0,
+ "tempo_changes": 0,
+ "meter": "4/4",
+ "key": "C major",
+ "warnings": [
+  "no Q: tempo; rendered at 120 quarter notes a minute (set Q:1/4=N or --bpm)"
+ ],
+ "melody": [
+  {
+   "track": "1",
+   "notes": 20,
+   "leap_share": 1.0,
+   "unrecovered_leaps": 1,
+   "longest_step_run": 0,
+   "top_note_visits": 1,
+   "motif_share": 0.0,
+   "hints": [
+    "100% of the moves leap a fourth or more: the line sounds random; step back after a leap, and save leaps for after a run of steps",
+    "only 0% of the notes sit in a rhythm that comes back: build the line from one or two short motifs, repeated and varied"
+   ]
+  }
+ ],
+ "next": "fix the warnings (a bar that is too long or short usually means a wrong note length); melody hints are rules of thumb for lines you wrote, not errors; then render with --out"
+}
+[exit 0]
+```
+
+```sh
+python mw.py render tune.abc
+python mw.py render tune.abc --out out/tune.mid
+```
+
+```text
+{
+ "ok": false,
+ "command": "render",
+ "error": "give --out (an audio file), or --check to only read the score"
+}
+[exit 1]
+{
+ "ok": false,
+ "command": "render",
+ "error": "--out is the MIDI file; give an audio file (.wav, .flac, .mp3, .ogg) and --midi for the MIDI"
+}
+[exit 1]
+```
+
+## notate
+
+New in 0.1.1. Converts between ABC, MusicXML, MIDI and ASCII tab, chosen by `--to` or the `--out` extension (`.abc`, `.musicxml`, `.mid`, `.txt`). MIDI and tab are snapped to a grid (`--grid 4`, sixteenths, by default). Options: `--out` (required), `--to`, `--grid 2|4`, `--max-fret`, and `render`'s score options.
+
+The fixture tune to MusicXML, then the MIDI that `render` wrote to guitar tab:
+
+```sh
+python mw.py notate tune.abc --out out/tune.musicxml
+python mw.py notate out/tune.mid --out out/tune_tab.txt --to tab
+cat out/tune_tab.txt
+```
+
+```text
+{
+ "ok": true,
+ "from": "abc",
+ "to": "musicxml",
+ "out": "<work>/out/tune.musicxml",
+ "title": "Fixture tune",
+ "tracks": [
+  {
+   "name": "1",
+   "program": 0,
+   "drums": false,
+   "notes": 25,
+   "range": [
+    "E4",
+    "E5"
+   ]
+  }
+ ],
+ "notes": 25,
+ "beats": 24.0,
+ "duration_s": 12.0,
+ "bpm": 120.0,
+ "tempo_changes": 0,
+ "meter": "4/4",
+ "key": "G major",
+ "warnings": [
+  "9 chord symbols were not played (add --chords to play them)"
+ ],
+ "next": "open .musicxml in MuseScore (free) for a printable score; mw.py render plays any of these back"
+}
+[exit 0]
+{
+ "ok": true,
+ "from": "midi",
+ "to": "tab",
+ "out": "<work>/out/tune_tab.txt",
+ "title": "Fixture tune",
+ "tracks": [
+  {
+   "name": "1",
+   "program": 0,
+   "drums": false,
+   "notes": 25,
+   "range": [
+    "E4",
+    "E5"
+   ]
+  }
+ ],
+ "notes": 25,
+ "beats": 24.0,
+ "duration_s": 12.0,
+ "bpm": 120.0,
+ "tempo_changes": 0,
+ "meter": "4/4",
+ "key": "G major",
+ "warnings": [
+  "notes were snapped to a grid of 4 steps a beat; triplets and free rhythm come out approximate"
+ ],
+ "next": "open .musicxml in MuseScore (free) for a printable score; mw.py render plays any of these back"
+}
+[exit 0]
+Fixture tune  (tuning E2 A2 D3 G3 B3 E4; 2 columns = one 1/16 note)
+e|3-------7-------10------7-------|8-------12------10------9-------|7-----5-3-------0---------------|3-------7-------10------7-------|
+B|--------------------------------|--------------------------------|--------------------------------|--------------------------------|
+G|--------------------------------|--------------------------------|--------------------------------|--------------------------------|
+D|--------------------------------|--------------------------------|--------------------------------|--------------------------------|
+A|--------------------------------|--------------------------------|--------------------------------|--------------------------------|
+E|--------------------------------|--------------------------------|--------------------------------|--------------------------------|
+
+e|8-------12------10------9-------|--7---5-2-------3---------------|
+B|--------------------------------|10------------------------------|
+G|--------------------------------|--------------------------------|
+D|--------------------------------|--------------------------------|
+A|--------------------------------|--------------------------------|
+E|--------------------------------|--------------------------------|
+[exit 0]
+```
+
+The riff from tab to ABC:
+
+```sh
+python mw.py notate riff.txt --tuning dropd --out out/riff.abc
+cat out/riff.abc
+```
+
+```text
+{
+ "ok": true,
+ "from": "tab",
+ "to": "abc",
+ "out": "<work>/out/riff.abc",
+ "title": "tab",
+ "tracks": [
+  {
+   "name": "tab",
+   "program": 25,
+   "drums": false,
+   "notes": 11,
+   "range": [
+    "D2",
+    "C4"
+   ]
+  }
+ ],
+ "notes": 11,
+ "beats": 4.0,
+ "duration_s": 2.4,
+ "bpm": 100.0,
+ "tempo_changes": 0,
+ "meter": "4/4",
+ "key": null,
+ "warnings": [
+  "tab has no rhythm: each column taken as 0.125 beats (the usual gap between notes = an eighth note); set --tab-step to change",
+  "notes were snapped to a grid of 4 steps a beat; triplets and free rhythm come out approximate"
+ ],
+ "next": "open .musicxml in MuseScore (free) for a printable score; mw.py render plays any of these back"
+}
+[exit 0]
+X:1
+T:tab
+M:4/4
+L:1/16
+Q:1/4=100
+K:Dm
+[D,,D,]2 [D,,D,]2 G,2 A,3 [D,,D,]2 F, A,2 C2 |]
+[exit 0]
+```
+
+## transcribe
+
+New in 0.1.1. A recording to MIDI, and with `--to` ABC, MusicXML or tab beside it: librosa's pyin for one line (the default), or basic-pitch for several notes at once, which you install yourself (`doctor` reports it). Notes more than `--gate` dB under the recording's loud passages, or outside `--lowest` and `--highest`, are dropped. Options: `--out` (required: the MIDI file), `--to`, `--engine pyin|basic-pitch`, `--bpm`, `--meter`, `--lowest`, `--highest`, `--gate`, `--program`, `--tuning`, `--grid`.
+
+The rendered fixture tune, written down again (Windows run, librosa 1.0.0):
+
+```sh
+python mw.py transcribe out/tune.wav --out out/tune_heard.mid --to abc --bpm 120 --lowest C3 --highest C6
+cat out/tune_heard.abc
+```
+
+```text
+{
+ "ok": true,
+ "audio": "<work>\\out\\tune.wav",
+ "engine": "pyin",
+ "gate": {
+  "threshold_db": -47.2,
+  "dropped_quiet": 0,
+  "dropped_out_of_range": 0
+ },
+ "files": {
+  "midi": "<work>\\out\\tune_heard.mid",
+  "abc": "<work>\\out\\tune_heard.abc"
+ },
+ "title": "tune",
+ "tracks": [
+  {
+   "name": "tune",
+   "program": 73,
+   "drums": false,
+   "notes": 47,
+   "range": [
+    "E4",
+    "E5"
+   ]
+  }
+ ],
+ "notes": 47,
+ "beats": 24.427,
+ "duration_s": 12.214,
+ "bpm": 120.0,
+ "tempo_changes": 0,
+ "meter": "4/4",
+ "key": "G major",
+ "warnings": [
+  "pyin follows one line: chords come back as one note, and a free-time take is notated against 120 bpm, so the rhythm is approximate (check mw.py pulse; pass --bpm when you know it)"
+ ],
+ "next": "mw.py render the MIDI and compare it with the recording by ear; open the .musicxml in MuseScore to read or fix it"
+}
+[exit 0]
+X:1
+T:tune
+M:4/4
+L:1/16
+Q:1/4=120
+K:G
+G4 B B3 d d3 B B3 | c c3 e e3 ^d =d3 ^c c3 | B B2 A G G3 E E6- E | G G3 B B3 d d3 B B3 |
+c c3 e e3 d d3 ^c c3 | A B2 A F F3 G G6- G | G2 z12 z2 |]
+[exit 0]
+```
+
+The pitches, range and key came back as written. The rhythm did not: pyin split most notes in two (47 notes for the 25 written; `B B3` where the score has `B2`), and the repeat came back written out. A transcription is a draft; render it and compare by ear. Without librosa (Linux run):
+
+```sh
+python mw.py transcribe out/tune.wav --out out/tune_heard.mid
+```
+
+```text
+{
+ "ok": false,
+ "error": "librosa is not installed in this Python (transcribe uses its pyin pitch tracker)",
+ "fix": "uv run --no-project --python 3.12 --with librosa --with soundfile python \"<plugin>/skills/musicwright/scripts/mw.py\" transcribe \"out/tune.wav\" \"--out\" \"out/tune_heard.mid\""
+}
+[exit 1]
+```
 
 ## verdict
 
-Records a listener's `keep`, `reject` or `maybe` with their words, in the project ledger (found at or above the take) and in the studio's `verdicts.jsonl`, with the take's recipe when the ledger has the take. Options: `--note`, `--by` (default `listener`).
+Records a listener's `keep`, `reject` or `maybe` with their words, in the project ledger (found at or above the take) and in the studio's `verdicts.jsonl`, with the take's recipe when the ledger has the take. Options: `--note`, `--by` (default `listener`). Since 0.1.1 the take must exist as a file or as a logged take:
+
+```sh
+python mw.py verdict music/flute/takes/flute_s99999.flac reject
+```
+
+```text
+{
+ "ok": false,
+ "command": "verdict",
+ "error": "no such file and no logged take named music/flute/takes/flute_s99999.flac"
+}
+[exit 1]
+```
+
+A file `gen` never logged (here a copy of a fixture made with `edit`) is recorded by its stem:
 
 ```sh
 python mw.py new music/flute --name "Flute solo" --use listening --duration 60
+python mw.py edit take_s1.flac --out music/flute/takes/flute_s63389.flac
 python mw.py verdict music/flute/takes/flute_s63389.flac keep --note "clean, breathy, good ending"
 ```
 
@@ -1685,7 +3540,7 @@ python mw.py verdict music/flute/takes/flute_s63389.flac keep --note "clean, bre
  "ok": true,
  "dir": "<work>/music/flute",
  "manifest": {
-  "musicwright": "0.1.0",
+  "musicwright": "0.1.1",
   "name": "Flute solo",
   "use": "listening",
   "duration_s": 60.0,
@@ -1700,12 +3555,22 @@ python mw.py verdict music/flute/takes/flute_s63389.flac keep --note "clean, bre
 [exit 0]
 {
  "ok": true,
+ "out": "<work>/music/flute/takes/flute_s63389.flac",
+ "length_s": 8.0,
+ "duration_s": 8.0,
+ "sample_rate": 8000,
+ "channels": 1,
+ "codec": "flac"
+}
+[exit 0]
+{
+ "ok": true,
  "ledger": "<work>/music/flute/ledger.jsonl",
  "studio": "<work>/studio/verdicts.jsonl",
  "recorded": {
   "type": "verdict",
   "date": "<now>",
-  "take": "flute_s63389.flac",
+  "take": "flute_s63389",
   "file": "music/flute/takes/flute_s63389.flac",
   "verdict": "keep",
   "note": "clean, breathy, good ending",
@@ -1716,7 +3581,7 @@ python mw.py verdict music/flute/takes/flute_s63389.flac keep --note "clean, bre
 [exit 0]
 ```
 
-`"matched_take": false` because this take was never rendered by `gen`, so the ledger has no `take` line for it; the verdict is recorded anyway, without a recipe.
+`"matched_take": false` because the ledger has no `take` line for it; the verdict is recorded without a recipe, under the name `flute_s63389` (0.1.0 used `flute_s63389.flac`, which no take line could match).
 
 ## ledger
 
@@ -1778,7 +3643,7 @@ cat studio/taste.md
 
 Appended by mw.py note; curate with musicwright-curate.
 
-- 2026-10-17: flute leads, never a drone under a solo (source: flute solo, October)
+- 2026-10-23: flute leads, never a drone under a solo (source: flute solo, October)
 [exit 0]
 ```
 
@@ -1794,6 +3659,6 @@ lessons.md
 taste.md
 verdicts.jsonl
 [exit 0]
-{"type": "verdict", "date": "<now>", "take": "flute_s63389.flac", "file": "music/flute/takes/flute_s63389.flac", "verdict": "keep", "note": "clean, breathy, good ending", "by": "listener"}
+{"type": "verdict", "date": "<now>", "take": "flute_s63389", "file": "music/flute/takes/flute_s63389.flac", "verdict": "keep", "note": "clean, breathy, good ending", "by": "listener"}
 [exit 0]
 ```

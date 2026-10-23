@@ -8,6 +8,7 @@
 | `acestep-xl-sft-classic` | ComfyUI | ACE-Step 1.5 XL SFT (MIT) | the ComfyUI template's defaults: firmer adherence, harsher top end; try when 4.5 drifts off the caption | cfg 7, 50 steps, `euler` / `simple`, shift 3, 4B planner | 10-minute tracks in about 9.5 to 10 minutes on a 16 GB card |
 | `minimax-music3` | ComfyUI | MiniMax Music 3 (MiniMax-Music3 Community License: free commercial use under USD 20M yearly revenue, show "MiniMax-Music3" in the product, disclose AI output) | a second opinion for songs and long instrumentals | cfg 1.7, 30 steps, `euler` / `simple`, LM cfg 2, top-k 50, duration padded x1.2, at most 340 s | 3 to 7 min per take; takes came back shorter than asked (98 to 170 s for 180 to 195 s); one 240 s request hung over an hour |
 | `acestep-rest` | ACE-Step REST server | ACE-Step 1.5 2B turbo with the 5Hz LM planner (MIT) | fast drafts, and the tasks ComfyUI core lacks (cover, repaint, extend, extract) | WAV, `thinking` on | a 60 s take in about 22 s warm, 120 s in 31 s; the first request after a server start loads models for about 2.5 min |
+| `acestep-rest-lego` (new in 0.1.1) | ACE-Step REST server | ACE-Step 1.5 2B base (MIT); start the server with `ACESTEP_CONFIG_PATH=acestep-v15-base` | add one part to a kept take: `--task lego --src LEAD --track woodwinds` | WAV, `thinking` off; `mw.py` sends 50 steps and `dcw_enabled` false | 16 to 25 s per 60 s take on a 16 GB card, peak 7.5 GB |
 
 Where the numbers came from, as each recipe's `source` says:
 
@@ -15,12 +16,13 @@ Where the numbers came from, as each recipe's `source` says:
 - `acestep-xl-sft-classic`: ComfyUI's ACE-Step 1.5 XL template, used for long-form and short film cues from 2026-08 to 2026-10.
 - `minimax-music3`: ComfyUI's `audio_minimax_music_3` template, from an album attempt in 2026-08. No listener ever judged the quality.
 - `acestep-rest`: measured on 2026-09-12 and 2026-10-12 on a 16 GB RTX 5060 Ti.
+- `acestep-rest-lego`: kept by a listener on 2026-10-18: a second, jazzier flute (seed 8101, 50 steps, DCW off) over a free-time solo flute. Both the plain mix and the mix with the part ducked under the lead were kept, the ducked one best.
 
-The README lists the MiniMax Music 3 timings among the things not yet verified, and the project's handoff notes add the MiniMax and REST recipes run through `mw.py gen`.
+The README lists the MiniMax Music 3 timings among the things not yet verified, and the project's handoff notes list the MiniMax and REST recipes, and REST cover, repaint and extract, as not yet run through `mw.py gen` on real hardware.
 
 ### Overriding a recipe
 
-On the ComfyUI recipes, `--cfg`, `--steps`, `--sampler`, `--scheduler` and `--shift` replace those settings, `--planner` replaces the ACE-Step planner file (`clip2`), and `--set '{"key": value}'` replaces any parameter by name, for example `{"temperature":1.0}` or `{"lm_cfg":3}`. A named option beats the same key in `--set`. The merged settings are printed as `params` and stored with every take in the ledger. The REST recipe takes none of these. [Commands](Commands#gen) shows each override in a dry-run graph.
+On the ComfyUI recipes, `--cfg`, `--steps`, `--sampler`, `--scheduler` and `--shift` replace those settings, `--planner` replaces the ACE-Step planner file (`clip2`), and `--set '{"key": value}'` replaces any parameter by name, for example `{"temperature":1.0}` or `{"lm_cfg":3}`. A named option beats the same key in `--set`. The merged settings are printed as `params` and stored with every take in the ledger. Since 0.1.1 the REST recipes take `--cfg` (as `guidance_scale`), `--steps` (`inference_steps`), `--shift` and `--set` (merged into the payload), and list `--sampler`, `--scheduler` and `--planner` as `ignored`. [Commands](Commands#gen) shows each override in a dry-run graph.
 
 ## Loudness presets
 
@@ -35,6 +37,17 @@ On the ComfyUI recipes, `--cfg`, `--steps`, `--sampler`, `--scheduler` and `--sh
 | `broadcast` | -23 | -1.0 | EBU R128 v5.0 (Nov 2023): -23 LUFS ±0.5 LU. |
 | `broadcast-us` | -24 | -2.0 | ATSC A/85: -24 LKFS ±2. |
 
+Since 0.1.1 each preset also has an `lra_hint`, advice in words on how much loudness range suits the destination (after Oltheten, *Mixing With Impact*), which `master` prints:
+
+| Preset | `lra_hint` |
+|---|---|
+| `streaming`, `apple` | wide is fine: normalisation turns loud masters down, so dynamics cost nothing here |
+| `web-video` | narrow: phones and laptops under speech; keep sections within a few LU of each other |
+| `game-music` | narrow for beds heard for minutes under sound effects; let one-shot cues swell |
+| `game-console-mix` | the whole mix: living-room playback allows more range than handhelds |
+| `game-mobile-mix` | the whole mix: narrow, for small speakers and noisy places |
+| `broadcast`, `broadcast-us` | moderate: narrower than cinema, wider than phones |
+
 The file says the targets were checked on 2026-10-17 (musicwright-produce RESEARCH.md, R-213). Game targets apply to the whole game mix: master every music asset of one game to one level and balance against sound effects in the engine.
 
-`new` picks a default preset from the project's use: `game-music` for `game-loop` and `game-cue`, `web-video` for `film-cue`, `streaming` for `listening` and `song`. `master` defaults to `streaming`. `--lufs` and `--tp` override a preset's numbers, and `--lra` (default 11) sets loudnorm's loudness-range target. Results on a real file are on [Commands](Commands#master); the "dynamic" fallback is on [Errors and edge cases](Errors-and-Edge-Cases#master-says-dynamic).
+`new` picks a default preset from the project's use: `game-music` for `game-loop` and `game-cue`, `web-video` for `film-cue`, `streaming` for `listening` and `song`. `master` defaults to `streaming`. `--lufs` and `--tp` override a preset's numbers (with no `--preset`, the result is named `custom`), `--lra` (default 11) sets loudnorm's loudness-range target, and `--peak` skips the presets for a gain-only pre-master. Results on a real file are on [Commands](Commands#master); the "dynamic" fallback is on [Errors and edge cases](Errors-and-Edge-Cases#master-says-dynamic).

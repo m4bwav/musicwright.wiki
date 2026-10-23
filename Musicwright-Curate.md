@@ -25,7 +25,7 @@ It keeps the listener's own words: a paraphrase loses the detail that makes tast
 
 ## Distil, promote, answer
 
-- Taste: when `verdicts.jsonl` has new entries, it groups keeps against rejects by what differs (model, cfg, sampler, tempo, key, instruments, caption words, length) and rewrites the Profile section at the top of `taste.md`: 5 to 15 lines, each with its evidence, guesses marked as guesses. The other skills read the profile before writing a brief.
+- Taste: when `verdicts.jsonl` has new entries, it groups keeps against rejects by what differs (model, cfg, sampler, tempo, key, instruments, caption words, length) and rewrites the Profile section at the top of `taste.md`: 5 to 15 lines, each with its evidence, guesses marked as guesses. Since 0.1.1 `taste.md` also keeps a "Tired of" list: a tempo band, timbre, drum sound or section shape the listener has heard too often, with what to try instead (after DeSantis, *Making Music*). The other skills read both before writing a brief or a caption.
 - Promote: a recipe kept twice or more (or once, explicitly praised) goes into the hub's `recipes.json` with a `source` naming the kind of run, not the person or project, and a CHANGELOG entry. A lesson that holds beyond one project goes to the owning skill's LEARNINGS.md.
 - Answer from the record: `taste.md`, `lessons.md`, `recipes.md`, the verdicts and the project ledgers, with dates and paths, saying what is missing (takes nobody judged, recipes never tried).
 
@@ -33,6 +33,7 @@ It keeps the listener's own words: a paraphrase loses the detail that makes tast
 
 - Private stays private: names, paths, machines and other people's projects never go into the plugin's public files.
 - Never invent a verdict; "unjudged" is a valid state, and `mw.py ledger` lists unjudged takes.
-- Append verdicts and notes; only the Profile section is rewritten.
+- Append verdicts and notes; only the Profile section and the "Tired of" list are rewritten.
+- Since 0.1.1 `mw.py verdict` refuses a path that is neither a file nor a logged take, and records an unlogged file by its stem ([Commands](Commands#verdict)).
 
-Files: `skills/musicwright-curate/references/studio.md`. Maintenance: tier `slow` (next check due 2027-02-14); 6 eval cases, no run recorded.
+Files: `skills/musicwright-curate/references/studio.md`. Maintenance: tier `slow` (next check due 2027-02-14); 6 eval cases, one run recorded in `TESTS.md` (6/6 on 2026-10-17).

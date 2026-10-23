@@ -13,13 +13,14 @@ It checks `mw.py doctor`'s `recipes_runnable` first, then picks by job:
 | Instrumental, 30 s to 4 min | recipe `acestep-xl-sft` through ComfyUI (MIT) |
 | Fast drafts, many seeds | recipe `acestep-rest` (ACE-Step 1.5 2B turbo through the REST server) |
 | Cover, repaint a time range, extend, stems | ACE-Step REST tasks (not in ComfyUI core) |
+| One part added to a kept take | recipe `acestep-rest-lego` (`--task lego`, the 2B base model) |
 | Song with sung lyrics | `acestep-xl-sft` with lyrics, `minimax-music3` as a second opinion |
 | Lyrics-led song with an editable score | YuE2 (ComfyUI native; not measured on 16 GB) |
 | Loops and SFX from licensed training data | Stable Audio 3 Small or Medium (no vocals) |
 | Hosted, paid | Lyria 3.5 or ElevenLabs Music, after the cost is approved |
 | Suno, Udio | manual only, never automated |
 
-The four recipes `gen` can run, with their parameters and sources, are on [Recipes and loudness presets](Recipes-and-Loudness-Presets). Models, VRAM, licences and prices with dates are in `references/models.md`, `licences.md` and `hosted.md` (checked 2026-10-17).
+The five recipes `gen` can run, with their parameters and sources, are on [Recipes and loudness presets](Recipes-and-Loudness-Presets). Models, VRAM, licences and prices with dates are in `references/models.md`, `licences.md` and `hosted.md` (checked 2026-10-17).
 
 ## Writing the prompt (ACE-Step)
 
@@ -28,11 +29,13 @@ The four recipes `gen` can run, with their parameters and sources, are on [Recip
 - Sections say what happens over time: `--sections "Intro - breathy flute|Verse - melody|Outro - fading flute"` becomes bracketed lyrics; without sections the lyrics are `[Instrumental]`.
 - Say what is there: "solo flute, unaccompanied" works better than "no drums".
 - Noise textures (static, hiss, beeps) come out loud: qualify them or add them later.
+- Sections can say who plays (`Intro - pad and kick only|Build - bass and arpeggios enter`), with the near and far parts named in the caption. This is book craft added in 0.1.1; in one blind pair of orchestral XL takes the density tags did no better than mood words, and the skill says so.
+- Read the listener's `taste.md` first, including its "Tired of" list, so a caption does not repeat what they have worn out.
 - MiniMax Music 3 takes a three-heading caption instead (`references/minimax3.md`): Global Metadata, Vocal Details, and an Arrangement timeline. Pass it with `--caption-file`.
 
 ## Fish, then lock
 
-Render 3 to 6 seeds of one caption, look and report, get a verdict, lock the best seed, then change one knob and re-render that seed. The cheat-sheet for ACE-Step XL:
+Render 3 to 6 seeds of one caption, look and report, get a verdict, lock the best seed, then change one knob, re-render that seed and compare on loudness-matched copies (`mw.py preview`). Stop after three or four changes when the last two did not help (after DeSantis, *Making Music*). The cheat-sheet for ACE-Step XL:
 
 | Problem | Change |
 |---|---|
@@ -46,6 +49,17 @@ Render 3 to 6 seeds of one caption, look and report, get a verdict, lock the bes
 
 What each override changes in the graph is shown on [Commands](Commands#gen).
 
+## Adding a part to a kept take
+
+New in 0.1.1 (Step 5 of the skill):
+
+1. `mw.py pulse lead.flac`: a steady pulse can carry percussion; with none, offer a re-render at a fixed bpm or accents placed on phrases.
+2. Start the REST server on the base model, then `mw.py gen --recipe acestep-rest-lego --task lego --src lead.flac --track woodwinds --caption "..." --seeds ...`. Noise in the sheet means DCW was on (an old server).
+3. Lego plays along rather than answering. For call and response, `mw.py duck part.wav --under lead.flac --stem --out answer.wav`, then `mw.py answer answer.wav --lead lead.flac`.
+4. `mw.py mix lead.flac answer.wav --stems stems/ --out mix.wav`, and the listener judges the plain and the ducked mix side by side.
+
+The dry run, the checks on `--task` and the `answer` output are on [Commands](Commands#adding-a-part-to-a-kept-take).
+
 ## Long pieces
 
 One caption holds one colour. A cue that travels from dread to dawn is rendered as movements, each with its own caption, key and length a few seconds longer than its slot, then joined on the hit points with `mw.py join` ([Commands](Commands#join), [Workflows](Workflows#a-film-score-under-dialogue)).
@@ -57,4 +71,4 @@ One caption holds one colour. A cue that travels from dread to dawn is rendered 
 - On a shared 16 GB GPU, one heavy job at a time; the REST server and ComfyUI's ACE-Step each hold 10 to 13 GB, so not both.
 - Hosted APIs cost money: say the price and ask before the first paid call.
 
-Files: `skills/musicwright-generate/references/` holds `models.md`, `acestep.md`, `minimax3.md`, `acestep-rest.md`, `hosted.md` and `licences.md`. Maintenance: tier `fast` (next check due 2026-10-31); 6 eval cases, no run recorded.
+Files: `skills/musicwright-generate/references/` holds `models.md`, `acestep.md`, `minimax3.md`, `acestep-rest.md`, `hosted.md` and `licences.md`. Maintenance: tier `fast` (next check due 2026-10-31); 7 eval cases, three runs recorded in `TESTS.md` (the latest 6/6 on 2026-10-23).

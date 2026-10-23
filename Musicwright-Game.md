@@ -1,4 +1,4 @@
-`musicwright-game` handles music for games: seamless loops (bar-exact length, tail crossfaded into the head, a seam check), intro then loop, vertical layers and stems, stingers, victory and defeat cues, conventions and lengths for menu, map, combat and boss music, listener fatigue, Unity import, OGG loop tags, FMOD and Wwise basics, and Steam's AI disclosure. It runs `mw.py loop` and `seam`.
+`musicwright-game` handles music for games: seamless loops (bar-exact length, tail crossfaded into the head, a seam check), intro then loop, vertical layers and stems, stingers, victory and defeat cues, cue lists built from a level plan or beat chart, conventions and lengths for menu, map, combat and boss music, listener fatigue, Unity import, OGG loop tags, FMOD and Wwise basics, and Steam's AI disclosure. It runs `mw.py loop` and `seam`.
 
 ## When it starts
 
@@ -6,7 +6,7 @@
 
 ## The steps
 
-1. Plan the set by game state (menu, map, combat, boss, shop, victory, defeat, stingers). Long sessions tire players: 2 to 4 minute loops with A/B variation, several tracks per area, a sparse 1 to 4 kHz range left for sound effects, silence between fights. Loop length in seconds = bars x beats per bar x 60 / bpm: at 96 bpm in 4/4, 32 bars = 80 s.
+1. Plan the set. When the game has a level plan (a beat chart with one column per level, a `LEVEL-PLAN.md`, a design one-pager), the cue list comes from it: its music row gives the track per area in play order, its big and small moments set the intensity, a new enemy's first room gets a warning cue, a rest room gets silence or a rest cue, and the same track in two neighbouring areas is flagged (after Rogers, *Level Up!*; `references/adaptive.md` adds the cue types mystery, warning, chase and a villain motif). Without a plan, by game state (menu, map, combat, boss, shop, victory, defeat, stingers). Long sessions tire players: 2 to 4 minute loops with A/B variation, several tracks per area, a sparse 1 to 4 kHz range left for sound effects, silence between fights. Loop length in seconds = bars x beats per bar x 60 / bpm: at 96 bpm in 4/4, 32 bars = 80 s.
 2. Generate for looping: a take at the planned bpm and key, 10 to 20 s longer than the loop, with a steady caption ("steady loop, no intro, no ending"), WAV or FLAC only.
 3. Cut the loop: `mw.py loop <take> --start <s> --bars <N> --bpm <bpm> --xfade 1.5 --out out/<name>_loop.wav [--ogg]`. The tail after the loop end is crossfaded into the head, so reverb tails carry over; the result is exactly N bars ([Commands](Commands#loop)).
 4. Read the seam, then ask a person to play it three times through and listen at the seams: only a listener can tell whether the last bar leads back to the first.
@@ -15,7 +15,7 @@
 
 ## What the seam check measures
 
-`seam` compares the jump between the file's last and first sample with the file's own 99th-percentile step (`ratio`), and the loudness of its first and last 50 ms (`level_jump_db`). From the code: "clean" needs a ratio of 2 or less and a level jump under 3 dB; "check by ear" a ratio of 5 or less and under 6 dB; anything else is "audible seam likely". A loop that starts on a drum hit can read "check by ear" with a smooth seam, because the first 50 ms hold the hit and the last 50 ms its decay: on the stand-in take, the 12-bar loop from 5.0 s read a ratio of 0.85 and a level jump of 4.51 dB; the same loop from 5.3 s read 0.89 and 0.47 dB, "clean" ([the outputs](Errors-and-Edge-Cases#seam-on-a-downbeat)).
+`seam` compares the jump between the file's last and first sample with the file's own 99th-percentile step (`ratio`), and the level of its first and last half second (`level_jump_db`, since 0.1.1 the median of 50 ms windows). "clean" needs a ratio of 2 or less and a level jump under 3 dB (the skill now says 2, not "about 1"); "check by ear" a ratio of 5 or less and under 6 dB; anything else is "audible seam likely". A loop that starts on a strong drum hit can still read "check by ear" with a smooth seam: on the stand-in take, the 12-bar loop from 5.0 s read a ratio of 0.85 and a level jump of 3.5 dB; the same loop from 5.3 s read 0.89 and 2.58 dB, "clean" ([the outputs](Errors-and-Edge-Cases#seam-on-a-downbeat)).
 
 ## Unity
 
@@ -30,5 +30,6 @@ Steam's Content Survey covers AI-made sound that ships with the game; the disclo
 - No MP3 anywhere in the loop chain; no fades or silence inside a loop file.
 - Every music file of one game at one loudness.
 - Layers of one piece come from one take (stems) or one seed, never from unrelated renders.
+- Rotate two tracks per area, and beds that never repeat exactly; layers are built by subtraction from the full arrangement (from the 0.1.1 CHANGELOG).
 
-Files: `skills/musicwright-game/references/loops.md`, `unity.md`, `adaptive.md`. Maintenance: tier `moderate` (next check due 2026-11-16); 6 eval cases, no run recorded.
+Files: `skills/musicwright-game/references/loops.md`, `unity.md`, `adaptive.md` (with "Cues from the level plan"). Maintenance: tier `moderate` (next check due 2026-11-16); 8 eval cases, three runs recorded in `TESTS.md` (the latest on 2026-10-23: 17 of 18 runs, 8 of 8 cases).

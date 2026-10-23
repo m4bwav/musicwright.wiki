@@ -10,7 +10,7 @@ musicwright is a folder of seven skills (`skills/musicwright*`) that share one s
 /plugin install musicwright@musicwright
 ```
 
-The repository is its own marketplace (`.claude-plugin/marketplace.json`, one plugin with `"source": "./"`). `claude plugin validate .` (Claude Code 2.1.281) passed on a clone on 2026-10-17. The two commands above were not run for this wiki. Claude Code keeps an installed plugin under `~/.claude/plugins/cache/<marketplace>/<plugin>/<version>/`, so `mw.py` then sits at `~/.claude/plugins/cache/musicwright/musicwright/0.1.0/skills/musicwright/scripts/mw.py` (layout seen on a local-marketplace install of 0.1.0).
+The repository is its own marketplace (`.claude-plugin/marketplace.json`, one plugin with `"source": "./"`). `claude plugin validate .` (Claude Code 2.1.281) passed on a clone on 2026-10-17. The two commands above were not run for this wiki. Claude Code keeps an installed plugin under `~/.claude/plugins/cache/<marketplace>/<plugin>/<version>/`, so `mw.py` then sits at `~/.claude/plugins/cache/musicwright/musicwright/<version>/skills/musicwright/scripts/mw.py` (layout seen on a local-marketplace install of 0.1.0). Each [release](https://github.com/m4bwav/musicwright/releases) also has a zip of the skills to unzip and link the same way.
 
 ### As plain skills for any agent
 
@@ -43,7 +43,9 @@ These link commands come from the README and were not run for this wiki. The ski
 | Python 3.9 or later | everything | CI runs 3.9 and 3.14 on Linux, macOS and Windows |
 | ffmpeg and ffprobe on `PATH`, or `MUSICWRIGHT_FFMPEG` naming ffmpeg (ffprobe is looked for beside it) | every audio command | `doctor` reports `"ffmpeg": null`; audio commands fail with the install hint ([Errors](Errors-and-Edge-Cases#ffmpeg-missing-or-failing)) |
 | ComfyUI with ACE-Step 1.5 XL or MiniMax Music 3 weights, or the ACE-Step REST server | `gen` | `gen --dry-run` still prints the graph or payload |
-| librosa | `analyze` only | `analyze` prints a `uv run` line that runs it without installing anything |
+| librosa | `analyze`, and `transcribe` with the default pyin engine | both print a `uv run` line that runs them without installing anything |
+| FluidSynth and a General MIDI SoundFont (`--sf2`, `MUSICWRIGHT_SOUNDFONT` or `soundfont` in `config.json`) | `render` with real instruments | `render` uses its built-in sketch synth and says so |
+| basic-pitch | `transcribe --engine basic-pitch` (several notes at once) | use pyin, for one line |
 
 Where it looks for things:
 
@@ -53,8 +55,10 @@ Where it looks for things:
 | ACE-Step REST server | `MUSICWRIGHT_ACESTEP` | `acestep_rest` | `http://127.0.0.1:8001` |
 | Studio folder | `MUSICWRIGHT_HOME` | | `~/.musicwright` |
 | ffmpeg | `MUSICWRIGHT_FFMPEG` | | `ffmpeg` on `PATH` |
+| FluidSynth (`render`) | `MUSICWRIGHT_FLUIDSYNTH` | | `fluidsynth` on `PATH` |
+| SoundFont (`render`) | `MUSICWRIGHT_SOUNDFONT` | `soundfont` | none: the built-in synth; `--sf2` beats both |
 
-A `--host` option beats the variable, which beats `config.json`, which beats the default (from `comfy_hosts()` and `rest_host()` in `mw.py`).
+A `--host` option beats the variable, which beats `config.json`, which beats the default (from `comfy_hosts()` and `rest_host()` in `mw.py`). Since 0.1.1 a host written without `http://` (`127.0.0.1:8199`) gets it added.
 
 ## First commands
 
@@ -65,11 +69,11 @@ python mw.py --version
 ```
 
 ```text
-0.1.0
+0.1.1
 [exit 0]
 ```
 
-`doctor` says what this machine can do. With no ComfyUI and no ACE-Step server running, and a studio folder that does not exist yet:
+`doctor` says what this machine can do. With no ComfyUI and no ACE-Step server running, no librosa, and a studio folder that does not exist yet (Linux run):
 
 ```sh
 python mw.py doctor
@@ -78,13 +82,17 @@ python mw.py doctor
 ```text
 {
  "ok": true,
- "musicwright": "0.1.0",
+ "musicwright": "0.1.1",
  "python": "3.14.4",
  "platform": "linux",
  "ffmpeg": "ffmpeg version 7.0.2-static https://johnvansickle.com/ffmpeg/  Copyright (c) 2000-2024 the FFmpeg developers",
  "ffmpeg_filters_missing": [],
  "librosa": null,
  "librosa_hint": "optional, for analyze; uv run --no-project --python 3.12 --with librosa --with soundfile python mw.py analyze ...",
+ "fluidsynth": null,
+ "soundfont": null,
+ "render_hint": "optional, for render: FluidSynth (LGPL) and a General MIDI SoundFont; without them render uses its built-in sketch synth",
+ "basic_pitch": null,
  "studio": "<work>/studio",
  "studio_exists": false,
  "comfyui": [
@@ -109,7 +117,7 @@ python mw.py doctor
 [exit 0]
 ```
 
-`doctor` exits 0 even when nothing is reachable: read `recipes_runnable` and each host's `up`. On a machine with a ComfyUI on port 8199 that holds the music models (Windows run, 2026-10-17; the queue numbers were another job running at the time):
+`doctor` exits 0 even when nothing is reachable: read `recipes_runnable` and each host's `up`. On a machine with a ComfyUI on port 8199 that holds the music models, and librosa 1.0.0 installed (Windows run, 2026-10-23):
 
 ```sh
 python mw.py doctor --host http://127.0.0.1:8199
@@ -118,13 +126,16 @@ python mw.py doctor --host http://127.0.0.1:8199
 ```text
 {
  "ok": true,
- "musicwright": "0.1.0",
+ "musicwright": "0.1.1",
  "python": "3.14.6",
  "platform": "win32",
  "ffmpeg": "ffmpeg version 9.0.1-full_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers",
  "ffmpeg_filters_missing": [],
- "librosa": null,
- "librosa_hint": "optional, for analyze; uv run --no-project --python 3.12 --with librosa --with soundfile python mw.py analyze ...",
+ "librosa": "1.0.0",
+ "fluidsynth": null,
+ "soundfont": null,
+ "render_hint": "optional, for render: FluidSynth (LGPL) and a General MIDI SoundFont; without them render uses its built-in sketch synth",
+ "basic_pitch": null,
  "studio": "<work>\\studio",
  "studio_exists": false,
  "comfyui": [
@@ -140,7 +151,7 @@ python mw.py doctor --host http://127.0.0.1:8199
     "minimax_music3_dit_int8_convrot.safetensors"
    ],
    "queue": {
-    "running": 1,
+    "running": 0,
     "pending": 0
    }
   }

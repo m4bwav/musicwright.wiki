@@ -1,4 +1,4 @@
-Three jobs end to end, as the skills run them, with every command's real output. A real session starts with `gen` and a listener's verdicts; here a stand-in take made with ffmpeg takes the place of the rendered take, so the steps after generation run on any machine with Python and ffmpeg. The skill pages say what the agent does around each command: [game](Musicwright-Game), [score](Musicwright-Score), [produce](Musicwright-Produce).
+Four jobs end to end, as the skills run them, with every command's real output. A real session starts with `gen` and a listener's verdicts; here a stand-in take made with ffmpeg takes the place of the rendered take, so the steps after generation run on any machine with Python and ffmpeg. The skill pages say what the agent does around each command: [game](Musicwright-Game), [score](Musicwright-Score), [produce](Musicwright-Produce).
 
 ## A stand-in take
 
@@ -23,7 +23,18 @@ ffmpeg -v error -f lavfi -i "aevalsrc='if(between(mod(t,6),2,4),0.4*sin(2*PI*900
 ffmpeg -v error -f lavfi -i testsrc=size=320x180:rate=24:duration=20 -i dialogue.wav -c:v libx264 -pix_fmt yuv420p -c:a aac -shortest cut.mp4
 ```
 
-`tone.wav`, `a.wav`, `b.wav` and `take_s1.flac` are the repository's own fixtures in `tests/fixtures/` (22.05 kHz mono tones; `take_s1.flac` is `a.wav` as FLAC).
+`tone.wav`, `a.wav`, `b.wav` and `take_s1.flac` are the repository's own fixtures in `tests/fixtures/` (8 kHz mono tones; `take_s1.flac` is `a.wav` as FLAC), and so are `tune.abc`, `riff.txt` and `wander.abc`, the notation examples on [Commands](Commands#render).
+
+For the 0.1.1 commands: `wide.wav` (a 55 Hz bass in opposite phase in the two channels under a centred 440 Hz tone), `lead.wav` (a 440 Hz tone for two seconds in every four), `reply.wav` (a 660 Hz tone in the lead's gaps), `double.wav` (the same tone with the lead), and two 30-second A-major chords, `in_tune.wav` at A440 and `sharp.wav` 40 cents sharp:
+
+```sh
+ffmpeg -v error -f lavfi -i "aevalsrc='0.3*sin(2*PI*55*t)+0.2*sin(2*PI*440*t)|-0.3*sin(2*PI*55*t)+0.2*sin(2*PI*440*t)':s=48000:d=20" wide.wav
+ffmpeg -v error -f lavfi -i "aevalsrc='if(lt(mod(t,4),2),0.4*sin(2*PI*440*t),0)':s=48000:d=16" lead.wav
+ffmpeg -v error -f lavfi -i "aevalsrc='if(gte(mod(t,4),2),0.3*sin(2*PI*660*t),0)':s=48000:d=16" reply.wav
+ffmpeg -v error -f lavfi -i "aevalsrc='if(lt(mod(t,4),2),0.3*sin(2*PI*660*t),0)':s=48000:d=16" double.wav
+ffmpeg -v error -f lavfi -i "aevalsrc='0.2*sin(2*PI*220*t)+0.15*sin(2*PI*277.18*t)+0.15*sin(2*PI*329.63*t)':s=22050:d=30" in_tune.wav
+ffmpeg -v error -f lavfi -i "aevalsrc='0.2*sin(2*PI*225.15*t)+0.15*sin(2*PI*283.66*t)+0.15*sin(2*PI*337.33*t)':s=22050:d=30" sharp.wav
+```
 
 </details>
 
@@ -43,7 +54,7 @@ python mw.py seam music/battle/out/battle_loop_master.wav
  "ok": true,
  "dir": "<work>/music/battle",
  "manifest": {
-  "musicwright": "0.1.0",
+  "musicwright": "0.1.1",
   "name": "Battle loop",
   "use": "game-loop",
   "duration_s": 40.0,
@@ -70,7 +81,7 @@ python mw.py seam music/battle/out/battle_loop_master.wav
   "seam_jump": 262,
   "p99_step": 308,
   "ratio": 0.85,
-  "level_jump_db": 4.51,
+  "level_jump_db": 3.5,
   "verdict": "check by ear"
  },
  "bars": 12,
@@ -86,6 +97,7 @@ python mw.py seam music/battle/out/battle_loop_master.wav
   "true_peak": -1.0
  },
  "preset_note": "music assets for a game, mastered consistently below the full mix; balance in the engine mixer.",
+ "lra_hint": "narrow for beds heard for minutes under sound effects; let one-shot cues swell",
  "normalization": "linear",
  "before": {
   "lufs_i": -15.8,
@@ -110,7 +122,7 @@ python mw.py seam music/battle/out/battle_loop_master.wav
    "seam_jump": 208,
    "p99_step": 244,
    "ratio": 0.85,
-   "level_jump_db": 4.51,
+   "level_jump_db": 3.5,
    "verdict": "check by ear"
   }
  ]
@@ -118,21 +130,19 @@ python mw.py seam music/battle/out/battle_loop_master.wav
 [exit 0]
 ```
 
-What to read in it: the loop is exactly 30.0 s; `master` applied one gain (`linear`) from -15.8 to -17.9 LUFS; the seam ratio stayed 0.85 after mastering. The level jump of 4.51 dB is the kick on the loop's first beat, not a gap ([why](Errors-and-Edge-Cases#seam-on-a-downbeat)); a listener plays the loop three times through before it ships. For Unity, import the WAV and set Loop on the AudioSource ([FAQ](FAQ#how-do-i-play-a-loop-in-unity)).
+What to read in it: the loop is exactly 30.0 s; `master` applied one gain (`linear`) from -15.8 to -17.9 LUFS; the seam ratio stayed 0.85 after mastering. The level jump of 3.5 dB is the kick on the loop's first beat, not a gap ([why](Errors-and-Edge-Cases#seam-on-a-downbeat)); a listener plays the loop three times through before it ships. For Unity, import the WAV and set Loop on the AudioSource ([FAQ](FAQ#how-do-i-play-a-loop-in-unity)).
 
 ## A film score under dialogue
 
 A 46-second cut with hits at 24 and 34 seconds: three movements, each rendered a few seconds longer than its slot, joined on the hits, mastered for the web, then ducked under the cut's dialogue and put back into the video.
 
 ```sh
-mkdir music/short/out
 python mw.py join m1.wav m2.wav m3.wav --lengths 24,10,12 --xfade 2 --fade-out 1.5 --out music/short/out/score.wav
 python mw.py master music/short/out/score.wav --preset web-video --out music/short/out/score_web.wav
 python mw.py duck music/short/out/score_web.wav --under cut.mp4 --out music/short/out/cut_scored.mp4
 ```
 
 ```text
-[exit 0]
 {
  "ok": true,
  "out": "<work>/music/short/out/score.wav",
@@ -153,6 +163,7 @@ python mw.py duck music/short/out/score_web.wav --under cut.mp4 --out music/shor
   "true_peak": -1.5
  },
  "preset_note": "music bed or score under web video; one level for every cue in a film.",
+ "lra_hint": "narrow: phones and laptops under speech; keep sections within a few LU of each other",
  "normalization": "linear",
  "before": {
   "lufs_i": -17.4,
@@ -172,6 +183,8 @@ python mw.py duck music/short/out/score_web.wav --under cut.mp4 --out music/shor
 {
  "ok": true,
  "out": "<work>/music/short/out/cut_scored.mp4",
+ "returns": "the video with the ducked mix",
+ "duration_s": 20.0,
  "remuxed_video": true,
  "settings": {
   "music_gain_db": 0.0,
@@ -189,7 +202,7 @@ The crossfades start on the hits (24.0 and 34.0). The score was mastered before 
 
 ## Finishing a download
 
-A track from a web generator that went quiet for its last 6 seconds, finished for streaming: measure, trim with a fade, master. The commands ran in a folder that already had an `out/` folder. Keep the plan and date it was made on in the ledger ([FAQ](FAQ#can-i-use-suno-or-udio)).
+A track from a web generator that went quiet for its last 6 seconds, finished for streaming: measure, trim with a fade, master. `edit` creates `out/` when it is missing. Keep the plan and date it was made on in the ledger ([FAQ](FAQ#can-i-use-suno-or-udio)).
 
 ```sh
 python mw.py measure quiet_end.wav
@@ -241,6 +254,7 @@ python mw.py master out/song.wav --preset streaming --out out/song_master.wav
   "true_peak": -1.0
  },
  "preset_note": "Spotify normalises to -14 LUFS; keep TP below -1 dBTP (-2 if the master is louder than -14). YouTube turns loud tracks down to about -14.",
+ "lra_hint": "wide is fine: normalisation turns loud masters down, so dynamics cost nothing here",
  "normalization": "linear",
  "before": {
   "lufs_i": -22.0,
@@ -260,3 +274,14 @@ python mw.py master out/song.wav --preset streaming --out out/song_master.wav
 ```
 
 The trimmed file is 20 seconds of 24-bit WAV; `master` raised it 8.2 LU (from -22.0 to -13.8 LUFS) with one gain, and the true peak stayed far below the -1 dBTP ceiling.
+
+## Choosing between takes
+
+The agent cannot hear the takes, and a listener hears the louder of two copies as better, so the hub and produce skills hand over matched copies, not the raw takes. The steps, each with its output on [Commands](Commands):
+
+1. Look and measure: `sheet --measure` on every take, then `mixcheck` (with `--lowest` when the brief names a solo instrument). The flags say what to listen for: BELOW-RANGE on a flute solo usually means a drone or bass under it ([mixcheck](Commands#mixcheck)).
+2. Write matched copies: `preview <takes> --out <folder> --blind --seed <n>`. The listener opens the folder and ranks `take_A`, `take_B` and so on; the key stays beside the folder until the ranking is in ([preview](Commands#preview)). `--as phone` and `--as quiet` give the small-speaker and low-level checks.
+3. Record the words: `verdict <take> keep|reject|maybe --note "<their words>"` for each take, by its real name from the key ([verdict](Commands#verdict)).
+4. Change one knob on the kept seed and compare again on matched copies. The generate skill stops after three or four changes that no longer help.
+
+For a layer over a kept take, `pulse` says whether the lead has a beat to lock to, `gen --task lego` renders the part, `duck --stem` makes it answer, and `answer` checks that it sits in the lead's rests ([Commands](Commands#adding-a-part-to-a-kept-take)).

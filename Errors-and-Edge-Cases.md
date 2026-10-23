@@ -1,11 +1,11 @@
-Every error below was printed by `mw.py` 0.1.0 (main, 62231a9) in the runs these pages come from, unless it says "from the code". The behaviour notes are things the README and the skills do not say.
+Every error below was printed by `mw.py` 0.1.1 (tag `v0.1.1`, 2e5052d) in the runs these pages come from, unless it says "from the code". The behaviour notes are things the README and the skills do not say.
 
 ## Exit codes
 
 | Code | When | Where the message goes |
 |---|---|---|
 | 0 | the command did its job, including `doctor` when nothing is reachable | one JSON object on standard output |
-| 1 | `"ok": false`: a missing file, a bad value, ffmpeg failing, a host that does not answer, librosa missing for `analyze` | one JSON object on standard output, with `command` and `error` (and `fix` for `analyze`) |
+| 1 | `"ok": false`: a missing file, a bad value, ffmpeg failing, a host that does not answer, librosa missing for `analyze` or `transcribe` | one JSON object on standard output, with `command` and `error` (and `fix` when librosa is missing) |
 | 2 | an argument error caught by argparse: a missing required option, a value not in the choices | usage text on standard error; nothing on standard output |
 
 An argparse error is the one failure that is not JSON:
@@ -19,6 +19,8 @@ python mw.py verdict take_s1.flac great
 mw.py verdict: error: argument verdict: invalid choice: 'great' (choose from keep, reject, maybe)
 [exit 2]
 ```
+
+That is Python 3.14.4 on Linux. Python 3.14.6 on Windows quoted the choices (`'keep', 'reject', 'maybe'`); the text comes from argparse, not from `mw.py`.
 
 ## ffmpeg missing or failing
 
@@ -37,26 +39,70 @@ python mw.py measure take.wav
 [exit 1]
 ```
 
-When ffmpeg runs and fails, the error is `ffmpeg failed (<code>):` followed by the last six lines of ffmpeg's own error output. The code is ffmpeg's exit status: 254 on Linux, 4294967294 on Windows (the same failure, printed unsigned), and the program's name is `ffmpeg.EXE` there.
+When ffmpeg runs and fails, the error is `ffmpeg failed (<code>):` followed by the last six lines of ffmpeg's own error output. In 0.1.0's runs the code was 254 on Linux and 4294967294 on Windows for the same failure (printed unsigned there), and the program's name is `ffmpeg.EXE` on Windows.
 
-### The output folder must exist
+### mixcheck and ffmpeg 7.0
 
-`master`, `edit`, `join`, `loop` and `duck` hand `--out` to ffmpeg as it is, and ffmpeg does not create folders. `sheet`, `new` and `gen` create theirs. Before `mkdir out`:
+On Linux with the static ffmpeg 7.0.2 build from johnvansickle.com, `mixcheck` stopped on `take.wav` (44.1 kHz) and `take_s1.flac` (8 kHz), and so did `compare`, which runs it. ffmpeg aborted at the end of the file (code -6) with `Assertion best_input >= 0 failed at src/fftools/ffmpeg_filter.c:1923`:
 
 ```sh
-python mw.py master take.wav --preset streaming --out out/take_streaming.wav
+python mw.py mixcheck take.wav hot.wav
 ```
 
 ```text
 {
  "ok": false,
- "command": "master",
- "error": "ffmpeg failed (254):     encoder         : Lavf61.1.100\n  Duration: 00:00:45.00, bitrate: 1411 kb/s\n  Stream #0:0: Audio: pcm_s16le ([1][0][0][0] / 0x0001), 44100 Hz, stereo, s16, 1411 kb/s\n[out#0/wav @ <addr>] Error opening output out/take_streaming.wav: No such file or directory\nError opening output file out/take_streaming.wav.\nError opening output files: No such file or directory"
+ "command": "mixcheck",
+ "error": "ffmpeg failed (-6): [ametadata@Mlow @ <addr>] lavfi.astats.Overall.RMS_level=-30.197728\n[ametadata@Slow @ <addr>] frame:44   pts:2112000 pts_time:44\n[ametadata@Slow @ <addr>] lavfi.astats.Overall.RMS_level=-inf\n[ametadata@st @ <addr>] frame:449  pts:2155200 pts_time:44.9\n[ametadata@st @ <addr>] lavfi.r128.S=-17.105\nAssertion best_input >= 0 failed at src/fftools/ffmpeg_filter.c:1923"
 }
 [exit 1]
 ```
 
-Inside a project made with `new`, `out/` already exists.
+The 48 kHz `wide.wav` passed on the same build, and so did `monobass`, which runs `mixcheck` on its input and output. A snapshot build from the same site (N-71064, 2024) aborted the same way. ffmpeg 9.0.1 on Windows ran every `mixcheck` on these pages. The repository's own tests passed on the 7.0.2 build (92 tests, 5 skipped for librosa), so they do not cover this case. Until it is fixed, run `mixcheck` with another ffmpeg build, or convert the file to 48 kHz first (`python mw.py edit take.wav --rate 48000 --out take48.wav`; not run for this wiki).
+
+### Output folders
+
+Since 0.1.1 the commands that write a file create a missing `--out` folder: `master`, `edit`, `join`, `loop`, `duck` and `sheet`, and the new commands that write files. In 0.1.0, `master`, `edit`, `join`, `loop` and `duck` failed with ffmpeg's "No such file or directory":
+
+```sh
+python mw.py master take.wav --preset streaming --out new/folder/take_streaming.wav
+```
+
+```text
+{
+ "ok": true,
+ "out": "<work>/new/folder/take_streaming.wav",
+ "preset": "streaming",
+ "target": {
+  "lufs": -14,
+  "true_peak": -1.0
+ },
+ "preset_note": "Spotify normalises to -14 LUFS; keep TP below -1 dBTP (-2 if the master is louder than -14). YouTube turns loud tracks down to about -14.",
+ "lra_hint": "wide is fine: normalisation turns loud masters down, so dynamics cost nothing here",
+ "normalization": "linear",
+ "before": {
+  "lufs_i": -16.0,
+  "true_peak_dbtp": -4.3,
+  "lra": 1.9
+ },
+ "after": {
+  "lufs_i": -13.9,
+  "true_peak_dbtp": -2.2,
+  "lra": 1.9,
+  "duration_s": 45.0,
+  "sample_rate": 48000
+ },
+ "warnings": []
+}
+[exit 0]
+```
+
+`gen` creates `--out` only for a real run, after it has checked the recipe and the options; a dry run creates nothing. After the `gen` errors below, `takes/` did not exist, and `music/none/` did, made by the two runs against a closed port (Linux run):
+
+```text
+takes exists: False
+music/none exists: True
+```
 
 ## new
 
@@ -75,7 +121,7 @@ python mw.py new music/menu --name "Main menu" --use game-loop
 [exit 1]
 ```
 
-It does not check `--preset` against `loudness.json`. A misspelt preset is written into `music.json` without a warning, and only `master --preset` with that name would fail later:
+Since 0.1.1 it also refuses a `--preset` that is not in `loudness.json`, before it creates anything (0.1.0 wrote the misspelt name into `music.json`):
 
 ```sh
 python mw.py new music/odd --name "Odd" --use song --preset louder
@@ -83,22 +129,11 @@ python mw.py new music/odd --name "Odd" --use song --preset louder
 
 ```text
 {
- "ok": true,
- "dir": "<work>/music/odd",
- "manifest": {
-  "musicwright": "0.1.0",
-  "name": "Odd",
-  "use": "song",
-  "duration_s": 120,
-  "loudness_preset": "louder",
-  "created": "<now>",
-  "ai_generated": true,
-  "deliverables": [],
-  "disclosure": null
- },
- "next": "fill brief.md, then mw.py gen ... --out music/odd/takes"
+ "ok": false,
+ "command": "new",
+ "error": "unknown preset louder; choose from apple, broadcast, broadcast-us, game-console-mix, game-mobile-mix, game-music, streaming, web-video"
 }
-[exit 0]
+[exit 1]
 ```
 
 ## gen
@@ -115,7 +150,7 @@ python mw.py gen --caption "ambient pads" --set "{temperature: 1}" --dry-run
 {
  "ok": false,
  "command": "gen",
- "error": "unknown recipe acestep-turbo; choose from acestep-rest, acestep-xl-sft, acestep-xl-sft-classic, minimax-music3"
+ "error": "unknown recipe acestep-turbo; choose from acestep-rest, acestep-rest-lego, acestep-xl-sft, acestep-xl-sft-classic, minimax-music3"
 }
 [exit 1]
 {
@@ -144,21 +179,25 @@ python mw.py gen --caption "ambient pads" --set "{temperature: 1}" --dry-run
 [exit 1]
 ```
 
-The third and fourth commands point at a closed port, so nothing was submitted. Behaviour to know:
+The third and fourth commands point at a closed port, so nothing was submitted. The errors for `--task`, `--src` and `--track` are on [Commands](Commands#adding-a-part-to-a-kept-take). Behaviour to know:
 
-- `gen` creates the `--out` folder (default `takes`) before it contacts a host, so a failed or dry run leaves an empty folder behind. After the commands above, both `takes/` and `music/none/` existed.
+- A host may be given as `127.0.0.1:8001`; `http://` is added. In 0.1.0 a host without it read as "unreachable (URLError)".
 - With several ComfyUI hosts, `gen` takes the first that answers and lists the recipe's diffusion model; when none can, the error says why each was skipped ("unreachable" or "no <model>"). A dry run takes the first host in the list without asking it.
 - A ComfyUI job that fails stops `gen` with `ComfyUI job <id> failed: ...`; a graph ComfyUI rejects stops it with `ComfyUI rejected the graph: ...`; waiting longer than `--timeout` (default 3600 s) stops it with `timed out after <n> s` and the jobs still pending (from the code). Jobs already queued keep running on the host.
 - `--no-wait` returns once the jobs are queued; those takes are not downloaded, measured or logged. Its `next` field says where ComfyUI saves them.
 - When a seed's file name is taken, the next take is saved as `<name>_s<seed>_2.<ext>`, then `_3` (from the code).
+- On the REST route, `--sampler`, `--scheduler` and `--planner` are not used, and the result lists them under `ignored` (from the code).
 
 ### gen and tempo and key
 
-The ACE-Step graph always carries a tempo and a key. Without `--bpm` and `--key` they are 90 bpm and C major, because the recipes set neither and `gen` falls back to those values (the `acestep-xl-sft-classic` dry run on [Commands](Commands#gen) shows `"bpm": 90` and `"keyscale": "C major"`). The brief template's "Tempo feel and key (or leave to the model)" therefore means C major at 90 bpm to ACE-Step: pass `--bpm` and `--key` whenever the brief has them. The MiniMax Music 3 graph has no tempo or key input, so `--bpm` and `--key` are not used on `minimax-music3`; put them in the caption's Global Metadata instead. The REST recipe sends them only when given.
+The ACE-Step graph always carries a tempo and a key. Without `--bpm` and `--key` they are 90 bpm and C major, because the recipes set neither and `gen` falls back to those values. Since 0.1.1 the result says so in `filled_in` (the `acestep-xl-sft-classic` dry run on [Commands](Commands#gen)). The brief template's "Tempo feel and key (or leave to the model)" therefore means C major at 90 bpm to ACE-Step: pass `--bpm` and `--key` whenever the brief has them. The MiniMax Music 3 graph has no tempo or key input; given anyway, they are listed under `ignored`, so put them in the caption's Global Metadata. The REST recipes send them only when given.
 
 ## master says "dynamic"
 
-`master` runs ffmpeg's `loudnorm` twice and asks for one linear gain (`linear=true`). When loudnorm declines, `normalization` is `"dynamic"` and the warning says "the target needs more gain than the peaks allow". That is one reason. The other one these runs met: loudnorm's first pass measured the input's loudness range as 0.00 LU, which a steady tone gives, and loudnorm then used dynamic mode whichever way the gain went. Turning the steady test tone down 9.5 LU to `broadcast` came back dynamic ([Commands](Commands#master)), and so did turning it up 1.5 LU, which left the true peak 2.7 dB under the -1 dBTP ceiling:
+`master` runs ffmpeg's `loudnorm` twice and asks for one linear gain (`linear=true`). When loudnorm declines, `normalization` is `"dynamic"`. There are two reasons, and since 0.1.1 the warning names the one that applies:
+
+- The source has almost no loudness range (its first-pass LRA is under 1 LU), as a steady tone or drone has. loudnorm then used dynamic mode whichever way the gain went: turning the steady test tone down to `broadcast` ([Commands](Commands#master)) and turning it up 1.3 LU both came back dynamic. The warning says peaks were not the cause.
+- Otherwise the warning is "loudnorm fell back to dynamic mode (the target needs more gain than the peaks allow); dynamics were changed. Lower the target or accept it." (from the code; no run here met it).
 
 ```sh
 python mw.py master tone.wav --lufs -12 --tp -1 --out out/tone_up.wav
@@ -168,15 +207,16 @@ python mw.py master tone.wav --lufs -12 --tp -1 --out out/tone_up.wav
 {
  "ok": true,
  "out": "<work>/out/tone_up.wav",
- "preset": "streaming",
+ "preset": "custom",
  "target": {
   "lufs": -12.0,
   "true_peak": -1.0
  },
- "preset_note": "Spotify normalises to -14 LUFS; keep TP below -1 dBTP (-2 if the master is louder than -14). YouTube turns loud tracks down to about -14.",
+ "preset_note": null,
+ "lra_hint": null,
  "normalization": "dynamic",
  "before": {
-  "lufs_i": -13.5,
+  "lufs_i": -13.3,
   "true_peak_dbtp": -5.2,
   "lra": 0.0
  },
@@ -188,17 +228,17 @@ python mw.py master tone.wav --lufs -12 --tp -1 --out out/tone_up.wav
   "sample_rate": 48000
  },
  "warnings": [
-  "loudnorm fell back to dynamic mode (the target needs more gain than the peaks allow); dynamics were changed. Lower the target or accept it."
+  "loudnorm used dynamic mode on a source with almost no loudness range (LRA 0.0), as it does on steady tones and drones; peaks were not the cause. Check the result's level; the sound is usually unchanged."
  ]
 }
 [exit 0]
 ```
 
-Files whose measured range was above zero (the stand-in take at 1.9 LU, the joined score at 8.3 LU, the trimmed download at 0.3 LU) got `linear` for every target tried. In practice: on a drone, a pad or any very steady file, "dynamic" does not mean the peaks were too high. The numbers still landed on the target here (-23.0 and -12.0 LUFS).
+Files whose measured range was above zero (the stand-in take at 1.9 LU, the joined score at 8.3 LU, the trimmed download at 0.3 LU) got `linear` for every target tried. The numbers still landed on the target here (-23.0 and -12.0 LUFS). The produce skill's advice for fades follows from this: fade before `master` when it reports `linear`, after it when it reports `dynamic`.
 
 ## seam on a downbeat
 
-`seam`'s `level_jump_db` compares the first and the last 50 ms of the file. A loop that starts on a drum hit begins with the hit's attack and ends in the previous hit's decay, so the level jump reads high even when the crossfade is smooth. The 12-bar loop from 5.0 s:
+0.1.1 changed `seam`'s `level_jump_db` from the first and last 50 ms to the median of 50 ms windows over the first and last half second, so that a loop starting on a drum hit would read clean (the CHANGELOG says it "no longer calls a loop that starts on a drum hit a level jump"). On the stand-in take it helped but did not get there. The 12-bar loop from 5.0 s, which starts on the kick:
 
 ```sh
 python mw.py loop take.wav --start 5 --bars 12 --bpm 96 --xfade 1.5 --out out/take_loop.wav --ogg
@@ -219,7 +259,7 @@ python mw.py loop take.wav --start 5 --bars 12 --bpm 96 --xfade 1.5 --out out/ta
   "seam_jump": 262,
   "p99_step": 308,
   "ratio": 0.85,
-  "level_jump_db": 4.51,
+  "level_jump_db": 3.5,
   "verdict": "check by ear"
  },
  "ogg": "<work>/out/take_loop.ogg",
@@ -230,17 +270,60 @@ python mw.py loop take.wav --start 5 --bars 12 --bpm 96 --xfade 1.5 --out out/ta
 [exit 0]
 ```
 
-The ratio is 0.85, the level jump 4.51 dB, and the verdict "check by ear". Starting 0.3 s later gave a level jump of 0.47 dB and "clean" ([Commands](Commands#loop)). Read the ratio first; when only the level jump is high and the loop starts on a beat, listen at the seam rather than moving the start. The skill text and `references/cli.md` describe "clean" as a ratio of "about 1 or less"; the code calls ratios up to 2 clean.
+| Loop | 0.1.0 level jump | 0.1.1 level jump | 0.1.1 verdict |
+|---|---|---|---|
+| 12 bars from 5.0 s (on the kick) | 4.51 dB | 3.5 dB | check by ear |
+| 12 bars from 5.3 s | 0.47 dB | 2.58 dB | clean |
+| window 2.5 to 40 s | 0.4 dB | -0.08 dB | clean |
+
+The kick here is a strong decaying hit every 0.625 s, so the first half second holds a whole attack and the last half second mostly decay. Read the ratio first (0.85 here); when only the level jump is high and the loop starts on a beat, listen at the seam rather than moving the start.
 
 ## duck length and mix
 
-- The output is the ducked music mixed with the `--under` audio, not a music stem. Keep the file you ducked as the stem.
-- In the run on [Commands](Commands#duck), a 46-second score ducked under a 20-second dialogue file came out 20 seconds long; the rest of the score was dropped without a warning. When the output is a video, `-shortest` also ends it with the shorter stream. Make the `--under` file as long as the music.
+- Since 0.1.1 an audio output keeps the music's length: the 46-second score ducked under the 20-second dialogue file came out 46 seconds long (0.1.0 cut it to 20 without a warning). A video output still ends with the video: 20 seconds for the 20-second stand-in cut ([Commands](Commands#duck)).
+- Without `--stem` the output is the ducked music mixed with the `--under` audio. `--stem` writes the ducked music alone, at its own length. The result's `returns` field says which you got.
 - The video is remuxed only when `--under` has a video stream and `--out` ends in `.mp4`, `.mov` or `.mkv`; otherwise the output is audio in the format of `--out`.
+
+## monobass on opposite-phase lows
+
+`monobass` sends the mid signal of the lows to both channels. Lows that are in exactly opposite phase in the two channels have no mid, so they disappear: the stand-in `wide.wav` lost its 55 Hz bass and 3.1 LU of loudness, and `low_correlation` became null ([Commands](Commands#monobass)). `mixcheck` flags such a file LOW-WIDE and MONO-LOSS and suggests `monobass`; listen to the result.
+
+## pulse on a sustained tone
+
+`pulse` called `m1.wav`, a slowly swelling tone with no beat, "steady" at 120 bpm, with an `ioi_cv` of 3.39 ([Commands](Commands#pulse)). The `reading` says an `ioi_cv` above about 0.8 is rubato or phrase-led; read it with the label before adding percussion.
+
+## transcribe and render
+
+- `transcribe` needs librosa for pyin; without it, it exits 1 with a `uv run` line, like `analyze` ([Commands](Commands#transcribe)). basic-pitch is never installed for you; `doctor` reports whether it is found.
+- pyin split most notes of the rendered fixture tune in two (47 notes for 25), and wrote the repeat out. Pitches and key came back right.
+- `render` without `--out` or `--check`, or with a MIDI file as `--out`:
+
+```sh
+python mw.py render tune.abc
+python mw.py render tune.abc --out out/tune.mid
+```
+
+```text
+{
+ "ok": false,
+ "command": "render",
+ "error": "give --out (an audio file), or --check to only read the score"
+}
+[exit 1]
+{
+ "ok": false,
+ "command": "render",
+ "error": "--out is the MIDI file; give an audio file (.wav, .flac, .mp3, .ogg) and --midi for the MIDI"
+}
+[exit 1]
+```
+
+- Without FluidSynth and a SoundFont, `render --synth auto` uses the built-in sketch synth and warns. A tab has no rhythm, and an ABC file without `Q:` plays at 120; both get a warning ([Commands](Commands#render)).
 
 ## verdict and ledger
 
-- `verdict` accepts a path to a file that does not exist and a take `gen` never logged. It records the verdict anyway, with `"matched_take": false` and no recipe, using the file name with its extension as `take` ([Commands](Commands#verdict)).
+- Since 0.1.1, `verdict` fails on a path that is neither a file nor a take the ledger logged ([Commands](Commands#verdict)). 0.1.0 recorded it anyway.
+- A file `gen` never logged is recorded by its stem (`flute_s63389`) with `"matched_take": false` and no recipe. 0.1.0 used the file name with its extension.
 - `ledger` lists only takes `gen` logged, so such a verdict does not appear in `ledger`'s output.
 - When no ledger is found at or above the take, `verdict` creates `ledger.jsonl` in the take's folder (from the code).
 
@@ -261,11 +344,12 @@ python mw.py ledger music/nowhere
 
 | Command | Error | Shown on |
 |---|---|---|
-| `measure`, `sheet`, `master`, `edit`, `loop`, `seam`, `duck` | `no such file: <path>` | [Commands](Commands#measure) |
-| `master` | `unknown preset <name>; choose from ...` | [Commands](Commands#master) |
+| `measure`, `sheet`, `master`, `edit`, `loop`, `seam`, `duck` and the other commands that read audio | `no such file: <path>` | [Commands](Commands#measure) |
+| `master` | `unknown preset <name>; choose from ...`; `--peak is a level in dBFS at or below 0, such as -6` | [Commands](Commands#master) |
 | `edit` | `end must be after start` | [Commands](Commands#edit) |
 | `join` | `join needs two or more files`, `--lengths needs one value per file` | [Commands](Commands#join) |
 | `loop` | `loop needs <n> s of source but the file is <n> s; lower --bars or --start`, `--bars needs --bpm`, `loop body must be longer than the crossfade` | [Commands](Commands#loop) |
+| `mix` | `--gains needs one value per file (<n>), got <n>`, `--automate <spec>: file number must be 1 to <n>, with at least one breakpoint` | [Commands](Commands#mix) |
 | `seam` | `file too short for a seam check` (under 1,000 samples; from the code) | |
-| `analyze` | `librosa is not installed in this Python`, with a `fix` line | [Commands](Commands#analyze) |
+| `analyze`, `transcribe` | `librosa is not installed in this Python`, with a `fix` line | [Commands](Commands#analyze) |
 | `ledger` | `no ledger.jsonl at or above <dir>` | above |

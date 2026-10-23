@@ -26,7 +26,7 @@ cat music/flute/ledger.jsonl
 
 ```text
 {
- "musicwright": "0.1.0",
+ "musicwright": "0.1.1",
  "name": "Flute solo",
  "use": "listening",
  "duration_s": 60.0,
@@ -37,7 +37,7 @@ cat music/flute/ledger.jsonl
  "disclosure": null
 }
 [exit 0]
-{"type": "verdict", "date": "<now>", "take": "flute_s63389.flac", "file": "music/flute/takes/flute_s63389.flac", "verdict": "keep", "note": "clean, breathy, good ending", "by": "listener"}
+{"type": "verdict", "date": "<now>", "take": "flute_s63389", "file": "music/flute/takes/flute_s63389.flac", "verdict": "keep", "note": "clean, breathy, good ending", "by": "listener"}
 [exit 0]
 ```
 
@@ -47,8 +47,8 @@ The ledger holds the one verdict line `verdict` wrote; a project that `gen` rend
 |---|---|
 | `musicwright` | the version that made the folder |
 | `name`, `use`, `duration_s` | from the brief; `use` is `game-loop`, `game-cue`, `film-cue`, `listening` or `song` |
-| `loudness_preset` | a name from `loudness.json` (`new` does not check it: [Errors](Errors-and-Edge-Cases#new)) |
-| `created` | local time the folder was made (written by `new`; not in `contract.md`'s table) |
+| `loudness_preset` | a name from `loudness.json` (since 0.1.1 `new` refuses any other: [Errors](Errors-and-Edge-Cases#new)) |
+| `created` | local time the folder was made (written by `new`; in `contract.md`'s table since 0.1.1) |
 | `ai_generated` | true when any deliverable came from a generator (`new` writes `true`) |
 | `deliverables` | a list of `{file, take, model, licence, seed, lufs_i, true_peak_dbtp, loop: {bars, bpm, length_s} or null}` |
 | `disclosure` | the line to paste into a store page, video description or credits |
@@ -59,10 +59,10 @@ The ledger holds the one verdict line `verdict` wrote; a project that `gen` rend
 
 One JSON object per line, appended and never rewritten. From `contract.md` and the code:
 
-- **Take lines**, written by `gen` for every downloaded take: `type` ("take"), `date`, `take` (the file name without extension), `file` (absolute), `route`, `recipe`, `model`, `seed`, `caption`, `lyrics`, `duration_s`, `bpm`, `key`, `params` (the merged recipe settings), `host`, and `measure` (`duration_s`, `lufs_i`, `true_peak_dbtp`, `tail_silence_s`, `warnings`).
+- **Take lines**, written by `gen` for every downloaded take: `type` ("take"), `date`, `take` (the file name without extension), `file` (absolute), `route`, `recipe`, `model`, `seed`, `caption`, `lyrics`, `duration_s`, `bpm`, `key`, `params` (the merged recipe settings), `host`, and `measure` (`duration_s`, `lufs_i`, `true_peak_dbtp`, `tail_silence_s`, `warnings`); for a source task also `task`, `src` (absolute) and `track` (from the code).
 - **Verdict lines**, written by `verdict`: `type` ("verdict"), `date`, `take`, `file`, `verdict` (`keep`, `reject` or `maybe`), `note`, `by`. A take can have several verdicts; the latest wins.
 
-`ledger` joins them by the `take` field. A verdict given to a file `gen` never logged keeps the file name with its extension as `take` (`flute_s63389.flac` on [Commands](Commands#verdict)), so it matches no take line and `ledger` does not list it.
+`ledger` joins them by the `take` field. Since 0.1.1 a verdict given to a file `gen` never logged uses the file's stem as `take` (`flute_s63389` on [Commands](Commands#verdict)), the same form `gen` writes; 0.1.0 used the name with its extension, which no take line could match. `ledger` lists only takes `gen` logged, so such a verdict does not appear in its output.
 
 ## The studio
 
@@ -70,9 +70,9 @@ One JSON object per line, appended and never rewritten. From `contract.md` and t
 
 | File | Written by | Holds |
 |---|---|---|
-| `config.json` | you | `{"comfyui": "http://host:port,...", "acestep_rest": "http://host:port"}` |
+| `config.json` | you | `{"comfyui": "http://host:port,...", "acestep_rest": "http://host:port", "soundfont": "<path to a .sf2>"}` |
 | `verdicts.jsonl` | `mw.py verdict` | every verdict, with the take's recipe (route, model, seed, caption, lyrics, params, duration) when the ledger had the take |
-| `taste.md` | `mw.py note taste`, then curated | a Profile section at the top (rewritten by curate), then dated notes (append-only) |
+| `taste.md` | `mw.py note taste`, then curated | a Profile section and, since 0.1.1, a "Tired of" list at the top (both rewritten by curate), then dated notes (append-only) |
 | `lessons.md` | `mw.py note lesson` | dated lessons and dead ends |
 | `recipes.md` | `mw.py note recipe` | recipes that worked, with seeds |
 | `ideas.md` | `mw.py note idea` | music to make later |
