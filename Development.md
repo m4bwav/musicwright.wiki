@@ -16,7 +16,7 @@ The repository's rules for people and agents are in [AGENTS.md](https://github.c
 
 ## The checks
 
-Run from the repository root before every commit. On a clone of the `v0.1.2` tag on 2026-10-25, on Linux with ffmpeg 7.0.2 and no librosa, so five librosa tests were skipped (Windows 11 with ffmpeg 9.0.1 and librosa 1.0.0 ran all 97):
+Run from the repository root before every commit. On a clone of the `v0.1.3` tag on 2026-10-25, on Linux with ffmpeg 7.0.2 and no librosa, so five librosa tests were skipped (Windows 11 with ffmpeg 9.0.1 and librosa 1.0.0 ran all 97):
 
 ```sh
 python tests/check_skills.py
@@ -42,15 +42,15 @@ largest description characters (always loaded; spec limit 1,024)            691 
 all descriptions characters together (always loaded; 7 skills x 700)       4738  green<=4900  yellow<=6000  green  7 skills, ~1184 tokens
 largest SKILL.md tokens (loaded on every use)                              2041  green<=2500  yellow<=3500  green  musicwright-generate
 largest reference tokens (loaded on demand; scripts are run, not read)     2308  green<=3500  yellow<=5000  green  musicwright-produce/mixing.md
-installed skills folder KB                                                  450  green<=400   yellow<=800   yellow 
-tracked repository KB                                                      2264  green<=2048  yellow<=4096  yellow 
+installed skills folder KB                                                  452  green<=400   yellow<=800   yellow 
+tracked repository KB                                                      2269  green<=2048  yellow<=4096  yellow 
 budget: YELLOW
 [exit 0]
 ```
 
 - `check_skills.py` (standard library only) checks each skill's frontmatter, description length, line count and companion files, the manifests, `recipes.json` and `loudness.json`, relative links, and the public-safety guards: no absolute home-folder path, no private network address, no AI attribution line.
 - `test_mw.py` runs every command on synthetic audio it makes in a temporary folder (and the two notation fixtures), and `gen` against a fake local ComfyUI and ACE-Step server; it uses no network. It skips the audio tests when ffmpeg is missing, unless `MUSICWRIGHT_REQUIRE_FFMPEG=1`; `MUSICWRIGHT_REQUIRE_LIBROSA=1` makes the librosa tests (`analyze`, `transcribe`) required. At 0.1.1 it passed on the Linux ffmpeg 7.0.2 build that aborted `mixcheck` on 44.1 kHz files, so that case was not covered; 0.1.2 adds tests for the fixes (97 tests, from 92; [Errors](Errors-and-Edge-Cases#mixcheck-and-ffmpeg-70)).
-- `budget.py` measures what every session loads (the seven descriptions, 4,738 characters together, about 1,184 tokens), the largest SKILL.md and reference, and the installed size. Red fails CI. At 0.1.2 two measures are yellow: the installed `skills/` folder (450 KB against a green limit of 400; it was 256 KB at 0.1.0 and 446 KB at 0.1.1) and the tracked repository (2,264 KB against 2,048). The 0.1.1 CHANGELOG said the shared MAINTENANCE.md "takes the installed skills from 446 KB to 420 KB" while `budget.py` on that tag printed 446; the 0.1.2 CHANGELOG corrects it (446 to 422 KB when the pointers were added, 450 KB now).
+- `budget.py` measures what every session loads (the seven descriptions, 4,738 characters together, about 1,184 tokens), the largest SKILL.md and reference, and the installed size. Red fails CI. At 0.1.3 two measures are yellow: the installed `skills/` folder (452 KB against a green limit of 400; it was 256 KB at 0.1.0, 446 KB at 0.1.1 and 450 KB at 0.1.2) and the tracked repository (2,269 KB against 2,048). The 0.1.1 CHANGELOG said the shared MAINTENANCE.md "takes the installed skills from 446 KB to 420 KB" while `budget.py` on that tag printed 446; the 0.1.2 CHANGELOG corrects it (446 to 422 KB when the pointers were added, 450 KB now).
 
 ## CI
 
@@ -71,7 +71,7 @@ From AGENTS.md and `.github/workflows/release.yml`:
 1. When a packaged file changes, bump the version in `.claude-plugin/plugin.json`, `VERSION` in `mw.py` and the root `CHANGELOG.md`.
 2. Push a tag `vX.Y.Z`. The release workflow checks the tag against `plugin.json` (it fails when they differ), installs ffmpeg, runs the three checks, zips `skills/` with the README, LICENSE and SECURITY.md as `musicwright-X.Y.Z.zip`, and publishes a GitHub release with generated notes and install instructions.
 
-Three tags have been released, `v0.1.0`, `v0.1.1` and `v0.1.2` ([Versions and upgrading](Versions-and-Upgrading)). Work goes to `main` through pull requests, and merged branches are deleted.
+Four tags have been released, `v0.1.0`, `v0.1.1`, `v0.1.2` and `v0.1.3` ([Versions and upgrading](Versions-and-Upgrading)). Work goes to `main` through pull requests, and merged branches are deleted.
 
 ## Changing a skill
 
@@ -79,4 +79,4 @@ Each skill is an evergreen unit. Before editing one, read its `evergreen.json`: 
 
 ## This wiki
 
-The examples were produced by a verification program that runs every command a page shows, as the page shows it, against a fresh clone of the release tag in a scratch folder, on Linux and on Windows; the pages copy its output. Each update reruns it against the new version and compares the outputs section by section: for 0.1.1 the comparison found every behaviour change listed on [Versions and upgrading](Versions-and-Upgrading#upgrading-from-010), and the Linux run found the `mixcheck` abort that 0.1.2 fixes. For 0.1.2 it changed only the sections the 0.1.2 CHANGELOG names, the version numbers, the test count and sizes, and the ComfyUI version `doctor` reports.
+The examples were produced by a verification program that runs every command a page shows, as the page shows it, against a fresh clone of the release tag in a scratch folder, on Linux and on Windows; the pages copy its output. Each update reruns it against the new version and compares the outputs section by section: for 0.1.1 the comparison found every behaviour change listed on [Versions and upgrading](Versions-and-Upgrading#upgrading-from-010), and the Linux run found the `mixcheck` abort that 0.1.2 fixes. For 0.1.2 it changed only the sections the 0.1.2 CHANGELOG names, the version numbers, the test count and sizes, and the ComfyUI version `doctor` reports, and the Linux run showed that the padded copy still lowered loudness and rounded `duration_s` up, which 0.1.3 fixes. For 0.1.3 it changed the `pulse` and `mixcheck` sections the 0.1.3 CHANGELOG names, the version numbers and the sizes; a new case measures a 3.5-second 44.1 kHz tone on both builds.

@@ -2,9 +2,20 @@ musicwright is released as tags on GitHub. Each tag runs the release workflow, w
 
 | Version | Date | Tag points at | What it holds |
 |---|---|---|---|
+| 0.1.3 | 2026-10-25 | 9ad2572 (pull request #16) | the 0.1.2 commands and skills with three fixes found by this wiki's 0.1.2 run: loudness and true peak after `mixcheck`'s padded retry, `mixcheck`'s exact `duration_s`, no tempo beside `pulse` `none` |
 | 0.1.2 | 2026-10-25 | b56242e (pull request #14) | the 0.1.1 commands and skills with three fixes found by this wiki's 0.1.1 run: `mixcheck` and `compare` on static ffmpeg 7.0.2, `seam` on a downbeat loop, `pulse` on a swelling tone |
 | 0.1.1 | 2026-10-23 | 2e5052d (pull request #10) | 25 `mw.py` commands, 5 recipes, 8 loudness presets with an `lra_hint`, notation, mix checks, layering, the listening-check rulings and the bug fixes below |
 | 0.1.0 | 2026-10-17 | e22d9f9 (pull request #4) | the seven skills, `mw.py` with 15 commands, 4 recipes, 8 loudness presets, the checks and CI |
+
+## 0.1.3 (2026-10-25)
+
+From the root [CHANGELOG](https://github.com/m4bwav/musicwright/blob/main/CHANGELOG.md), with what these pages' runs showed. No command, option or recipe was added; the fixes come from pull request #16.
+
+- On ffmpeg builds that abort with `best_input` (the static 7.0.2 build), `mixcheck` and `compare` still measure the padded copy for bands, stereo and contour, but take integrated loudness and true peak from the original file. A 3.5-second 44.1 kHz tone reads -21.8 LUFS on 7.0.2 and on 9.0.1 (0.1.2 read -22.0 on 7.0.2). On the 8 kHz mono `take_s1.flac` the 7.0.2 run's true peak moved from -13.5 to -10.5 dBTP, which now differs from the Windows run's -13.5 ([Errors](Errors-and-Edge-Cases#mixcheck-and-ffmpeg-70)).
+- `mixcheck` `duration_s` is the file's length, not a count of whole-second blocks: 3.5 for that tone (0.1.2 printed 4), and whole-second files now print `45.0` where 0.1.2 printed `45`.
+- `pulse` sets `tempo_bpm`, `grid_deviation` and `grid_chance` to null when it says `none`: `m1.wav` printed 120.0, 0.02 and 0.219 in 0.1.2 ([Commands](Commands#pulse)).
+
+The tests stay at 97; the installed skills went from 450 to 452 KB.
 
 ## 0.1.2 (2026-10-25)
 
@@ -44,6 +55,16 @@ The skills gained craft from two books (Oltheten, *Mixing With Impact*; DeSantis
 ## 0.1.0 (2026-10-17)
 
 The first release: seven skills, `mw.py` with 15 commands (doctor, new, gen, measure, sheet, master, edit, join, loop, seam, duck, analyze, verdict, ledger, note), four generation recipes, eight loudness presets, `tests/check_skills.py`, `tests/test_mw.py`, `scripts/budget.py` and CI on Ubuntu, macOS and Windows. This wiki's first version (2026-10-17) described `main` at 62231a9, three pull requests before the tag; between them the eval fixtures in `tests/fixtures/` were remade at 8 kHz, so `tone.wav` measured -13.5 LUFS then and -13.3 now.
+
+## Upgrading from 0.1.2
+
+Update the plugin as below; nothing in a project folder or the studio changes. What a script or an agent that read 0.1.2's output may notice:
+
+| If you relied on | 0.1.3 does |
+|---|---|
+| `mixcheck` `duration_s` as a whole number | a float with the file's real length (`3.5`, `45.0`) |
+| `tempo_bpm`, `grid_deviation` or `grid_chance` as numbers on every `pulse` file | null when `pulse` is `none` |
+| `mixcheck` loudness and true peak on a build that pads (static 7.0.2) | read from the original file: loudness matches other builds; true peak on a mono file can read 3 dB higher than on a build that does not pad |
 
 ## Upgrading from 0.1.1
 

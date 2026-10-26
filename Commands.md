@@ -1,4 +1,4 @@
-`mw.py` 0.1.2 has 25 commands. Every one prints exactly one JSON object on standard output, indented by one space. A failure prints `{"ok": false, "command": ..., "error": ...}` and exits 1; an argument error is printed by Python's argparse instead, as usage text on standard error with exit code 2 ([Errors](Errors-and-Edge-Cases#exit-codes)). Paths in `out`, `dir` and `sheet` fields are absolute; paths in `file` fields are as you typed them.
+`mw.py` 0.1.3 has 25 commands. Every one prints exactly one JSON object on standard output, indented by one space. A failure prints `{"ok": false, "command": ..., "error": ...}` and exits 1; an argument error is printed by Python's argparse instead, as usage text on standard error with exit code 2 ([Errors](Errors-and-Edge-Cases#exit-codes)). Paths in `out`, `dir` and `sheet` fields are absolute; paths in `file` fields are as you typed them.
 
 In the outputs below, `[exit N]` is the exit code, added by the program that ran the examples; `<work>` is the scratch folder they ran in. Most examples use the stand-in files described on [Workflows](Workflows#a-stand-in-take). Since 0.1.1 every command that writes a file creates the output's folder when it is missing ([Errors](Errors-and-Edge-Cases#output-folders)).
 
@@ -124,7 +124,7 @@ python mw.py new music/menu --name "Main menu" --use game-loop --duration 150
  "ok": true,
  "dir": "<work>/music/menu",
  "manifest": {
-  "musicwright": "0.1.2",
+  "musicwright": "0.1.3",
   "name": "Main menu",
   "use": "game-loop",
   "duration_s": 150.0,
@@ -1447,7 +1447,7 @@ python mw.py mixcheck take.wav hot.wav
  "files": [
   {
    "file": "take.wav",
-   "duration_s": 45,
+   "duration_s": 45.0,
    "lufs_i": -16.0,
    "true_peak_dbtp": -4.3,
    "plr_db": 11.7,
@@ -1497,7 +1497,7 @@ python mw.py mixcheck take.wav hot.wav
   },
   {
    "file": "hot.wav",
-   "duration_s": 6,
+   "duration_s": 6.0,
    "lufs_i": -2.2,
    "true_peak_dbtp": -3.0,
    "plr_db": -0.8,
@@ -1556,7 +1556,7 @@ python mw.py mixcheck take_s1.flac --lowest C4
  "files": [
   {
    "file": "take_s1.flac",
-   "duration_s": 8,
+   "duration_s": 8.0,
    "lufs_i": -18.0,
    "true_peak_dbtp": -13.5,
    "plr_db": 4.5,
@@ -1628,7 +1628,7 @@ python mw.py mixcheck wide.wav
  "files": [
   {
    "file": "wide.wav",
-   "duration_s": 20,
+   "duration_s": 20.0,
    "lufs_i": -11.6,
    "true_peak_dbtp": -6.1,
    "plr_db": 5.5,
@@ -1692,7 +1692,7 @@ python mw.py mixcheck wide.wav
 [exit 0]
 ```
 
-On Linux with the static ffmpeg 7.0.2 build, 0.1.1's `mixcheck` stopped with an ffmpeg assertion on the 44.1 kHz and 8 kHz files above. Since 0.1.2 it pads a copy to whole seconds and measures again; on that build `take.wav` and `hot.wav` then printed the same numbers as the Windows run ([Errors](Errors-and-Edge-Cases#mixcheck-and-ffmpeg-70)).
+On Linux with the static ffmpeg 7.0.2 build, 0.1.1's `mixcheck` stopped with an ffmpeg assertion on the 44.1 kHz and 8 kHz files above. Since 0.1.2 it pads a copy to whole seconds and measures again; on that build `take.wav` and `hot.wav` print the same numbers as the Windows run. Since 0.1.3 `duration_s` is the file's real length (3.5, not 4, for a 3.5-second file) and, after a padded retry, loudness and true peak come from the original; on the mono `take_s1.flac` that makes the 7.0.2 run's true peak 3 dB higher than this Windows run's ([Errors](Errors-and-Edge-Cases#mixcheck-and-ffmpeg-70)).
 
 ## compare
 
@@ -1709,7 +1709,7 @@ python mw.py compare take.wav out/score.wav
  "ok": true,
  "take": {
   "file": "take.wav",
-  "duration_s": 45,
+  "duration_s": 45.0,
   "lufs_i": -16.0,
   "true_peak_dbtp": -4.3,
   "plr_db": 11.7,
@@ -1759,7 +1759,7 @@ python mw.py compare take.wav out/score.wav
  },
  "ref": {
   "file": "out/score.wav",
-  "duration_s": 46,
+  "duration_s": 46.0,
   "lufs_i": -17.4,
   "true_peak_dbtp": -10.6,
   "plr_db": 6.8,
@@ -2736,7 +2736,7 @@ python mw.py mixcheck out/wide_monobass.wav
  "files": [
   {
    "file": "out/wide_monobass.wav",
-   "duration_s": 20,
+   "duration_s": 20.0,
    "lufs_i": -14.7,
    "true_peak_dbtp": -11.5,
    "plr_db": 3.2,
@@ -3003,7 +3003,7 @@ The boundaries came back at 25.4 and 35.1 seconds, inside the two crossfades. Th
 
 ## pulse
 
-New in 0.1.1, standard library only. Is there a beat a percussion part can lock to: onsets from a 10 ms envelope, their spread (`ioi_cv`, the inter-onset intervals' coefficient of variation), the onset autocorrelation's peak against its median, the best tempo, how far the onsets sit from the best grid (beat, halves or thirds) against random onsets (`grid_chance`), and since 0.1.2 the median level rise over an onset (`onset_rise_db`). `pulse` is `steady`, `weak` or `none`; an `onset_rise_db` under 1 dB is a swell or a level ripple, not hits, so it is `none` with a `why`. No options.
+New in 0.1.1, standard library only. Is there a beat a percussion part can lock to: onsets from a 10 ms envelope, their spread (`ioi_cv`, the inter-onset intervals' coefficient of variation), the onset autocorrelation's peak against its median, the best tempo, how far the onsets sit from the best grid (beat, halves or thirds) against random onsets (`grid_chance`), and since 0.1.2 the median level rise over an onset (`onset_rise_db`). `pulse` is `steady`, `weak` or `none`; an `onset_rise_db` under 1 dB is a swell or a level ripple, not hits, so it is `none` with a `why`, and since 0.1.3 with no tempo or grid fields (null). No options.
 
 ```sh
 python mw.py pulse take.wav m1.wav
@@ -3038,9 +3038,9 @@ python mw.py pulse take.wav m1.wav
    "autocorr_peak": 0.98,
    "autocorr_median": 0.27,
    "autocorr_contrast": 0.7,
-   "tempo_bpm": 120.0,
-   "grid_deviation": 0.02,
-   "grid_chance": 0.219,
+   "tempo_bpm": null,
+   "grid_deviation": null,
+   "grid_chance": null,
    "pulse": "none",
    "why": "onsets rise under 1 dB: a swell or level ripple, not hits"
   }
@@ -3050,7 +3050,7 @@ python mw.py pulse take.wav m1.wav
 [exit 0]
 ```
 
-The take's kick reads steady at 96.0 bpm with `ioi_cv` 0.01, its onsets rising 6.46 dB. The slowly swelling tone `m1.wav`, which has no beat, reads `none`: its onsets rise 0.41 dB. 0.1.1 called it "steady" at 120 bpm ([Errors](Errors-and-Edge-Cases#pulse-on-a-sustained-tone)); `tempo_bpm` still prints 120.0 beside `none`, so read the label, not the tempo.
+The take's kick reads steady at 96.0 bpm with `ioi_cv` 0.01, its onsets rising 6.46 dB. The slowly swelling tone `m1.wav`, which has no beat, reads `none`: its onsets rise 0.41 dB. 0.1.1 called it "steady" at 120 bpm ([Errors](Errors-and-Edge-Cases#pulse-on-a-sustained-tone)). Since 0.1.3 `tempo_bpm`, `grid_deviation` and `grid_chance` are null beside `none` (0.1.2 still printed 120.0, 0.02 and 0.219 there).
 
 ## answer
 
@@ -3570,7 +3570,7 @@ python mw.py verdict music/flute/takes/flute_s63389.flac keep --note "clean, bre
  "ok": true,
  "dir": "<work>/music/flute",
  "manifest": {
-  "musicwright": "0.1.2",
+  "musicwright": "0.1.3",
   "name": "Flute solo",
   "use": "listening",
   "duration_s": 60.0,

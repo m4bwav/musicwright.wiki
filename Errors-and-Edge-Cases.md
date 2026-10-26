@@ -1,4 +1,4 @@
-Every error below was printed by `mw.py` 0.1.2 (tag `v0.1.2`, b56242e) in the runs these pages come from, unless it says "from the code". The behaviour notes are things the README and the skills do not say.
+Every error below was printed by `mw.py` 0.1.3 (tag `v0.1.3`, 9ad2572) in the runs these pages come from, unless it says "from the code". The behaviour notes are things the README and the skills do not say.
 
 ## Exit codes
 
@@ -57,7 +57,7 @@ python mw.py mixcheck take.wav hot.wav
  "files": [
   {
    "file": "take.wav",
-   "duration_s": 45,
+   "duration_s": 45.0,
    "lufs_i": -16.0,
    "true_peak_dbtp": -4.3,
    "plr_db": 11.7,
@@ -107,7 +107,7 @@ python mw.py mixcheck take.wav hot.wav
   },
   {
    "file": "hot.wav",
-   "duration_s": 6,
+   "duration_s": 6.0,
    "lufs_i": -2.2,
    "true_peak_dbtp": -3.0,
    "plr_db": -0.8,
@@ -152,7 +152,70 @@ python mw.py mixcheck take.wav hot.wav
 
 </details>
 
-Those numbers are the Windows run's (ffmpeg 9.0.1, where no padding is needed; [Commands](Commands#mixcheck)), and `compare` matched too. `mixcheck --lowest C4` on the 8 kHz `take_s1.flac` passed with the same flags and `below_lowest`; its bands within 0.2 dB down to `mid`, while the near-empty presence and sibilance bands (under -70 dB) differed by a few dB between the two builds. The 48 kHz `wide.wav` and `monobass` passed on the 7.0.2 build in 0.1.1 already. A snapshot build from the same site (N-71064, 2024) aborted the same way in 0.1.1; it was not rerun for 0.1.2. The repository's tests gained cases for these fixes in 0.1.2 (97 tests on the tag). With 0.1.1 and such a build, convert the file to 48 kHz first (`python mw.py edit take.wav --rate 48000 --out take48.wav`; not run for this wiki), or use another ffmpeg.
+Those numbers are the Windows run's (ffmpeg 9.0.1, where no padding is needed; [Commands](Commands#mixcheck)), and `compare` matched too. The padding is silence, and on a file that is not whole seconds long it lowered the loudness 0.1.2 read and rounded `duration_s` up. Since 0.1.3 the padded copy is still measured for the bands, stereo and contour, but integrated loudness and true peak come from the original file, and `duration_s` is the file's real length. A 3.5-second 44.1 kHz tone shows it:
+
+```sh
+ffmpeg -v error -f lavfi -i "sine=frequency=440:sample_rate=44100:duration=3.5" -ac 2 part35.wav
+python mw.py mixcheck part35.wav
+```
+
+<details><summary>The output (Linux run, ffmpeg 7.0.2)</summary>
+
+```text
+[exit 0]
+{
+ "ok": true,
+ "files": [
+  {
+   "file": "part35.wav",
+   "duration_s": 3.5,
+   "lufs_i": -21.8,
+   "true_peak_dbtp": -21.1,
+   "plr_db": 0.7,
+   "psr_db": 0.7,
+   "contour": {
+    "short_term_p10": -22.5,
+    "short_term_median": -22.5,
+    "short_term_p90": -22.5,
+    "spread_lu": 0.0,
+    "loudest_10s_at_s": 0,
+    "by_tenth_lufs": []
+   },
+   "bands_db": {
+    "sub": -51.5,
+    "bass": -20.5,
+    "lowmid": -5.0,
+    "mid": -8.6,
+    "presence": -55.1,
+    "sibilance": -74.6,
+    "air": -83.8
+   },
+   "lowmid_excess_db": 9.6,
+   "presence_db": -54.3,
+   "stereo": {
+    "correlation": 1.0,
+    "low_correlation": null,
+    "mono_fold_db": -0.0
+   },
+   "flags": [
+    {
+     "code": "OVER-LIMITED",
+     "says": "peak-to-loudness ratio 0.7 dB (under 8): squashed; after streaming normalisation it plays duller, not louder",
+     "try": "master to the destination preset without extra limiting, or re-roll; never add compression to AI output"
+    }
+   ]
+  }
+ ],
+ "reading": "pointers for what to listen to, not verdicts: analysers miss timing and character. bands_db are each band's level against the whole mid signal; plr_db is true peak minus integrated loudness; mono_fold_db is the level lost when both channels are summed"
+}
+[exit 0]
+```
+
+</details>
+
+The Windows run printed the same `duration_s` (3.5), `lufs_i` (-21.8), `true_peak_dbtp` (-21.1) and flags. 0.1.2 on the 7.0.2 build, run once by hand for this page, read the same file as 4 seconds at -22.0 LUFS. What still differs on the padded copy: the short-term contour (-22.5 LUFS on 7.0.2, -21.8 on 9.0.1, because the last second is part silence) and the near-empty bands (`sub` -51.5 against -54.4 dB).
+
+`mixcheck --lowest C4` on the 8 kHz mono `take_s1.flac` passes with the same flags and `below_lowest` on both builds, and its bands agree within 0.2 dB down to `mid`; the near-empty presence and sibilance bands (under -70 dB) differ by a few dB. Its true peak does not agree: the 7.0.2 run prints -10.5 dBTP and a `plr_db` of 7.5, the Windows run -13.5 and 4.5. Since 0.1.3 the retry reads true peak from the original file, as `measure` does (-10.5 on both builds, [Commands](Commands#measure)), while the normal pass reads it after converting the file to stereo, which reads 3 dB lower on this mono file. 0.1.2 printed -13.5 on both builds. Both runs flag OVER-LIMITED, but a script that compares `plr_db` across machines will see the 3 dB. The 48 kHz `wide.wav` and `monobass` passed on the 7.0.2 build in 0.1.1 already. A snapshot build from the same site (N-71064, 2024) aborted the same way in 0.1.1; it was not rerun for 0.1.2 or 0.1.3. With 0.1.1 and such a build, convert the file to 48 kHz first (`python mw.py edit take.wav --rate 48000 --out take48.wav`; not run for this wiki), or use another ffmpeg.
 
 ### Output folders
 
@@ -385,7 +448,7 @@ The kick here is a strong decaying hit every 0.625 s, so the first half second h
 
 ## pulse on a sustained tone
 
-0.1.1's `pulse` called `m1.wav`, a slowly swelling tone with no beat, "steady" at 120 bpm, with an `ioi_cv` of 3.39: the swell's small ripples counted as onsets. Since 0.1.2 it reports `onset_rise_db`, the median level rise over an onset, and says `none` with a `why` when that is under 1 dB. `m1.wav` reads 0.41 dB and `none`; the stand-in take's kick reads 6.46 dB and stays steady ([Commands](Commands#pulse)). `tempo_bpm` is still printed beside `none` (120.0 for `m1.wav`): it is the autocorrelation's best guess, not a beat to lock to.
+0.1.1's `pulse` called `m1.wav`, a slowly swelling tone with no beat, "steady" at 120 bpm, with an `ioi_cv` of 3.39: the swell's small ripples counted as onsets. Since 0.1.2 it reports `onset_rise_db`, the median level rise over an onset, and says `none` with a `why` when that is under 1 dB. `m1.wav` reads 0.41 dB and `none`; the stand-in take's kick reads 6.46 dB and stays steady ([Commands](Commands#pulse)). 0.1.2 still printed the autocorrelation's best tempo beside `none` (120.0 for `m1.wav`, with a `grid_deviation` and `grid_chance`); since 0.1.3 those three fields are null when `pulse` is `none`, so a script cannot read a tempo that is not there.
 
 ## transcribe and render
 

@@ -69,7 +69,7 @@ python mw.py --version
 ```
 
 ```text
-0.1.2
+0.1.3
 [exit 0]
 ```
 
@@ -82,7 +82,7 @@ python mw.py doctor
 ```text
 {
  "ok": true,
- "musicwright": "0.1.2",
+ "musicwright": "0.1.3",
  "python": "3.14.4",
  "platform": "linux",
  "ffmpeg": "ffmpeg version 7.0.2-static https://johnvansickle.com/ffmpeg/  Copyright (c) 2000-2024 the FFmpeg developers",
@@ -126,7 +126,7 @@ python mw.py doctor --host http://127.0.0.1:8199
 ```text
 {
  "ok": true,
- "musicwright": "0.1.2",
+ "musicwright": "0.1.3",
  "python": "3.14.6",
  "platform": "win32",
  "ffmpeg": "ffmpeg version 9.0.1-full_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers",
