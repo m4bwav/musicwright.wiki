@@ -69,7 +69,7 @@ python mw.py --version
 ```
 
 ```text
-0.1.1
+0.1.2
 [exit 0]
 ```
 
@@ -82,7 +82,7 @@ python mw.py doctor
 ```text
 {
  "ok": true,
- "musicwright": "0.1.1",
+ "musicwright": "0.1.2",
  "python": "3.14.4",
  "platform": "linux",
  "ffmpeg": "ffmpeg version 7.0.2-static https://johnvansickle.com/ffmpeg/  Copyright (c) 2000-2024 the FFmpeg developers",
@@ -117,7 +117,7 @@ python mw.py doctor
 [exit 0]
 ```
 
-`doctor` exits 0 even when nothing is reachable: read `recipes_runnable` and each host's `up`. On a machine with a ComfyUI on port 8199 that holds the music models, and librosa 1.0.0 installed (Windows run, 2026-10-23):
+`doctor` exits 0 even when nothing is reachable: read `recipes_runnable` and each host's `up`. On a machine with a ComfyUI on port 8199 that holds the music models, and librosa 1.0.0 installed (Windows run, 2026-10-25):
 
 ```sh
 python mw.py doctor --host http://127.0.0.1:8199
@@ -126,7 +126,7 @@ python mw.py doctor --host http://127.0.0.1:8199
 ```text
 {
  "ok": true,
- "musicwright": "0.1.1",
+ "musicwright": "0.1.2",
  "python": "3.14.6",
  "platform": "win32",
  "ffmpeg": "ffmpeg version 9.0.1-full_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers",
@@ -142,7 +142,7 @@ python mw.py doctor --host http://127.0.0.1:8199
   {
    "host": "http://127.0.0.1:8199",
    "up": true,
-   "comfyui": "0.38.2",
+   "comfyui": "0.41.3",
    "device": "cuda:0 NVIDIA GeForce RTX 5060 Ti : cudaMallocAsync",
    "vram_gb": 15.9,
    "music_models": [

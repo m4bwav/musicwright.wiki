@@ -1,4 +1,4 @@
-`mw.py` 0.1.1 has 25 commands. Every one prints exactly one JSON object on standard output, indented by one space. A failure prints `{"ok": false, "command": ..., "error": ...}` and exits 1; an argument error is printed by Python's argparse instead, as usage text on standard error with exit code 2 ([Errors](Errors-and-Edge-Cases#exit-codes)). Paths in `out`, `dir` and `sheet` fields are absolute; paths in `file` fields are as you typed them.
+`mw.py` 0.1.2 has 25 commands. Every one prints exactly one JSON object on standard output, indented by one space. A failure prints `{"ok": false, "command": ..., "error": ...}` and exits 1; an argument error is printed by Python's argparse instead, as usage text on standard error with exit code 2 ([Errors](Errors-and-Edge-Cases#exit-codes)). Paths in `out`, `dir` and `sheet` fields are absolute; paths in `file` fields are as you typed them.
 
 In the outputs below, `[exit N]` is the exit code, added by the program that ran the examples; `<work>` is the scratch folder they ran in. Most examples use the stand-in files described on [Workflows](Workflows#a-stand-in-take). Since 0.1.1 every command that writes a file creates the output's folder when it is missing ([Errors](Errors-and-Edge-Cases#output-folders)).
 
@@ -124,7 +124,7 @@ python mw.py new music/menu --name "Main menu" --use game-loop --duration 150
  "ok": true,
  "dir": "<work>/music/menu",
  "manifest": {
-  "musicwright": "0.1.1",
+  "musicwright": "0.1.2",
   "name": "Main menu",
   "use": "game-loop",
   "duration_s": 150.0,
@@ -1692,7 +1692,7 @@ python mw.py mixcheck wide.wav
 [exit 0]
 ```
 
-On Linux with the static ffmpeg 7.0.2 build, `mixcheck` on the 44.1 kHz and 8 kHz files above stopped with an ffmpeg assertion; the 48 kHz `wide.wav` passed ([Errors](Errors-and-Edge-Cases#mixcheck-and-ffmpeg-70)).
+On Linux with the static ffmpeg 7.0.2 build, 0.1.1's `mixcheck` stopped with an ffmpeg assertion on the 44.1 kHz and 8 kHz files above. Since 0.1.2 it pads a copy to whole seconds and measures again; on that build `take.wav` and `hot.wav` then printed the same numbers as the Windows run ([Errors](Errors-and-Edge-Cases#mixcheck-and-ffmpeg-70)).
 
 ## compare
 
@@ -2276,8 +2276,8 @@ python mw.py loop take.wav --start 5 --bars 12 --bpm 96 --xfade 1.5 --out out/ta
   "seam_jump": 262,
   "p99_step": 308,
   "ratio": 0.85,
-  "level_jump_db": 3.5,
-  "verdict": "check by ear"
+  "level_jump_db": 1.29,
+  "verdict": "clean"
  },
  "ogg": "<work>/out/take_loop.ogg",
  "ogg_note": "LOOPSTART/LOOPLENGTH (in samples) are read by RPG Maker and some players; Unity ignores them, so set Loop on the AudioSource and import the WAV or this OGG",
@@ -2287,7 +2287,7 @@ python mw.py loop take.wav --start 5 --bars 12 --bpm 96 --xfade 1.5 --out out/ta
 [exit 0]
 ```
 
-The seam ratio (0.85) is well under 2, but the level jump (3.5 dB) makes it "check by ear": the loop starts on the take's kick ([Errors](Errors-and-Edge-Cases#seam-on-a-downbeat)). The same loop from 5.3 seconds:
+The seam ratio (0.85) is well under 2 and the level jump 1.29 dB, so the verdict is "clean", although the loop starts on the take's kick. 0.1.1 read 3.5 dB and "check by ear" for the same loop ([Errors](Errors-and-Edge-Cases#seam-on-a-downbeat)). The same loop from 5.3 seconds:
 
 ```sh
 python mw.py loop take.wav --start 5.3 --bars 12 --bpm 96 --out out/take_loop_b.wav
@@ -2308,7 +2308,7 @@ python mw.py loop take.wav --start 5.3 --bars 12 --bpm 96 --out out/take_loop_b.
   "seam_jump": 273,
   "p99_step": 308,
   "ratio": 0.89,
-  "level_jump_db": 2.58,
+  "level_jump_db": 0.3,
   "verdict": "clean"
  },
  "bars": 12,
@@ -2338,7 +2338,7 @@ python mw.py loop take.wav --start 2.5 --end 40 --out out/take_window_loop.flac
   "seam_jump": 71,
   "p99_step": 296,
   "ratio": 0.24,
-  "level_jump_db": -0.08,
+  "level_jump_db": 0.27,
   "verdict": "clean"
  }
 }
@@ -2374,7 +2374,7 @@ python mw.py loop take.wav --start 10 --end 12 --out out/x.wav
 
 ## seam
 
-Scores how audible a file's loop point is: `seam_jump` is the difference between the last and the first sample (16-bit, left channel), `p99_step` the file's own 99th-percentile sample-to-sample step, `ratio` the first over the second, and `level_jump_db` the level of the first half second against the last half second. Since 0.1.1 that level is the median of 50 ms windows over each half second (0.1.0 compared the first and last 50 ms alone). Verdicts: "clean" (ratio 2 or less, level jump under 3 dB), "check by ear" (ratio 5 or less, under 6 dB), otherwise "audible seam likely". Files that are not 16-bit WAV are converted first.
+Scores how audible a file's loop point is: `seam_jump` is the difference between the last and the first sample (16-bit, left channel), `p99_step` the file's own 99th-percentile sample-to-sample step, `ratio` the first over the second, and `level_jump_db` the level at the start against the level at the end. Since 0.1.2 each end's level is read from a robust line (Theil-Sen) through the 50 ms window levels over that half second, taken at the seam, so one drum hit on the first beat, or a swell running through the seam, does not count as a jump. 0.1.1 took the median of those windows; 0.1.0 compared the first and last 50 ms alone. Verdicts: "clean" (ratio 2 or less, level jump under 3 dB), "check by ear" (ratio 5 or less, under 6 dB), otherwise "audible seam likely". Files that are not 16-bit WAV are converted first.
 
 A tone cut mid-cycle, the loop above, and its OGG:
 
@@ -2399,21 +2399,48 @@ python mw.py seam hardcut.wav out/take_loop.wav out/take_loop.ogg
    "seam_jump": 262,
    "p99_step": 308,
    "ratio": 0.85,
-   "level_jump_db": 3.5,
-   "verdict": "check by ear"
+   "level_jump_db": 1.29,
+   "verdict": "clean"
   },
   {
    "file": "out/take_loop.ogg",
    "seam_jump": 173,
    "p99_step": 311,
    "ratio": 0.56,
-   "level_jump_db": 3.51,
-   "verdict": "check by ear"
+   "level_jump_db": 1.27,
+   "verdict": "clean"
   }
  ]
 }
 [exit 0]
 ```
+
+A real level step still reads as a seam: a tone at full level for five seconds and half level for five more, so the loop point jumps back up 6 dB:
+
+```sh
+ffmpeg -v error -f lavfi -i "aevalsrc='0.4*sin(2*PI*440*t)*if(lt(t,5),1,0.5)':s=48000:d=10" step.wav
+python mw.py seam step.wav
+```
+
+```text
+[exit 0]
+{
+ "ok": true,
+ "files": [
+  {
+   "file": "step.wav",
+   "seam_jump": 377,
+   "p99_step": 754,
+   "ratio": 0.5,
+   "level_jump_db": 6.02,
+   "verdict": "audible seam likely"
+  }
+ ]
+}
+[exit 0]
+```
+
+The samples meet smoothly (ratio 0.5), but the level jump of 6.02 dB makes it "audible seam likely".
 
 ## duck
 
@@ -2976,7 +3003,7 @@ The boundaries came back at 25.4 and 35.1 seconds, inside the two crossfades. Th
 
 ## pulse
 
-New in 0.1.1, standard library only. Is there a beat a percussion part can lock to: onsets from a 10 ms envelope, their spread (`ioi_cv`, the inter-onset intervals' coefficient of variation), the onset autocorrelation's peak against its median, the best tempo, and how far the onsets sit from the best grid (beat, halves or thirds) against random onsets (`grid_chance`). `pulse` is `steady`, `weak` or `none`. No options.
+New in 0.1.1, standard library only. Is there a beat a percussion part can lock to: onsets from a 10 ms envelope, their spread (`ioi_cv`, the inter-onset intervals' coefficient of variation), the onset autocorrelation's peak against its median, the best tempo, how far the onsets sit from the best grid (beat, halves or thirds) against random onsets (`grid_chance`), and since 0.1.2 the median level rise over an onset (`onset_rise_db`). `pulse` is `steady`, `weak` or `none`; an `onset_rise_db` under 1 dB is a swell or a level ripple, not hits, so it is `none` with a `why`. No options.
 
 ```sh
 python mw.py pulse take.wav m1.wav
@@ -2991,6 +3018,7 @@ python mw.py pulse take.wav m1.wav
    "duration_s": 44.99,
    "onsets": 71,
    "onsets_per_min": 94.7,
+   "onset_rise_db": 6.46,
    "ioi_cv": 0.01,
    "autocorr_peak": 0.92,
    "autocorr_median": -0.05,
@@ -3005,6 +3033,7 @@ python mw.py pulse take.wav m1.wav
    "duration_s": 26.99,
    "onsets": 77,
    "onsets_per_min": 171.2,
+   "onset_rise_db": 0.41,
    "ioi_cv": 3.39,
    "autocorr_peak": 0.98,
    "autocorr_median": 0.27,
@@ -3012,15 +3041,16 @@ python mw.py pulse take.wav m1.wav
    "tempo_bpm": 120.0,
    "grid_deviation": 0.02,
    "grid_chance": 0.219,
-   "pulse": "steady"
+   "pulse": "none",
+   "why": "onsets rise under 1 dB: a swell or level ripple, not hits"
   }
  ],
- "reading": "steady: a beat a percussion part can lock to (tempo_bpm may be doubled or halved); weak or none: free time, so place accents on phrases or re-render on a fixed tempo rather than adding a beat. grid_deviation near grid_chance means the onsets ignore the grid; ioi_cv above about 0.8 is rubato or phrase-led"
+ "reading": "steady: a beat a percussion part can lock to (tempo_bpm may be doubled or halved); weak or none: free time, so place accents on phrases or re-render on a fixed tempo rather than adding a beat. grid_deviation near grid_chance means the onsets ignore the grid; ioi_cv above about 0.8 is rubato or phrase-led; onset_rise_db under 1 means no hits at all"
 }
 [exit 0]
 ```
 
-The take's kick reads steady at 96.0 bpm with `ioi_cv` 0.01. The slowly swelling tone `m1.wav`, which has no beat, also read "steady" (120 bpm), although its `ioi_cv` of 3.39 is far over the 0.8 the `reading` names for rubato ([Errors](Errors-and-Edge-Cases#pulse-on-a-sustained-tone)).
+The take's kick reads steady at 96.0 bpm with `ioi_cv` 0.01, its onsets rising 6.46 dB. The slowly swelling tone `m1.wav`, which has no beat, reads `none`: its onsets rise 0.41 dB. 0.1.1 called it "steady" at 120 bpm ([Errors](Errors-and-Edge-Cases#pulse-on-a-sustained-tone)); `tempo_bpm` still prints 120.0 beside `none`, so read the label, not the tempo.
 
 ## answer
 
@@ -3540,7 +3570,7 @@ python mw.py verdict music/flute/takes/flute_s63389.flac keep --note "clean, bre
  "ok": true,
  "dir": "<work>/music/flute",
  "manifest": {
-  "musicwright": "0.1.1",
+  "musicwright": "0.1.2",
   "name": "Flute solo",
   "use": "listening",
   "duration_s": 60.0,
@@ -3643,7 +3673,7 @@ cat studio/taste.md
 
 Appended by mw.py note; curate with musicwright-curate.
 
-- 2026-10-23: flute leads, never a drone under a solo (source: flute solo, October)
+- 2026-10-25: flute leads, never a drone under a solo (source: flute solo, October)
 [exit 0]
 ```
 

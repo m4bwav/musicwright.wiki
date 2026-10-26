@@ -15,7 +15,7 @@
 
 ## What the seam check measures
 
-`seam` compares the jump between the file's last and first sample with the file's own 99th-percentile step (`ratio`), and the level of its first and last half second (`level_jump_db`, since 0.1.1 the median of 50 ms windows). "clean" needs a ratio of 2 or less and a level jump under 3 dB (the skill now says 2, not "about 1"); "check by ear" a ratio of 5 or less and under 6 dB; anything else is "audible seam likely". A loop that starts on a strong drum hit can still read "check by ear" with a smooth seam: on the stand-in take, the 12-bar loop from 5.0 s read a ratio of 0.85 and a level jump of 3.5 dB; the same loop from 5.3 s read 0.89 and 2.58 dB, "clean" ([the outputs](Errors-and-Edge-Cases#seam-on-a-downbeat)).
+`seam` compares the jump between the file's last and first sample with the file's own 99th-percentile step (`ratio`), and the level at its start and end (`level_jump_db`, since 0.1.2 read at the seam from a robust line through 50 ms window levels over each half second). "clean" needs a ratio of 2 or less and a level jump under 3 dB (the skill now says 2, not "about 1"); "check by ear" a ratio of 5 or less and under 6 dB; anything else is "audible seam likely". A loop that starts on a strong drum hit read "check by ear" in 0.1.1 with a smooth seam (the stand-in take's 12-bar loop from 5.0 s: ratio 0.85, level jump 3.5 dB); 0.1.2 reads the same loop clean at 1.29 dB, while a tone that drops to half level still reads 6.02 dB, "audible seam likely" ([the outputs](Errors-and-Edge-Cases#seam-on-a-downbeat)).
 
 ## Unity
 

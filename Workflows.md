@@ -54,7 +54,7 @@ python mw.py seam music/battle/out/battle_loop_master.wav
  "ok": true,
  "dir": "<work>/music/battle",
  "manifest": {
-  "musicwright": "0.1.1",
+  "musicwright": "0.1.2",
   "name": "Battle loop",
   "use": "game-loop",
   "duration_s": 40.0,
@@ -81,8 +81,8 @@ python mw.py seam music/battle/out/battle_loop_master.wav
   "seam_jump": 262,
   "p99_step": 308,
   "ratio": 0.85,
-  "level_jump_db": 3.5,
-  "verdict": "check by ear"
+  "level_jump_db": 1.29,
+  "verdict": "clean"
  },
  "bars": 12,
  "bpm": 96.0
@@ -122,15 +122,15 @@ python mw.py seam music/battle/out/battle_loop_master.wav
    "seam_jump": 208,
    "p99_step": 244,
    "ratio": 0.85,
-   "level_jump_db": 3.5,
-   "verdict": "check by ear"
+   "level_jump_db": 1.29,
+   "verdict": "clean"
   }
  ]
 }
 [exit 0]
 ```
 
-What to read in it: the loop is exactly 30.0 s; `master` applied one gain (`linear`) from -15.8 to -17.9 LUFS; the seam ratio stayed 0.85 after mastering. The level jump of 3.5 dB is the kick on the loop's first beat, not a gap ([why](Errors-and-Edge-Cases#seam-on-a-downbeat)); a listener plays the loop three times through before it ships. For Unity, import the WAV and set Loop on the AudioSource ([FAQ](FAQ#how-do-i-play-a-loop-in-unity)).
+What to read in it: the loop is exactly 30.0 s; `master` applied one gain (`linear`) from -15.8 to -17.9 LUFS; the seam ratio stayed 0.85 after mastering. The loop starts on the kick and the level jump reads 1.29 dB, "clean" (0.1.1 read 3.5 dB and "check by ear": [why](Errors-and-Edge-Cases#seam-on-a-downbeat)); a listener plays the loop three times through before it ships. For Unity, import the WAV and set Loop on the AudioSource ([FAQ](FAQ#how-do-i-play-a-loop-in-unity)).
 
 ## A film score under dialogue
 

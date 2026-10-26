@@ -1,4 +1,4 @@
-Every error below was printed by `mw.py` 0.1.1 (tag `v0.1.1`, 2e5052d) in the runs these pages come from, unless it says "from the code". The behaviour notes are things the README and the skills do not say.
+Every error below was printed by `mw.py` 0.1.2 (tag `v0.1.2`, b56242e) in the runs these pages come from, unless it says "from the code". The behaviour notes are things the README and the skills do not say.
 
 ## Exit codes
 
@@ -43,22 +43,116 @@ When ffmpeg runs and fails, the error is `ffmpeg failed (<code>):` followed by t
 
 ### mixcheck and ffmpeg 7.0
 
-On Linux with the static ffmpeg 7.0.2 build from johnvansickle.com, `mixcheck` stopped on `take.wav` (44.1 kHz) and `take_s1.flac` (8 kHz), and so did `compare`, which runs it. ffmpeg aborted at the end of the file (code -6) with `Assertion best_input >= 0 failed at src/fftools/ffmpeg_filter.c:1923`:
+On Linux with the static ffmpeg 7.0.2 build from johnvansickle.com, 0.1.1's `mixcheck` stopped on `take.wav` (44.1 kHz) and `take_s1.flac` (8 kHz), and so did `compare`, which runs it. ffmpeg aborted at the end of the file (code -6) with `Assertion best_input >= 0 failed at src/fftools/ffmpeg_filter.c:1923`, and `mixcheck` printed that as its `error` and exited 1. The abort comes when the 48 kHz stream `mixcheck` analyses does not end on a whole second (the 0.1.2 CHANGELOG). Since 0.1.2, when ffmpeg's error names `best_input`, `mw.py` pads a copy of the file with silence to the next whole second at 48 kHz and measures that. The same command on the same build now prints:
 
 ```sh
 python mw.py mixcheck take.wav hot.wav
 ```
 
+<details><summary>The output (Linux run, ffmpeg 7.0.2)</summary>
+
 ```text
 {
- "ok": false,
- "command": "mixcheck",
- "error": "ffmpeg failed (-6): [ametadata@Mlow @ <addr>] lavfi.astats.Overall.RMS_level=-30.197728\n[ametadata@Slow @ <addr>] frame:44   pts:2112000 pts_time:44\n[ametadata@Slow @ <addr>] lavfi.astats.Overall.RMS_level=-inf\n[ametadata@st @ <addr>] frame:449  pts:2155200 pts_time:44.9\n[ametadata@st @ <addr>] lavfi.r128.S=-17.105\nAssertion best_input >= 0 failed at src/fftools/ffmpeg_filter.c:1923"
+ "ok": true,
+ "files": [
+  {
+   "file": "take.wav",
+   "duration_s": 45,
+   "lufs_i": -16.0,
+   "true_peak_dbtp": -4.3,
+   "plr_db": 11.7,
+   "psr_db": 10.9,
+   "contour": {
+    "short_term_p10": -17.1,
+    "short_term_median": -16.0,
+    "short_term_p90": -15.2,
+    "spread_lu": 1.9,
+    "loudest_10s_at_s": 24,
+    "by_tenth_lufs": [
+     -15.6,
+     -16.0,
+     -16.0,
+     -16.0,
+     -16.2,
+     -16.0,
+     -16.2,
+     -16.0,
+     -15.9,
+     -16.0
+    ]
+   },
+   "bands_db": {
+    "sub": -17.5,
+    "bass": -5.6,
+    "lowmid": -6.8,
+    "mid": -20.1,
+    "presence": -42.7,
+    "sibilance": -47.5,
+    "air": -50.9
+   },
+   "lowmid_excess_db": 6.1,
+   "presence_db": -39.0,
+   "stereo": {
+    "correlation": 1.0,
+    "low_correlation": 1.0,
+    "mono_fold_db": -0.0
+   },
+   "flags": [
+    {
+     "code": "MUDDY",
+     "says": "250-500 Hz sits 6.1 dB above the bass and mid bands' average",
+     "try": "with stems, cut 250-500 Hz on the pad or keys (not the bass); in a prompt, ask for fewer sustained low-mid parts"
+    }
+   ]
+  },
+  {
+   "file": "hot.wav",
+   "duration_s": 6,
+   "lufs_i": -2.2,
+   "true_peak_dbtp": -3.0,
+   "plr_db": -0.8,
+   "psr_db": -0.8,
+   "contour": {
+    "short_term_p10": -2.2,
+    "short_term_median": -2.2,
+    "short_term_p90": -2.2,
+    "spread_lu": 0.0,
+    "loudest_10s_at_s": 0,
+    "by_tenth_lufs": []
+   },
+   "bands_db": {
+    "sub": -56.1,
+    "bass": -20.6,
+    "lowmid": -5.0,
+    "mid": -8.2,
+    "presence": -30.0,
+    "sibilance": -43.2,
+    "air": -53.1
+   },
+   "lowmid_excess_db": 9.4,
+   "presence_db": -29.6,
+   "stereo": {
+    "correlation": 1.0,
+    "low_correlation": null,
+    "mono_fold_db": -0.0
+   },
+   "flags": [
+    {
+     "code": "OVER-LIMITED",
+     "says": "peak-to-loudness ratio -0.8 dB (under 8): squashed; after streaming normalisation it plays duller, not louder",
+     "try": "master to the destination preset without extra limiting, or re-roll; never add compression to AI output"
+    }
+   ]
+  }
+ ],
+ "reading": "pointers for what to listen to, not verdicts: analysers miss timing and character. bands_db are each band's level against the whole mid signal; plr_db is true peak minus integrated loudness; mono_fold_db is the level lost when both channels are summed"
 }
-[exit 1]
+[exit 0]
 ```
 
-The 48 kHz `wide.wav` passed on the same build, and so did `monobass`, which runs `mixcheck` on its input and output. A snapshot build from the same site (N-71064, 2024) aborted the same way. ffmpeg 9.0.1 on Windows ran every `mixcheck` on these pages. The repository's own tests passed on the 7.0.2 build (92 tests, 5 skipped for librosa), so they do not cover this case. Until it is fixed, run `mixcheck` with another ffmpeg build, or convert the file to 48 kHz first (`python mw.py edit take.wav --rate 48000 --out take48.wav`; not run for this wiki).
+</details>
+
+Those numbers are the Windows run's (ffmpeg 9.0.1, where no padding is needed; [Commands](Commands#mixcheck)), and `compare` matched too. `mixcheck --lowest C4` on the 8 kHz `take_s1.flac` passed with the same flags and `below_lowest`; its bands within 0.2 dB down to `mid`, while the near-empty presence and sibilance bands (under -70 dB) differed by a few dB between the two builds. The 48 kHz `wide.wav` and `monobass` passed on the 7.0.2 build in 0.1.1 already. A snapshot build from the same site (N-71064, 2024) aborted the same way in 0.1.1; it was not rerun for 0.1.2. The repository's tests gained cases for these fixes in 0.1.2 (97 tests on the tag). With 0.1.1 and such a build, convert the file to 48 kHz first (`python mw.py edit take.wav --rate 48000 --out take48.wav`; not run for this wiki), or use another ffmpeg.
 
 ### Output folders
 
@@ -238,7 +332,7 @@ Files whose measured range was above zero (the stand-in take at 1.9 LU, the join
 
 ## seam on a downbeat
 
-0.1.1 changed `seam`'s `level_jump_db` from the first and last 50 ms to the median of 50 ms windows over the first and last half second, so that a loop starting on a drum hit would read clean (the CHANGELOG says it "no longer calls a loop that starts on a drum hit a level jump"). On the stand-in take it helped but did not get there. The 12-bar loop from 5.0 s, which starts on the kick:
+0.1.1 changed `seam`'s `level_jump_db` from the first and last 50 ms to the median of 50 ms windows over the first and last half second, so that a loop starting on a drum hit would read clean (its CHANGELOG says it "no longer calls a loop that starts on a drum hit a level jump"). On the stand-in take it helped but did not get there: 3.5 dB, "check by ear". 0.1.2 reads each end's level from a robust line (Theil-Sen) through those window levels, taken at the seam, so a first-beat hit is one outlier and a swell running through the seam is music, not a jump. The 12-bar loop from 5.0 s, which starts on the kick, now reads clean:
 
 ```sh
 python mw.py loop take.wav --start 5 --bars 12 --bpm 96 --xfade 1.5 --out out/take_loop.wav --ogg
@@ -259,8 +353,8 @@ python mw.py loop take.wav --start 5 --bars 12 --bpm 96 --xfade 1.5 --out out/ta
   "seam_jump": 262,
   "p99_step": 308,
   "ratio": 0.85,
-  "level_jump_db": 3.5,
-  "verdict": "check by ear"
+  "level_jump_db": 1.29,
+  "verdict": "clean"
  },
  "ogg": "<work>/out/take_loop.ogg",
  "ogg_note": "LOOPSTART/LOOPLENGTH (in samples) are read by RPG Maker and some players; Unity ignores them, so set Loop on the AudioSource and import the WAV or this OGG",
@@ -270,13 +364,14 @@ python mw.py loop take.wav --start 5 --bars 12 --bpm 96 --xfade 1.5 --out out/ta
 [exit 0]
 ```
 
-| Loop | 0.1.0 level jump | 0.1.1 level jump | 0.1.1 verdict |
-|---|---|---|---|
-| 12 bars from 5.0 s (on the kick) | 4.51 dB | 3.5 dB | check by ear |
-| 12 bars from 5.3 s | 0.47 dB | 2.58 dB | clean |
-| window 2.5 to 40 s | 0.4 dB | -0.08 dB | clean |
+| Loop | 0.1.0 level jump | 0.1.1 level jump | 0.1.1 verdict | 0.1.2 level jump | 0.1.2 verdict |
+|---|---|---|---|---|---|
+| 12 bars from 5.0 s (on the kick) | 4.51 dB | 3.5 dB | check by ear | 1.29 dB | clean |
+| 12 bars from 5.3 s | 0.47 dB | 2.58 dB | clean | 0.3 dB | clean |
+| window 2.5 to 40 s | 0.4 dB | -0.08 dB | clean | 0.27 dB | clean |
+| a tone that drops to half level ([Commands](Commands#seam)) | not run | not run | | 6.02 dB | audible seam likely |
 
-The kick here is a strong decaying hit every 0.625 s, so the first half second holds a whole attack and the last half second mostly decay. Read the ratio first (0.85 here); when only the level jump is high and the loop starts on a beat, listen at the seam rather than moving the start.
+The kick here is a strong decaying hit every 0.625 s, so the first half second holds a whole attack and the last half second mostly decay; 0.1.1's median still saw that as a step. A level that really steps at the loop point still reads as a seam in 0.1.2. Read the ratio first (0.85 here); when only the level jump is high and the loop starts on a beat, listen at the seam rather than moving the start.
 
 ## duck length and mix
 
@@ -290,7 +385,7 @@ The kick here is a strong decaying hit every 0.625 s, so the first half second h
 
 ## pulse on a sustained tone
 
-`pulse` called `m1.wav`, a slowly swelling tone with no beat, "steady" at 120 bpm, with an `ioi_cv` of 3.39 ([Commands](Commands#pulse)). The `reading` says an `ioi_cv` above about 0.8 is rubato or phrase-led; read it with the label before adding percussion.
+0.1.1's `pulse` called `m1.wav`, a slowly swelling tone with no beat, "steady" at 120 bpm, with an `ioi_cv` of 3.39: the swell's small ripples counted as onsets. Since 0.1.2 it reports `onset_rise_db`, the median level rise over an onset, and says `none` with a `why` when that is under 1 dB. `m1.wav` reads 0.41 dB and `none`; the stand-in take's kick reads 6.46 dB and stays steady ([Commands](Commands#pulse)). `tempo_bpm` is still printed beside `none` (120.0 for `m1.wav`): it is the autocorrelation's best guess, not a beat to lock to.
 
 ## transcribe and render
 
