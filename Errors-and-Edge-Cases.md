@@ -1,4 +1,4 @@
-Every error below was printed by `mw.py` 0.1.3 (tag `v0.1.3`, 9ad2572) in the runs these pages come from, unless it says "from the code". The behaviour notes are things the README and the skills do not say.
+Every error below was printed by `mw.py` 0.1.7 (tag `v0.1.7`, f9482a1) in the runs these pages come from, unless it says "from the code". The behaviour notes are things the README and the skills do not say.
 
 ## Exit codes
 
@@ -109,9 +109,9 @@ python mw.py mixcheck take.wav hot.wav
    "file": "hot.wav",
    "duration_s": 6.0,
    "lufs_i": -2.2,
-   "true_peak_dbtp": -3.0,
-   "plr_db": -0.8,
-   "psr_db": -0.8,
+   "true_peak_dbtp": 0.0,
+   "plr_db": 2.2,
+   "psr_db": 2.2,
    "contour": {
     "short_term_p10": -2.2,
     "short_term_median": -2.2,
@@ -139,7 +139,7 @@ python mw.py mixcheck take.wav hot.wav
    "flags": [
     {
      "code": "OVER-LIMITED",
-     "says": "peak-to-loudness ratio -0.8 dB (under 8): squashed; after streaming normalisation it plays duller, not louder",
+     "says": "peak-to-loudness ratio 2.2 dB (under 8): squashed; after streaming normalisation it plays duller, not louder",
      "try": "master to the destination preset without extra limiting, or re-roll; never add compression to AI output"
     }
    ]
@@ -174,9 +174,9 @@ python mw.py mixcheck part35.wav
    "plr_db": 0.7,
    "psr_db": 0.7,
    "contour": {
-    "short_term_p10": -22.5,
-    "short_term_median": -22.5,
-    "short_term_p90": -22.5,
+    "short_term_p10": -21.8,
+    "short_term_median": -21.8,
+    "short_term_p90": -21.8,
     "spread_lu": 0.0,
     "loudest_10s_at_s": 0,
     "by_tenth_lufs": []
@@ -213,9 +213,9 @@ python mw.py mixcheck part35.wav
 
 </details>
 
-The Windows run printed the same `duration_s` (3.5), `lufs_i` (-21.8), `true_peak_dbtp` (-21.1) and flags. 0.1.2 on the 7.0.2 build, run once by hand for this page, read the same file as 4 seconds at -22.0 LUFS. What still differs on the padded copy: the short-term contour (-22.5 LUFS on 7.0.2, -21.8 on 9.0.1, because the last second is part silence) and the near-empty bands (`sub` -51.5 against -54.4 dB).
+The Windows run printed the same `duration_s` (3.5), `lufs_i` (-21.8), `true_peak_dbtp` (-21.1) and flags. 0.1.2 on the 7.0.2 build, run once by hand for this page, read the same file as 4 seconds at -22.0 LUFS. Since 0.1.6 the short-term contour drops the seconds that reach into the padding, so both builds print -21.8 (0.1.3 printed -22.5 on 7.0.2). What still differs on the padded copy is the near-empty bands (`sub` -51.5 against -54.4 dB).
 
-`mixcheck --lowest C4` on the 8 kHz mono `take_s1.flac` passes with the same flags and `below_lowest` on both builds, and its bands agree within 0.2 dB down to `mid`; the near-empty presence and sibilance bands (under -70 dB) differ by a few dB. Its true peak does not agree: the 7.0.2 run prints -10.5 dBTP and a `plr_db` of 7.5, the Windows run -13.5 and 4.5. Since 0.1.3 the retry reads true peak from the original file, as `measure` does (-10.5 on both builds, [Commands](Commands#measure)), while the normal pass reads it after converting the file to stereo, which reads 3 dB lower on this mono file. 0.1.2 printed -13.5 on both builds. Both runs flag OVER-LIMITED, but a script that compares `plr_db` across machines will see the 3 dB. The 48 kHz `wide.wav` and `monobass` passed on the 7.0.2 build in 0.1.1 already. A snapshot build from the same site (N-71064, 2024) aborted the same way in 0.1.1; it was not rerun for 0.1.2 or 0.1.3. With 0.1.1 and such a build, convert the file to 48 kHz first (`python mw.py edit take.wav --rate 48000 --out take48.wav`; not run for this wiki), or use another ffmpeg.
+`mixcheck --lowest C4` on the 8 kHz mono `take_s1.flac` passes with the same flags and `below_lowest` on both builds, and its bands agree within 0.2 dB down to `mid`; the near-empty presence and sibilance bands (under -70 dB) differ by a few dB. Since 0.1.6 its true peak agrees too: -10.5 dBTP and a `plr_db` of 7.5 on both builds, as `measure` reads it ([Commands](Commands#measure)). 0.1.3 to 0.1.5 printed -13.5 on the normal pass, because the stereo layout spread back up the filter graph, and 0.1.2 printed -13.5 on both builds. The 48 kHz `wide.wav` and `monobass` passed on the 7.0.2 build in 0.1.1 already. A snapshot build from the same site (N-71064, 2024) aborted the same way in 0.1.1; it was not rerun for 0.1.2 or 0.1.3. With 0.1.1 and such a build, convert the file to 48 kHz first (`python mw.py edit take.wav --rate 48000 --out take48.wav`; not run for this wiki), or use another ffmpeg.
 
 ### Output folders
 
@@ -307,7 +307,7 @@ python mw.py gen --caption "ambient pads" --set "{temperature: 1}" --dry-run
 {
  "ok": false,
  "command": "gen",
- "error": "unknown recipe acestep-turbo; choose from acestep-rest, acestep-rest-lego, acestep-xl-sft, acestep-xl-sft-classic, minimax-music3"
+ "error": "unknown recipe acestep-turbo; choose from acestep-rest, acestep-rest-lego, acestep-xl-base, acestep-xl-sft, acestep-xl-sft-classic, minimax-music3"
 }
 [exit 1]
 {
@@ -341,9 +341,90 @@ The third and fourth commands point at a closed port, so nothing was submitted. 
 - A host may be given as `127.0.0.1:8001`; `http://` is added. In 0.1.0 a host without it read as "unreachable (URLError)".
 - With several ComfyUI hosts, `gen` takes the first that answers and lists the recipe's diffusion model; when none can, the error says why each was skipped ("unreachable" or "no <model>"). A dry run takes the first host in the list without asking it.
 - A ComfyUI job that fails stops `gen` with `ComfyUI job <id> failed: ...`; a graph ComfyUI rejects stops it with `ComfyUI rejected the graph: ...`; waiting longer than `--timeout` (default 3600 s) stops it with `timed out after <n> s` and the jobs still pending (from the code). Jobs already queued keep running on the host.
-- `--no-wait` returns once the jobs are queued; those takes are not downloaded, measured or logged. Its `next` field says where ComfyUI saves them.
+- `--no-wait` returns once the jobs are queued and logs each as a `queued` row in the ledger (since 0.1.6). `gen --collect DIR` fetches the finished ones ([Commands](Commands#queue-now-collect-later)). On the REST route `--no-wait` is an error.
 - When a seed's file name is taken, the next take is saved as `<name>_s<seed>_2.<ext>`, then `_3` (from the code).
 - On the REST route, `--sampler`, `--scheduler` and `--planner` are not used, and the result lists them under `ignored` (from the code).
+
+### gen with a source inside ComfyUI
+
+`--task` errors for the ComfyUI recipes, and the error for a host without the custom node:
+
+```sh
+python mw.py gen --task extract --src take.wav --track drums --dry-run
+python mw.py gen --recipe acestep-xl-base --task extract --src take.wav --dry-run
+python mw.py gen --task cover --hints --strength 0.5 --src take.wav --caption "x" --dry-run
+python mw.py gen --recipe acestep-rest --task cover --hints --src take.wav --caption "x" --dry-run
+```
+
+```text
+{
+ "ok": false,
+ "command": "gen",
+ "error": "--task extract in ComfyUI needs the base checkpoint: use --recipe acestep-xl-base (or acestep-rest)"
+}
+[exit 1]
+{
+ "ok": false,
+ "command": "gen",
+ "error": "--task extract needs --track, one of: woodwinds, brass, fx, synth, strings, percussion, keyboard, guitar, bass, drums, backing_vocals, vocals"
+}
+[exit 1]
+{
+ "ok": false,
+ "command": "gen",
+ "error": "--hints runs at denoise 1, so --strength does not apply"
+}
+[exit 1]
+{
+ "ok": false,
+ "command": "gen",
+ "error": "--hints is for --task cover on an ACE-Step ComfyUI recipe (REST cover already uses the source's audio codes)"
+}
+[exit 1]
+```
+
+```sh
+python mw.py gen --recipe acestep-xl-base --task extract --src take.wav --track drums --duration 45 --seeds 31 --name drums --host http://127.0.0.1:18199 --out music/parts
+```
+
+```text
+{
+ "ok": false,
+ "command": "gen",
+ "error": "http://127.0.0.1:18199 has no MWAceStep15ExtractGuider node; copy <plugin>/skills/musicwright/comfy_nodes/musicwright_nodes into ComfyUI's custom_nodes folder and restart ComfyUI, or use --recipe acestep-rest"
+}
+[exit 1]
+```
+
+The port is a stand-in with no custom nodes. The `--no-wait` and `--collect` errors:
+
+```sh
+python mw.py gen --recipe acestep-rest --caption "ambient pads" --seeds 5 --no-wait --out music/none
+```
+
+```text
+{
+ "ok": false,
+ "command": "gen",
+ "error": "--no-wait is for ComfyUI recipes; the REST route waits for each take"
+}
+[exit 1]
+```
+
+```sh
+python mw.py gen --collect music/nowhere
+```
+
+```text
+{
+ "ok": false,
+ "command": "gen",
+ "error": "no ledger.jsonl at or above music/nowhere"
+}
+[exit 1]
+```
+
+An extract without `--caption` sends `"text": null` in the graph (see the dry run on [Commands](Commands#cover-repaint-and-extract-inside-comfyui)). From ComfyUI's code, its validation turns a non-link value on a STRING input into text with `str()`, so the caption the model reads would be the word `None`. This was read from the code, not tested on a model; passing a `--caption` avoids it.
 
 ### gen and tempo and key
 
@@ -445,6 +526,103 @@ The kick here is a strong decaying hit every 0.625 s, so the first half second h
 ## monobass on opposite-phase lows
 
 `monobass` sends the mid signal of the lows to both channels. Lows that are in exactly opposite phase in the two channels have no mid, so they disappear: the stand-in `wide.wav` lost its 55 Hz bass and 3.1 LU of loudness, and `low_correlation` became null ([Commands](Commands#monobass)). `mixcheck` flags such a file LOW-WIDE and MONO-LOSS and suggests `monobass`; listen to the result.
+
+## curve
+
+```sh
+python mw.py curve arc.wav --shape nonsense
+python mw.py curve arc.wav --shape 0:-20
+python mw.py curve nothing.wav --shape 0:-30,end:-24
+python mw.py curve hardcut.wav --shape 0:-30,end:-24
+```
+
+```text
+{
+ "ok": false,
+ "command": "curve",
+ "error": "--shape point 'nonsense' needs time:lufs"
+}
+[exit 1]
+{
+ "ok": false,
+ "command": "curve",
+ "error": "--shape needs at least two points"
+}
+[exit 1]
+{
+ "ok": false,
+ "command": "curve",
+ "error": "no such file: nothing.wav"
+}
+[exit 1]
+{
+ "ok": false,
+ "command": "curve",
+ "error": "hardcut.wav: under 3 s of measurable short-term loudness"
+}
+[exit 1]
+```
+
+Two points at the same time are not refused. On the 40-second `arc.wav`, `20:-18,50%:-14` both land on 20 s, and the output has a span from 20.0 to 20.0 whose `mean_error_lu` comes from one second:
+
+```sh
+python mw.py curve arc.wav --shape 0:-30,20:-18,50%:-14,end:-24
+```
+
+<details><summary>The output</summary>
+
+```text
+{
+ "ok": true,
+ "shape": "0:-30,20:-18,50%:-14,end:-24",
+ "absolute": false,
+ "takes": [
+  {
+   "file": "arc.wav",
+   "duration_s": 40.0,
+   "offset_lu": 2.7,
+   "rms_error_lu": 2.43,
+   "correlation": 0.81,
+   "worst_s": 40,
+   "worst_error_lu": -7.1,
+   "spans": [
+    {
+     "from_s": 0.0,
+     "to_s": 20.0,
+     "target_lufs": [
+      -30.0,
+      -18.0
+     ],
+     "mean_error_lu": 1.8
+    },
+    {
+     "from_s": 20.0,
+     "to_s": 20.0,
+     "target_lufs": [
+      -18.0,
+      -14.0
+     ],
+     "mean_error_lu": 0.9
+    },
+    {
+     "from_s": 20.0,
+     "to_s": 40.0,
+     "target_lufs": [
+      -14.0,
+      -24.0
+     ],
+     "mean_error_lu": -1.5
+    }
+   ],
+   "rank": 1
+  }
+ ],
+ "reading": "rank 1 follows the shape best. rms_error_lu is the miss after removing the level offset (--absolute keeps it): under about 2 LU follows the curve, over 4 does not. mean_error_lu per span says where: plus is too loud there, minus too quiet. correlation near 1 means it rises and falls with the target even when the depth differs. Short-term loudness lags up to 3 s, so a hit in the shape reads late; the first 3 s are skipped"
+}
+[exit 0]
+```
+
+</details>
 
 ## pulse on a sustained tone
 

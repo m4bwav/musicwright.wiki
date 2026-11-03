@@ -1,4 +1,4 @@
-`mw.py` 0.1.3 has 25 commands. Every one prints exactly one JSON object on standard output, indented by one space. A failure prints `{"ok": false, "command": ..., "error": ...}` and exits 1; an argument error is printed by Python's argparse instead, as usage text on standard error with exit code 2 ([Errors](Errors-and-Edge-Cases#exit-codes)). Paths in `out`, `dir` and `sheet` fields are absolute; paths in `file` fields are as you typed them.
+`mw.py` 0.1.7 has 26 commands. Every one prints exactly one JSON object on standard output, indented by one space. A failure prints `{"ok": false, "command": ..., "error": ...}` and exits 1; an argument error is printed by Python's argparse instead, as usage text on standard error with exit code 2 ([Errors](Errors-and-Edge-Cases#exit-codes)). Paths in `out`, `dir` and `sheet` fields are absolute; paths in `file` fields are as you typed them.
 
 In the outputs below, `[exit N]` is the exit code, added by the program that ran the examples; `<work>` is the scratch folder they ran in. Most examples use the stand-in files described on [Workflows](Workflows#a-stand-in-take). Since 0.1.1 every command that writes a file creates the output's folder when it is missing ([Errors](Errors-and-Edge-Cases#output-folders)).
 
@@ -6,13 +6,13 @@ In the outputs below, `[exit N]` is the exit code, added by the program that ran
 |---|---|
 | Set up | [doctor](#doctor), [new](#new) |
 | Generate | [gen](#gen) |
-| Measure and look | [measure](#measure), [sheet](#sheet), [mixcheck](#mixcheck), [compare](#compare), [analyze](#analyze), [pulse](#pulse), [answer](#answer) |
+| Measure and look | [measure](#measure), [sheet](#sheet), [mixcheck](#mixcheck), [compare](#compare), [analyze](#analyze), [pulse](#pulse), [curve](#curve), [answer](#answer) |
 | Listen fairly | [preview](#preview) |
 | Finish | [master](#master), [edit](#edit), [join](#join), [loop](#loop), [seam](#seam), [duck](#duck), [mix](#mix), [monobass](#monobass) |
 | Notation | [render](#render), [notate](#notate), [transcribe](#transcribe) |
 | Remember | [verdict](#verdict), [ledger](#ledger), [note](#note) |
 
-The ten commands new in 0.1.1 are `mix`, `pulse`, `answer`, `mixcheck`, `compare`, `preview`, `monobass`, `render`, `notate` and `transcribe`.
+The ten commands new in 0.1.1 are `mix`, `pulse`, `answer`, `mixcheck`, `compare`, `preview`, `monobass`, `render`, `notate` and `transcribe`. `curve` is new in 0.1.7.
 
 ## Usage
 
@@ -24,7 +24,7 @@ python mw.py --help
 
 ```text
 usage: mw.py [-h] [--version]
-             {doctor,new,gen,measure,sheet,master,edit,join,loop,seam,duck,mix,analyze,pulse,answer,mixcheck,compare,preview,monobass,render,notate,transcribe,verdict,ledger,note} ...
+             {doctor,new,gen,measure,sheet,master,edit,join,loop,seam,duck,mix,analyze,pulse,curve,answer,mixcheck,compare,preview,monobass,render,notate,transcribe,verdict,ledger,note} ...
 
 musicwright CLI: generate, measure, look at, finish and log music.
 
@@ -62,7 +62,7 @@ Commands
   note     append a taste note, lesson or recipe to the studio
 
 positional arguments:
-  {doctor,new,gen,measure,sheet,master,edit,join,loop,seam,duck,mix,analyze,pulse,answer,mixcheck,compare,preview,monobass,render,notate,transcribe,verdict,ledger,note}
+  {doctor,new,gen,measure,sheet,master,edit,join,loop,seam,duck,mix,analyze,pulse,curve,answer,mixcheck,compare,preview,monobass,render,notate,transcribe,verdict,ledger,note}
     doctor              what is installed and reachable
     new                 scaffold a music project folder
     gen                 render takes
@@ -78,6 +78,7 @@ positional arguments:
     analyze             tempo, key, tuning, repetition and sections (librosa)
     pulse               is there a beat? onsets, IOI spread, autocorrelation,
                         grid fit (stdlib)
+    curve               rank takes against a target loudness shape (film cues)
     answer              does a part answer the lead? its level in the lead's
                         rests vs under its notes
     mixcheck            band balance, peak-to-loudness, loudness contour,
@@ -124,7 +125,7 @@ python mw.py new music/menu --name "Main menu" --use game-loop --duration 150
  "ok": true,
  "dir": "<work>/music/menu",
  "manifest": {
-  "musicwright": "0.1.3",
+  "musicwright": "0.1.7",
   "name": "Main menu",
   "use": "game-loop",
   "duration_s": 150.0,
@@ -173,7 +174,7 @@ takes/
 
 ## gen
 
-Renders takes through ComfyUI (recipes `acestep-xl-sft`, `acestep-xl-sft-classic`, `minimax-music3`) or the ACE-Step REST server (recipes `acestep-rest` and `acestep-rest-lego`), downloads each take into `--out` as `<name>_s<seed>.<ext>`, measures it, and appends one `take` line per file to the ledger it finds at or above `--out`. Options:
+Renders takes through ComfyUI (recipes `acestep-xl-sft`, `acestep-xl-sft-classic`, `acestep-xl-base`, `minimax-music3`) or the ACE-Step REST server (recipes `acestep-rest` and `acestep-rest-lego`), downloads each take into `--out` as `<name>_s<seed>.<ext>`, measures it, and appends one `take` line per file to the ledger it finds at or above `--out`. Options:
 
 | Option | Default | Meaning |
 |---|---|---|
@@ -190,17 +191,19 @@ Renders takes through ComfyUI (recipes `acestep-xl-sft`, `acestep-xl-sft-classic
 | `--cfg`, `--steps`, `--sampler`, `--scheduler`, `--shift` | the recipe's | sampler overrides (`--cfg`, `--steps` and `--shift` also reach the REST server) |
 | `--planner` | the recipe's | ACE-Step planner LM file (`clip_name2`) |
 | `--set` | | a JSON object of recipe parameter overrides (merged into the payload on the REST route) |
-| `--task` | `text2music` | REST route only: `cover`, `repaint`, `lego`, `complete` or `extract` work from `--src` |
+| `--task` | `text2music` | `cover`, `repaint`, `lego`, `complete` or `extract` work from `--src`. On REST: all five. In ComfyUI: `cover` and `repaint` on the ACE-Step recipes, `extract` on `acestep-xl-base` |
 | `--src` | | the source audio for `--task`, uploaded to the server |
 | `--track` | | the part for `lego` and `extract` (`woodwinds`, `brass`, `strings`, `drums` and eight more), a comma list for `complete` |
-| `--start`, `--end`, `--strength`, `--model` | | repaint or lego window, cover strength (0 to 1), the server's DiT |
+| `--start`, `--end`, `--strength`, `--model` | | repaint or lego window, cover strength (0 to 1; in ComfyUI denoise is 1 - strength, default strength 0.4), the server's DiT |
+| `--hints` | | cover in ComfyUI: follow the source's semantic hints at denoise 1; refused with `--strength` or on REST |
 | `--timeout` | 3600 | seconds to wait for the takes |
-| `--no-wait` | | queue and return; nothing is downloaded, measured or logged |
+| `--no-wait` | | ComfyUI: queue, log each job as a `queued` ledger row and return |
+| `--collect DIR` | | fetch, measure and log the finished `--no-wait` jobs in DIR's ledger |
 | `--dry-run` | | print the graph or payload, submit nothing, create no folder |
 
 Without `--seeds`, the first seed is the current Unix time modulo 90,000 plus 1,000, and each further take adds 111. The ComfyUI route uses the first host in the list that answers and lists the recipe's diffusion model; `--dry-run` takes the first host without asking it.
 
-The examples here are dry runs only: no job was submitted for this wiki. The default recipe for a 150-second menu theme at 96 bpm in D major, seed 4021:
+The examples here are dry runs or use a stand-in server: no job was submitted to a model for this wiki. The default recipe for a 150-second menu theme at 96 bpm in D major, seed 4021:
 
 ```sh
 python mw.py gen --caption "warm melodic electronica, soft synth pads, plucked bass, flute lead, hopeful, instrumental" --duration 150 --bpm 96 --key "D major" --seeds 4021 --name menu --out music/menu/takes --dry-run
@@ -1253,7 +1256,7 @@ python mw.py gen --recipe acestep-rest --track woodwinds --caption "flute" --dry
 {
  "ok": false,
  "command": "gen",
- "error": "--task lego runs on the ACE-Step REST server; use --recipe acestep-rest (ComfyUI's native ACE-Step nodes have no source-audio tasks)"
+ "error": "--task lego runs on the ACE-Step REST server; use --recipe acestep-rest (in ComfyUI the ACE-Step recipes do cover and repaint, acestep-xl-base does extract)"
 }
 [exit 1]
 {
@@ -1277,6 +1280,940 @@ python mw.py gen --recipe acestep-rest --track woodwinds --caption "flute" --dry
 ```
 
 A real run returns the host, the queue before submitting, the jobs, the merged parameters, `elapsed_s`, each take's file and measure numbers (duration, loudness, true peak, tail silence, warnings) and the ledger path. That output is not shown here because no take was rendered for this wiki. `gen`'s other errors are on [Errors and edge cases](Errors-and-Edge-Cases#gen).
+
+### Cover, repaint and extract inside ComfyUI
+
+Since 0.1.6, `--task cover` and `--task repaint` run on the ACE-Step ComfyUI recipes, and since 0.1.7 `--task extract` runs on `acestep-xl-base`. `gen` uploads `--src` to ComfyUI's `input/musicwright` folder. Cover is a partial denoise of the encoded source at 1 - `--strength`. Repaint uses the `AudioLatentRepaintMask` node.
+
+The other custom nodes, `MWAceStep15TaskTextEncode`, `MWAceStep15ExtractGuider` and `MWAceStep15CoverGuider`, are vendored from ComfyUI_RyanOnTheInside at 52daf66 (MIT) with its import-time mask patch left out. All of them ship in `skills/musicwright/comfy_nodes/musicwright_nodes`: copy that folder into ComfyUI's `custom_nodes` and restart ComfyUI. A real run checks the host for the node first ([Errors](Errors-and-Edge-Cases#gen-with-a-source-inside-comfyui)).
+
+```sh
+python mw.py gen --task cover --src take.wav --strength 0.7 --caption "warm felt piano, same tune" --duration 45 --bpm 96 --key "A minor" --seeds 21 --name cover --out music/cover/takes --dry-run
+```
+
+<details><summary>The dry run</summary>
+
+```text
+{
+ "ok": true,
+ "dry_run": true,
+ "host": "http://127.0.0.1:8188",
+ "jobs": [
+  {
+   "seed": 21,
+   "graph": {
+    "1": {
+     "class_type": "UNETLoader",
+     "inputs": {
+      "unet_name": "acestep_v1.5_xl_sft_bf16.safetensors",
+      "weight_dtype": "default"
+     }
+    },
+    "2": {
+     "class_type": "DualCLIPLoader",
+     "inputs": {
+      "clip_name1": "qwen_0.6b_ace15.safetensors",
+      "clip_name2": "qwen_1.7b_ace15.safetensors",
+      "type": "ace",
+      "device": "default"
+     }
+    },
+    "3": {
+     "class_type": "VAELoader",
+     "inputs": {
+      "vae_name": "ace_1.5_vae.safetensors"
+     }
+    },
+    "4": {
+     "class_type": "ModelSamplingAuraFlow",
+     "inputs": {
+      "shift": 3.0,
+      "model": [
+       "1",
+       0
+      ]
+     }
+    },
+    "5": {
+     "class_type": "TextEncodeAceStepAudio1.5",
+     "inputs": {
+      "clip": [
+       "2",
+       0
+      ],
+      "tags": "warm felt piano, same tune",
+      "lyrics": "[Instrumental]",
+      "seed": 21,
+      "bpm": 96,
+      "duration": 45.0,
+      "timesignature": "4",
+      "language": "en",
+      "keyscale": "A minor",
+      "generate_audio_codes": false,
+      "cfg_scale": 2.0,
+      "temperature": 0.85,
+      "top_p": 0.9,
+      "top_k": 0,
+      "min_p": 0.0
+     }
+    },
+    "6": {
+     "class_type": "ConditioningZeroOut",
+     "inputs": {
+      "conditioning": [
+       "5",
+       0
+      ]
+     }
+    },
+    "7": {
+     "class_type": "VAEEncodeAudio",
+     "inputs": {
+      "audio": [
+       "11",
+       0
+      ],
+      "vae": [
+       "3",
+       0
+      ]
+     }
+    },
+    "8": {
+     "class_type": "KSampler",
+     "inputs": {
+      "model": [
+       "4",
+       0
+      ],
+      "positive": [
+       "5",
+       0
+      ],
+      "negative": [
+       "6",
+       0
+      ],
+      "latent_image": [
+       "7",
+       0
+      ],
+      "seed": 21,
+      "steps": 50,
+      "cfg": 4.5,
+      "sampler_name": "er_sde",
+      "scheduler": "linear_quadratic",
+      "denoise": 0.3
+     }
+    },
+    "9": {
+     "class_type": "VAEDecodeAudio",
+     "inputs": {
+      "samples": [
+       "8",
+       0
+      ],
+      "vae": [
+       "3",
+       0
+      ]
+     }
+    },
+    "10": {
+     "class_type": "SaveAudio",
+     "inputs": {
+      "audio": [
+       "9",
+       0
+      ],
+      "filename_prefix": "musicwright/cover_s21"
+     }
+    },
+    "11": {
+     "class_type": "LoadAudio",
+     "inputs": {
+      "audio": "musicwright/take.wav"
+     }
+    }
+   }
+  }
+ ],
+ "params": {
+  "unet": "acestep_v1.5_xl_sft_bf16.safetensors",
+  "clip1": "qwen_0.6b_ace15.safetensors",
+  "clip2": "qwen_1.7b_ace15.safetensors",
+  "vae": "ace_1.5_vae.safetensors",
+  "shift": 3.0,
+  "steps": 50,
+  "cfg": 4.5,
+  "sampler": "er_sde",
+  "scheduler": "linear_quadratic",
+  "lm_cfg": 2.0,
+  "temperature": 0.85,
+  "top_p": 0.9,
+  "timesignature": "4",
+  "language": "en"
+ }
+}
+[exit 0]
+```
+
+</details>
+
+```sh
+python mw.py gen --task repaint --src take.wav --start 10 --end 20 --caption "warm felt piano" --duration 45 --bpm 96 --key "A minor" --seeds 22 --name fix --out music/fix/takes --dry-run
+```
+
+<details><summary>The dry run</summary>
+
+```text
+{
+ "ok": true,
+ "dry_run": true,
+ "host": "http://127.0.0.1:8188",
+ "jobs": [
+  {
+   "seed": 22,
+   "graph": {
+    "1": {
+     "class_type": "UNETLoader",
+     "inputs": {
+      "unet_name": "acestep_v1.5_xl_sft_bf16.safetensors",
+      "weight_dtype": "default"
+     }
+    },
+    "2": {
+     "class_type": "DualCLIPLoader",
+     "inputs": {
+      "clip_name1": "qwen_0.6b_ace15.safetensors",
+      "clip_name2": "qwen_1.7b_ace15.safetensors",
+      "type": "ace",
+      "device": "default"
+     }
+    },
+    "3": {
+     "class_type": "VAELoader",
+     "inputs": {
+      "vae_name": "ace_1.5_vae.safetensors"
+     }
+    },
+    "4": {
+     "class_type": "ModelSamplingAuraFlow",
+     "inputs": {
+      "shift": 3.0,
+      "model": [
+       "1",
+       0
+      ]
+     }
+    },
+    "5": {
+     "class_type": "TextEncodeAceStepAudio1.5",
+     "inputs": {
+      "clip": [
+       "2",
+       0
+      ],
+      "tags": "warm felt piano",
+      "lyrics": "[Instrumental]",
+      "seed": 22,
+      "bpm": 96,
+      "duration": 45.0,
+      "timesignature": "4",
+      "language": "en",
+      "keyscale": "A minor",
+      "generate_audio_codes": false,
+      "cfg_scale": 2.0,
+      "temperature": 0.85,
+      "top_p": 0.9,
+      "top_k": 0,
+      "min_p": 0.0
+     }
+    },
+    "6": {
+     "class_type": "ConditioningZeroOut",
+     "inputs": {
+      "conditioning": [
+       "5",
+       0
+      ]
+     }
+    },
+    "7": {
+     "class_type": "AudioLatentRepaintMask",
+     "inputs": {
+      "samples": [
+       "12",
+       0
+      ],
+      "start_s": 10.0,
+      "end_s": 20.0,
+      "fade_s": 0.0,
+      "frames_per_s": 25.0
+     }
+    },
+    "8": {
+     "class_type": "KSampler",
+     "inputs": {
+      "model": [
+       "4",
+       0
+      ],
+      "positive": [
+       "5",
+       0
+      ],
+      "negative": [
+       "6",
+       0
+      ],
+      "latent_image": [
+       "7",
+       0
+      ],
+      "seed": 22,
+      "steps": 50,
+      "cfg": 4.5,
+      "sampler_name": "er_sde",
+      "scheduler": "linear_quadratic",
+      "denoise": 1.0
+     }
+    },
+    "9": {
+     "class_type": "VAEDecodeAudio",
+     "inputs": {
+      "samples": [
+       "8",
+       0
+      ],
+      "vae": [
+       "3",
+       0
+      ]
+     }
+    },
+    "10": {
+     "class_type": "SaveAudio",
+     "inputs": {
+      "audio": [
+       "9",
+       0
+      ],
+      "filename_prefix": "musicwright/fix_s22"
+     }
+    },
+    "11": {
+     "class_type": "LoadAudio",
+     "inputs": {
+      "audio": "musicwright/take.wav"
+     }
+    },
+    "12": {
+     "class_type": "VAEEncodeAudio",
+     "inputs": {
+      "audio": [
+       "11",
+       0
+      ],
+      "vae": [
+       "3",
+       0
+      ]
+     }
+    }
+   }
+  }
+ ],
+ "params": {
+  "unet": "acestep_v1.5_xl_sft_bf16.safetensors",
+  "clip1": "qwen_0.6b_ace15.safetensors",
+  "clip2": "qwen_1.7b_ace15.safetensors",
+  "vae": "ace_1.5_vae.safetensors",
+  "shift": 3.0,
+  "steps": 50,
+  "cfg": 4.5,
+  "sampler": "er_sde",
+  "scheduler": "linear_quadratic",
+  "lm_cfg": 2.0,
+  "temperature": 0.85,
+  "top_p": 0.9,
+  "timesignature": "4",
+  "language": "en"
+ }
+}
+[exit 0]
+```
+
+</details>
+
+Extract takes no caption:
+
+```sh
+python mw.py gen --recipe acestep-xl-base --task extract --src take.wav --track drums --duration 45 --seeds 31 --name drums --out music/parts --dry-run
+```
+
+<details><summary>The dry run</summary>
+
+```text
+{
+ "ok": true,
+ "dry_run": true,
+ "host": "http://127.0.0.1:8188",
+ "jobs": [
+  {
+   "seed": 31,
+   "graph": {
+    "1": {
+     "class_type": "UNETLoader",
+     "inputs": {
+      "unet_name": "acestep_v1.5_xl_base_bf16.safetensors",
+      "weight_dtype": "default"
+     }
+    },
+    "2": {
+     "class_type": "DualCLIPLoader",
+     "inputs": {
+      "clip_name1": "qwen_0.6b_ace15.safetensors",
+      "clip_name2": "qwen_1.7b_ace15.safetensors",
+      "type": "ace",
+      "device": "default"
+     }
+    },
+    "3": {
+     "class_type": "VAELoader",
+     "inputs": {
+      "vae_name": "ace_1.5_vae.safetensors"
+     }
+    },
+    "4": {
+     "class_type": "ModelSamplingAuraFlow",
+     "inputs": {
+      "shift": 3.0,
+      "model": [
+       "1",
+       0
+      ]
+     }
+    },
+    "5": {
+     "class_type": "MWAceStep15TaskTextEncode",
+     "inputs": {
+      "clip": [
+       "2",
+       0
+      ],
+      "text": null,
+      "task_type": "extract",
+      "track_name": "drums",
+      "lyrics": "",
+      "bpm": 90,
+      "duration": 45.0,
+      "keyscale": "C major",
+      "timesignature": "4",
+      "language": "en",
+      "seed": 31
+     }
+    },
+    "6": {
+     "class_type": "ConditioningZeroOut",
+     "inputs": {
+      "conditioning": [
+       "5",
+       0
+      ]
+     }
+    },
+    "8": {
+     "class_type": "SamplerCustomAdvanced",
+     "inputs": {
+      "noise": [
+       "16",
+       0
+      ],
+      "guider": [
+       "13",
+       0
+      ],
+      "sampler": [
+       "14",
+       0
+      ],
+      "sigmas": [
+       "15",
+       0
+      ],
+      "latent_image": [
+       "12",
+       0
+      ]
+     }
+    },
+    "9": {
+     "class_type": "VAEDecodeAudio",
+     "inputs": {
+      "samples": [
+       "8",
+       0
+      ],
+      "vae": [
+       "3",
+       0
+      ]
+     }
+    },
+    "10": {
+     "class_type": "SaveAudio",
+     "inputs": {
+      "audio": [
+       "9",
+       0
+      ],
+      "filename_prefix": "musicwright/drums_s31"
+     }
+    },
+    "11": {
+     "class_type": "LoadAudio",
+     "inputs": {
+      "audio": "musicwright/take.wav"
+     }
+    },
+    "12": {
+     "class_type": "VAEEncodeAudio",
+     "inputs": {
+      "audio": [
+       "11",
+       0
+      ],
+      "vae": [
+       "3",
+       0
+      ]
+     }
+    },
+    "13": {
+     "class_type": "MWAceStep15ExtractGuider",
+     "inputs": {
+      "model": [
+       "4",
+       0
+      ],
+      "positive": [
+       "5",
+       0
+      ],
+      "negative": [
+       "6",
+       0
+      ],
+      "cfg": 7.0,
+      "source_latents": [
+       "12",
+       0
+      ],
+      "track_name": "drums"
+     }
+    },
+    "14": {
+     "class_type": "KSamplerSelect",
+     "inputs": {
+      "sampler_name": "er_sde"
+     }
+    },
+    "15": {
+     "class_type": "BasicScheduler",
+     "inputs": {
+      "model": [
+       "4",
+       0
+      ],
+      "scheduler": "linear_quadratic",
+      "steps": 50,
+      "denoise": 1.0
+     }
+    },
+    "16": {
+     "class_type": "RandomNoise",
+     "inputs": {
+      "noise_seed": 31
+     }
+    }
+   }
+  }
+ ],
+ "params": {
+  "unet": "acestep_v1.5_xl_base_bf16.safetensors",
+  "clip1": "qwen_0.6b_ace15.safetensors",
+  "clip2": "qwen_1.7b_ace15.safetensors",
+  "vae": "ace_1.5_vae.safetensors",
+  "shift": 3.0,
+  "steps": 50,
+  "cfg": 7.0,
+  "sampler": "er_sde",
+  "scheduler": "linear_quadratic",
+  "lm_cfg": 2.0,
+  "temperature": 0.85,
+  "top_p": 0.9,
+  "timesignature": "4",
+  "language": "en"
+ },
+ "filled_in": [
+  "bpm 90",
+  "key C major"
+ ],
+ "filled_note": "the ACE-Step text encoder needs a tempo and a key, so the recipe's values were sent; pass --bpm and --key to choose them"
+}
+[exit 0]
+```
+
+</details>
+
+`--hints` replaces the partial denoise with `MWAceStep15CoverGuider` at denoise 1:
+
+```sh
+python mw.py gen --task cover --hints --src take.wav --caption "warm felt piano, same tune" --duration 45 --bpm 96 --key "A minor" --seeds 32 --name hints --out music/cover/takes --dry-run
+```
+
+<details><summary>The dry run</summary>
+
+```text
+{
+ "ok": true,
+ "dry_run": true,
+ "host": "http://127.0.0.1:8188",
+ "jobs": [
+  {
+   "seed": 32,
+   "graph": {
+    "1": {
+     "class_type": "UNETLoader",
+     "inputs": {
+      "unet_name": "acestep_v1.5_xl_sft_bf16.safetensors",
+      "weight_dtype": "default"
+     }
+    },
+    "2": {
+     "class_type": "DualCLIPLoader",
+     "inputs": {
+      "clip_name1": "qwen_0.6b_ace15.safetensors",
+      "clip_name2": "qwen_1.7b_ace15.safetensors",
+      "type": "ace",
+      "device": "default"
+     }
+    },
+    "3": {
+     "class_type": "VAELoader",
+     "inputs": {
+      "vae_name": "ace_1.5_vae.safetensors"
+     }
+    },
+    "4": {
+     "class_type": "ModelSamplingAuraFlow",
+     "inputs": {
+      "shift": 3.0,
+      "model": [
+       "1",
+       0
+      ]
+     }
+    },
+    "5": {
+     "class_type": "MWAceStep15TaskTextEncode",
+     "inputs": {
+      "clip": [
+       "2",
+       0
+      ],
+      "text": "warm felt piano, same tune",
+      "task_type": "cover",
+      "track_name": "None",
+      "lyrics": "[Instrumental]",
+      "bpm": 96,
+      "duration": 45.0,
+      "keyscale": "A minor",
+      "timesignature": "4",
+      "language": "en",
+      "seed": 32
+     }
+    },
+    "6": {
+     "class_type": "ConditioningZeroOut",
+     "inputs": {
+      "conditioning": [
+       "5",
+       0
+      ]
+     }
+    },
+    "8": {
+     "class_type": "SamplerCustomAdvanced",
+     "inputs": {
+      "noise": [
+       "16",
+       0
+      ],
+      "guider": [
+       "13",
+       0
+      ],
+      "sampler": [
+       "14",
+       0
+      ],
+      "sigmas": [
+       "15",
+       0
+      ],
+      "latent_image": [
+       "12",
+       0
+      ]
+     }
+    },
+    "9": {
+     "class_type": "VAEDecodeAudio",
+     "inputs": {
+      "samples": [
+       "8",
+       0
+      ],
+      "vae": [
+       "3",
+       0
+      ]
+     }
+    },
+    "10": {
+     "class_type": "SaveAudio",
+     "inputs": {
+      "audio": [
+       "9",
+       0
+      ],
+      "filename_prefix": "musicwright/hints_s32"
+     }
+    },
+    "11": {
+     "class_type": "LoadAudio",
+     "inputs": {
+      "audio": "musicwright/take.wav"
+     }
+    },
+    "12": {
+     "class_type": "VAEEncodeAudio",
+     "inputs": {
+      "audio": [
+       "11",
+       0
+      ],
+      "vae": [
+       "3",
+       0
+      ]
+     }
+    },
+    "13": {
+     "class_type": "MWAceStep15CoverGuider",
+     "inputs": {
+      "model": [
+       "4",
+       0
+      ],
+      "positive": [
+       "5",
+       0
+      ],
+      "negative": [
+       "6",
+       0
+      ],
+      "cfg": 4.5,
+      "source_latents": [
+       "12",
+       0
+      ]
+     }
+    },
+    "14": {
+     "class_type": "KSamplerSelect",
+     "inputs": {
+      "sampler_name": "er_sde"
+     }
+    },
+    "15": {
+     "class_type": "BasicScheduler",
+     "inputs": {
+      "model": [
+       "4",
+       0
+      ],
+      "scheduler": "linear_quadratic",
+      "steps": 50,
+      "denoise": 1.0
+     }
+    },
+    "16": {
+     "class_type": "RandomNoise",
+     "inputs": {
+      "noise_seed": 32
+     }
+    }
+   }
+  }
+ ],
+ "params": {
+  "unet": "acestep_v1.5_xl_sft_bf16.safetensors",
+  "clip1": "qwen_0.6b_ace15.safetensors",
+  "clip2": "qwen_1.7b_ace15.safetensors",
+  "vae": "ace_1.5_vae.safetensors",
+  "shift": 3.0,
+  "steps": 50,
+  "cfg": 4.5,
+  "sampler": "er_sde",
+  "scheduler": "linear_quadratic",
+  "lm_cfg": 2.0,
+  "temperature": 0.85,
+  "top_p": 0.9,
+  "timesignature": "4",
+  "language": "en"
+ }
+}
+[exit 0]
+```
+
+</details>
+
+The skill's `references/acestep-rest.md` and `acestep.md` hold what the project measured on one machine, none of it run for this wiki. Cover at strength 0.7 kept a 30-second source's structure with new timbre, and 0.85 was nearly a copy and clipped at 0 dBTP, so they advise 0.5 to 0.75. Repaint's kept audio comes back through a VAE round trip, with correlation 0.96 to 1.00. Extract's first run took 15 s warm for 30 s, but its drums and vocals takes of one source correlated 0.97, and the note calls isolation unproven until a listener checks it.
+
+### Queue now, collect later
+
+`--no-wait` queues the jobs on ComfyUI, logs each as a `queued` row and returns. `--collect` asks each row's host about its job, then downloads, measures and logs what has finished, reports what is pending and logs a failed job once. These runs use a stand-in server inside the verification program, on port 18199, which serves `tone.wav` as every take and runs no model, so the measurements describe that file.
+
+```sh
+python mw.py gen --caption "slow harp, warm room" --duration 30 --seeds 4,5 --name harp --host http://127.0.0.1:18199 --out music/queue/takes --no-wait
+```
+
+```text
+{
+ "ok": true,
+ "queued": true,
+ "host": "http://127.0.0.1:18199",
+ "queue_before": {
+  "running": 0,
+  "pending": 0
+ },
+ "jobs": [
+  {
+   "seed": 4,
+   "prompt_id": "p1"
+  },
+  {
+   "seed": 5,
+   "prompt_id": "p2"
+  }
+ ],
+ "params": {
+  "unet": "acestep_v1.5_xl_sft_bf16.safetensors",
+  "clip1": "qwen_0.6b_ace15.safetensors",
+  "clip2": "qwen_1.7b_ace15.safetensors",
+  "vae": "ace_1.5_vae.safetensors",
+  "shift": 3.0,
+  "steps": 50,
+  "cfg": 4.5,
+  "sampler": "er_sde",
+  "scheduler": "linear_quadratic",
+  "lm_cfg": 2.0,
+  "temperature": 0.85,
+  "top_p": 0.9,
+  "timesignature": "4",
+  "language": "en"
+ },
+ "filled_in": [
+  "bpm 90",
+  "key C major"
+ ],
+ "filled_note": "the ACE-Step text encoder needs a tempo and a key, so the recipe's values were sent; pass --bpm and --key to choose them",
+ "next": "mw.py gen --collect <work>/music/queue/takes downloads, measures and logs the takes that have finished; run it again for the rest",
+ "ledger": "<work>/music/queue/ledger.jsonl"
+}
+[exit 0]
+```
+
+With the second job still running:
+
+```sh
+python mw.py gen --collect music/queue
+```
+
+```text
+{
+ "ok": true,
+ "ledger": "<work>/music/queue/ledger.jsonl",
+ "takes": [
+  {
+   "seed": 4,
+   "file": "<work>/music/queue/takes/harp_s4.wav",
+   "prompt_id": "p1",
+   "measure": {
+    "duration_s": 12.0,
+    "lufs_i": -13.3,
+    "true_peak_dbtp": -5.2,
+    "tail_silence_s": 0.0,
+    "warnings": []
+   }
+  }
+ ],
+ "pending": [
+  {
+   "prompt_id": "p2",
+   "seed": 5
+  }
+ ],
+ "failed": [],
+ "next": "run mw.py gen --collect again later for the pending jobs"
+}
+[exit 0]
+```
+
+Once it has finished, the same command fetches the rest:
+
+```text
+{
+ "ok": true,
+ "ledger": "<work>/music/queue/ledger.jsonl",
+ "takes": [
+  {
+   "seed": 5,
+   "file": "<work>/music/queue/takes/harp_s5.wav",
+   "prompt_id": "p2",
+   "measure": {
+    "duration_s": 12.0,
+    "lufs_i": -13.3,
+    "true_peak_dbtp": -5.2,
+    "tail_silence_s": 0.0,
+    "warnings": []
+   }
+  }
+ ],
+ "pending": [],
+ "failed": [],
+ "next": "mw.py sheet <takes> --out sheets/<name>.png, look at it, then ask the listener and record mw.py verdict"
+}
+[exit 0]
+```
+
+A third run finds nothing left to do:
+
+```text
+{
+ "ok": true,
+ "ledger": "<work>/music/queue/ledger.jsonl",
+ "takes": [],
+ "pending": [],
+ "failed": [],
+ "next": "mw.py sheet <takes> --out sheets/<name>.png, look at it, then ask the listener and record mw.py verdict"
+}
+[exit 0]
+```
 
 ## measure
 
@@ -1499,9 +2436,9 @@ python mw.py mixcheck take.wav hot.wav
    "file": "hot.wav",
    "duration_s": 6.0,
    "lufs_i": -2.2,
-   "true_peak_dbtp": -3.0,
-   "plr_db": -0.8,
-   "psr_db": -0.8,
+   "true_peak_dbtp": 0.0,
+   "plr_db": 2.2,
+   "psr_db": 2.2,
    "contour": {
     "short_term_p10": -2.2,
     "short_term_median": -2.2,
@@ -1529,7 +2466,7 @@ python mw.py mixcheck take.wav hot.wav
    "flags": [
     {
      "code": "OVER-LIMITED",
-     "says": "peak-to-loudness ratio -0.8 dB (under 8): squashed; after streaming normalisation it plays duller, not louder",
+     "says": "peak-to-loudness ratio 2.2 dB (under 8): squashed; after streaming normalisation it plays duller, not louder",
      "try": "master to the destination preset without extra limiting, or re-roll; never add compression to AI output"
     }
    ]
@@ -1542,7 +2479,7 @@ python mw.py mixcheck take.wav hot.wav
 
 </details>
 
-The take's 220 Hz tone sits in the lowmid band, so it reads MUDDY (6.1 dB); the clipped tone has a peak-to-loudness ratio of -0.8 dB. Any pure tone reads OVER-LIMITED, because a sine's peak is only 3 dB above its level. A brief for a solo flute, against `take_s1.flac`, a G3 tone under the flute's range:
+The take's 220 Hz tone sits in the lowmid band, so it reads MUDDY (6.1 dB); the clipped tone has a peak-to-loudness ratio of 2.2 dB. Any pure tone reads OVER-LIMITED, because a sine's peak is only 3 dB above its level. A brief for a solo flute, against `take_s1.flac`, a G3 tone under the flute's range:
 
 ```sh
 python mw.py mixcheck take_s1.flac --lowest C4
@@ -1558,9 +2495,9 @@ python mw.py mixcheck take_s1.flac --lowest C4
    "file": "take_s1.flac",
    "duration_s": 8.0,
    "lufs_i": -18.0,
-   "true_peak_dbtp": -13.5,
-   "plr_db": 4.5,
-   "psr_db": 3.6,
+   "true_peak_dbtp": -10.5,
+   "plr_db": 7.5,
+   "psr_db": 6.6,
    "contour": {
     "short_term_p10": -19.1,
     "short_term_median": -19.1,
@@ -1593,7 +2530,7 @@ python mw.py mixcheck take_s1.flac --lowest C4
    "flags": [
     {
      "code": "OVER-LIMITED",
-     "says": "peak-to-loudness ratio 4.5 dB (under 8): squashed; after streaming normalisation it plays duller, not louder",
+     "says": "peak-to-loudness ratio 7.5 dB (under 8): squashed; after streaming normalisation it plays duller, not louder",
      "try": "master to the destination preset without extra limiting, or re-roll; never add compression to AI output"
     },
     {
@@ -1692,7 +2629,7 @@ python mw.py mixcheck wide.wav
 [exit 0]
 ```
 
-On Linux with the static ffmpeg 7.0.2 build, 0.1.1's `mixcheck` stopped with an ffmpeg assertion on the 44.1 kHz and 8 kHz files above. Since 0.1.2 it pads a copy to whole seconds and measures again; on that build `take.wav` and `hot.wav` print the same numbers as the Windows run. Since 0.1.3 `duration_s` is the file's real length (3.5, not 4, for a 3.5-second file) and, after a padded retry, loudness and true peak come from the original; on the mono `take_s1.flac` that makes the 7.0.2 run's true peak 3 dB higher than this Windows run's ([Errors](Errors-and-Edge-Cases#mixcheck-and-ffmpeg-70)).
+On Linux with the static ffmpeg 7.0.2 build, 0.1.1's `mixcheck` stopped with an ffmpeg assertion on the 44.1 kHz and 8 kHz files above. Since 0.1.2 it pads a copy to whole seconds and measures again; on that build `take.wav` and `hot.wav` print the same numbers as the Windows run. Since 0.1.3 `duration_s` is the file's real length (3.5, not 4, for a 3.5-second file). Since 0.1.6 loudness and true peak are read from the file as it is on every path, like `measure`, so a mono file no longer reads 3 dB low (`hot.wav` printed -3.0 dBTP in 0.1.3, 0.0 now; [Errors](Errors-and-Edge-Cases#mixcheck-and-ffmpeg-70)).
 
 ## compare
 
@@ -2823,6 +3760,8 @@ With librosa 1.0.0 installed (Windows run), the same command gives:
    "key": "A major",
    "key_confidence": 0.88,
    "runner_up": "A minor",
+   "key_margin": 0.168,
+   "runner_up_relation": "parallel",
    "onset_strength_mean": 0.46,
    "note": "tempo can come back doubled or halved; key estimates on modal or pentatonic music often name the relative major/minor",
    "tuning": {
@@ -2876,6 +3815,8 @@ python mw.py analyze in_tune.wav sharp.wav
    "key": "A major",
    "key_confidence": 0.87,
    "runner_up": "C# minor",
+   "key_margin": 0.228,
+   "runner_up_relation": null,
    "onset_strength_mean": 0.08,
    "note": "tempo can come back doubled or halved; key estimates on modal or pentatonic music often name the relative major/minor",
    "tuning": {
@@ -2897,6 +3838,8 @@ python mw.py analyze in_tune.wav sharp.wav
    "key": "A major",
    "key_confidence": 0.83,
    "runner_up": "C# minor",
+   "key_margin": 0.309,
+   "runner_up_relation": null,
    "onset_strength_mean": 0.083,
    "note": "tempo can come back doubled or halved; key estimates on modal or pentatonic music often name the relative major/minor",
    "tuning": {
@@ -2953,6 +3896,8 @@ python mw.py analyze out/score.wav --sections "Dread|Turn|Dawn"
    "key": "C major",
    "key_confidence": 0.72,
    "runner_up": "E minor",
+   "key_margin": 0.028,
+   "runner_up_relation": null,
    "onset_strength_mean": 0.023,
    "note": "tempo can come back doubled or halved; key estimates on modal or pentatonic music often name the relative major/minor",
    "tuning": {
@@ -2989,7 +3934,13 @@ python mw.py analyze out/score.wav --sections "Dread|Turn|Dawn"
     }
    ],
    "sections_found": 3,
-   "flags": []
+   "flags": [
+    {
+     "code": "KEY-AMBIGUOUS",
+     "says": "C major only just beats E minor (unrelated)",
+     "try": "name both keys in the caption or brief, or check the bass note of the first and last chord by ear"
+    }
+   ]
   }
  ],
  "reading": "pointers for what to listen to, not verdicts. tuning cents are against A440, one value per 10 s window; spread_cents is the 10th-90th percentile range (bends, vibrato and pitch effects raise it), trend_cents the last third against the first; repetition.share is the part of the track that repeats an 8 s block heard earlier (reported, not flagged: a listener heard a bed at 0.98 as less stuck than one at 0.13); sections come from timbre and harmony changes (4/4 assumed for bars; tempo can be doubled or halved)"
@@ -3000,6 +3951,8 @@ python mw.py analyze out/score.wav --sections "Dread|Turn|Dawn"
 </details>
 
 The boundaries came back at 25.4 and 35.1 seconds, inside the two crossfades. The score has no beat, so `tempo_bpm` is 0.0 and the bar fields are null.
+
+Since 0.1.6 each file also reports `key_margin` (the top key's profile score minus the runner-up's) and `runner_up_relation` (`relative`, `parallel`, `fifth` or null), and a margin under 0.05 flags KEY-AMBIGUOUS, as on `out/score.wav` above (Windows run).
 
 ## pulse
 
@@ -3016,6 +3969,7 @@ python mw.py pulse take.wav m1.wav
   {
    "file": "take.wav",
    "duration_s": 44.99,
+   "threshold": "global",
    "onsets": 71,
    "onsets_per_min": 94.7,
    "onset_rise_db": 6.46,
@@ -3031,6 +3985,7 @@ python mw.py pulse take.wav m1.wav
   {
    "file": "m1.wav",
    "duration_s": 26.99,
+   "threshold": "global",
    "onsets": 77,
    "onsets_per_min": 171.2,
    "onset_rise_db": 0.41,
@@ -3045,12 +4000,243 @@ python mw.py pulse take.wav m1.wav
    "why": "onsets rise under 1 dB: a swell or level ripple, not hits"
   }
  ],
- "reading": "steady: a beat a percussion part can lock to (tempo_bpm may be doubled or halved); weak or none: free time, so place accents on phrases or re-render on a fixed tempo rather than adding a beat. grid_deviation near grid_chance means the onsets ignore the grid; ioi_cv above about 0.8 is rubato or phrase-led; onset_rise_db under 1 means no hits at all"
+ "reading": "steady: a beat a percussion part can lock to (tempo_bpm may be doubled or halved); weak or none: free time, so place accents on phrases or re-render on a fixed tempo rather than adding a beat. a track that builds from a quiet intro: rerun with --threshold adaptive, the global one misses the quiet hits. grid_deviation near grid_chance means the onsets ignore the grid; ioi_cv above about 0.8 is rubato or phrase-led; onset_rise_db under 1 means no hits at all"
 }
 [exit 0]
 ```
 
 The take's kick reads steady at 96.0 bpm with `ioi_cv` 0.01, its onsets rising 6.46 dB. The slowly swelling tone `m1.wav`, which has no beat, reads `none`: its onsets rise 0.41 dB. 0.1.1 called it "steady" at 120 bpm ([Errors](Errors-and-Edge-Cases#pulse-on-a-sustained-tone)). Since 0.1.3 `tempo_bpm`, `grid_deviation` and `grid_chance` are null beside `none` (0.1.2 still printed 120.0, 0.02 and 0.219 there).
+
+### Adaptive threshold
+
+New in 0.1.6. The default global onset threshold can miss a quiet intro's hits once a loud section raises it. `--threshold adaptive` uses a moving median (median plus spread over a 3-second window). The stand-in has 3 dB hits for 12 seconds, then 30 dB hits. The global threshold found 24 onsets, and the adaptive one 47. Each row says which threshold ran.
+
+```sh
+ffmpeg -v error -f lavfi -i "aevalsrc='0.01*if(lt(mod(t,0.5),0.05),if(lt(t,12),1.41,31),1)*sin(2*PI*200*t)':s=48000:d=24" build.wav
+python mw.py pulse build.wav
+python mw.py pulse build.wav --threshold adaptive
+```
+
+<details><summary>The output</summary>
+
+```text
+[exit 0]
+{
+ "ok": true,
+ "files": [
+  {
+   "file": "build.wav",
+   "duration_s": 23.99,
+   "threshold": "global",
+   "onsets": 24,
+   "onsets_per_min": 60.0,
+   "onset_rise_db": 29.82,
+   "ioi_cv": 0.0,
+   "autocorr_peak": 0.96,
+   "autocorr_median": -0.04,
+   "autocorr_contrast": 1.0,
+   "tempo_bpm": 120.0,
+   "grid_deviation": 0.005,
+   "grid_chance": 0.2,
+   "pulse": "steady"
+  }
+ ],
+ "reading": "steady: a beat a percussion part can lock to (tempo_bpm may be doubled or halved); weak or none: free time, so place accents on phrases or re-render on a fixed tempo rather than adding a beat. a track that builds from a quiet intro: rerun with --threshold adaptive, the global one misses the quiet hits. grid_deviation near grid_chance means the onsets ignore the grid; ioi_cv above about 0.8 is rubato or phrase-led; onset_rise_db under 1 means no hits at all"
+}
+[exit 0]
+{
+ "ok": true,
+ "files": [
+  {
+   "file": "build.wav",
+   "duration_s": 23.99,
+   "threshold": "adaptive",
+   "onsets": 47,
+   "onsets_per_min": 117.5,
+   "onset_rise_db": 29.82,
+   "ioi_cv": 0.0,
+   "autocorr_peak": 0.96,
+   "autocorr_median": -0.04,
+   "autocorr_contrast": 1.0,
+   "tempo_bpm": 120.0,
+   "grid_deviation": 0.005,
+   "grid_chance": 0.213,
+   "pulse": "steady"
+  }
+ ],
+ "reading": "steady: a beat a percussion part can lock to (tempo_bpm may be doubled or halved); weak or none: free time, so place accents on phrases or re-render on a fixed tempo rather than adding a beat. a track that builds from a quiet intro: rerun with --threshold adaptive, the global one misses the quiet hits. grid_deviation near grid_chance means the onsets ignore the grid; ioi_cv above about 0.8 is rubato or phrase-led; onset_rise_db under 1 means no hits at all"
+}
+[exit 0]
+```
+
+</details>
+
+## curve
+
+New in 0.1.7, for film cues. Ranks takes against a target loudness shape: per-second short-term loudness against the interpolated `--shape`, rms error after removing the level offset, correlation, the worst second and the mean error per span. Shape points are `time:lufs`, with time in seconds, a percent of the take, or `end`. `--absolute` scores the level too. The first 3 seconds are skipped, since short-term loudness needs a full window.
+
+The stand-ins are 40-second 220 Hz tones, `arc.wav` rising and falling and `level.wav` steady:
+
+```sh
+ffmpeg -v error -f lavfi -i "aevalsrc='0.3*sin(2*PI*220*t)*(0.08+0.92*sin(PI*t/40))':s=48000:d=40" -ac 2 arc.wav
+ffmpeg -v error -f lavfi -i "aevalsrc='0.15*sin(2*PI*220*t)':s=48000:d=40" -ac 2 level.wav
+python mw.py curve level.wav arc.wav --shape 0:-30,10:-18,50%:-14,end:-24
+```
+
+```text
+[exit 0]
+[exit 0]
+{
+ "ok": true,
+ "shape": "0:-30,10:-18,50%:-14,end:-24",
+ "absolute": false,
+ "takes": [
+  {
+   "file": "arc.wav",
+   "duration_s": 40.0,
+   "offset_lu": 0.6,
+   "rms_error_lu": 1.48,
+   "correlation": 0.94,
+   "worst_s": 40,
+   "worst_error_lu": -5.0,
+   "spans": [
+    {
+     "from_s": 0.0,
+     "to_s": 10.0,
+     "target_lufs": [
+      -30.0,
+      -18.0
+     ],
+     "mean_error_lu": -0.7
+    },
+    {
+     "from_s": 10.0,
+     "to_s": 20.0,
+     "target_lufs": [
+      -18.0,
+      -14.0
+     ],
+     "mean_error_lu": -0.4
+    },
+    {
+     "from_s": 20.0,
+     "to_s": 40.0,
+     "target_lufs": [
+      -14.0,
+      -24.0
+     ],
+     "mean_error_lu": 0.4
+    }
+   ],
+   "rank": 1
+  },
+  {
+   "file": "level.wav",
+   "duration_s": 40.0,
+   "offset_lu": -1.4,
+   "rms_error_lu": 3.35,
+   "correlation": null,
+   "worst_s": 3,
+   "worst_error_lu": 7.4,
+   "spans": [
+    {
+     "from_s": 0.0,
+     "to_s": 10.0,
+     "target_lufs": [
+      -30.0,
+      -18.0
+     ],
+     "mean_error_lu": 3.2
+    },
+    {
+     "from_s": 10.0,
+     "to_s": 20.0,
+     "target_lufs": [
+      -18.0,
+      -14.0
+     ],
+     "mean_error_lu": -3.0
+    },
+    {
+     "from_s": 20.0,
+     "to_s": 40.0,
+     "target_lufs": [
+      -14.0,
+      -24.0
+     ],
+     "mean_error_lu": 0.0
+    }
+   ],
+   "rank": 2
+  }
+ ],
+ "reading": "rank 1 follows the shape best. rms_error_lu is the miss after removing the level offset (--absolute keeps it): under about 2 LU follows the curve, over 4 does not. mean_error_lu per span says where: plus is too loud there, minus too quiet. correlation near 1 means it rises and falls with the target even when the depth differs. Short-term loudness lags up to 3 s, so a hit in the shape reads late; the first 3 s are skipped"
+}
+[exit 0]
+```
+
+`arc.wav` ranks first, at 1.48 LU rms and correlation 0.94; the steady tone misses by 3.35 LU, and its correlation is null because its loudness never moves. The output's `reading` calls under about 2 LU a follow and over 4 a miss; the project's research notes say those lines have not been judged on real cues. With `--absolute`, the offset stays in the score:
+
+```sh
+python mw.py curve arc.wav --shape 0:-30,10:-18,50%:-14,end:-24 --absolute
+```
+
+<details><summary>The output</summary>
+
+```text
+{
+ "ok": true,
+ "shape": "0:-30,10:-18,50%:-14,end:-24",
+ "absolute": true,
+ "takes": [
+  {
+   "file": "arc.wav",
+   "duration_s": 40.0,
+   "offset_lu": 0.0,
+   "rms_error_lu": 1.61,
+   "correlation": 0.94,
+   "worst_s": 40,
+   "worst_error_lu": -4.4,
+   "spans": [
+    {
+     "from_s": 0.0,
+     "to_s": 10.0,
+     "target_lufs": [
+      -30.0,
+      -18.0
+     ],
+     "mean_error_lu": -0.1
+    },
+    {
+     "from_s": 10.0,
+     "to_s": 20.0,
+     "target_lufs": [
+      -18.0,
+      -14.0
+     ],
+     "mean_error_lu": 0.2
+    },
+    {
+     "from_s": 20.0,
+     "to_s": 40.0,
+     "target_lufs": [
+      -14.0,
+      -24.0
+     ],
+     "mean_error_lu": 1.0
+    }
+   ],
+   "rank": 1
+  }
+ ],
+ "reading": "rank 1 follows the shape best. rms_error_lu is the miss after removing the level offset (--absolute keeps it): under about 2 LU follows the curve, over 4 does not. mean_error_lu per span says where: plus is too loud there, minus too quiet. correlation near 1 means it rises and falls with the target even when the depth differs. Short-term loudness lags up to 3 s, so a hit in the shape reads late; the first 3 s are skipped"
+}
+[exit 0]
+```
+
+</details>
+
+The errors are on [Errors](Errors-and-Edge-Cases#curve).
 
 ## answer
 
@@ -3148,6 +4334,24 @@ python mw.py render tune.abc --check
    ]
   }
  ],
+ "key_fit": {
+  "key": "G major",
+  "declared": true,
+  "histogram": {
+   "C": 0.083,
+   "C#": 0.083,
+   "D": 0.167,
+   "E": 0.167,
+   "F#": 0.042,
+   "G": 0.208,
+   "A": 0.038,
+   "B": 0.212
+  },
+  "outside_share": 0.083,
+  "strong_beat_outside": [],
+  "flag": false,
+  "reading": "a hint, not an error: chromatic notes on strong beats can be meant; when the key was not declared it was estimated, so declare K: or a key signature"
+ },
  "next": "fix the warnings (a bar that is too long or short usually means a wrong note length); melody hints are rules of thumb for lines you wrote, not errors; then render with --out"
 }
 [exit 0]
@@ -3296,6 +4500,23 @@ python mw.py render wander.abc --check
    ]
   }
  ],
+ "key_fit": {
+  "key": "C major",
+  "declared": true,
+  "histogram": {
+   "C": 0.082,
+   "D": 0.123,
+   "E": 0.137,
+   "F": 0.096,
+   "G": 0.137,
+   "A": 0.178,
+   "B": 0.247
+  },
+  "outside_share": 0.0,
+  "strong_beat_outside": [],
+  "flag": false,
+  "reading": "a hint, not an error: chromatic notes on strong beats can be meant; when the key was not declared it was estimated, so declare K: or a key signature"
+ },
  "next": "fix the warnings (a bar that is too long or short usually means a wrong note length); melody hints are rules of thumb for lines you wrote, not errors; then render with --out"
 }
 [exit 0]
@@ -3320,6 +4541,8 @@ python mw.py render tune.abc --out out/tune.mid
 }
 [exit 1]
 ```
+
+Since 0.1.4 `render --check` adds `key_fit`: the pitch-class histogram against the declared or estimated key, the share of notes outside it, and out-of-key notes on strong beats. It is a hint, not an error.
 
 ## notate
 
@@ -3570,7 +4793,7 @@ python mw.py verdict music/flute/takes/flute_s63389.flac keep --note "clean, bre
  "ok": true,
  "dir": "<work>/music/flute",
  "manifest": {
-  "musicwright": "0.1.3",
+  "musicwright": "0.1.7",
   "name": "Flute solo",
   "use": "listening",
   "duration_s": 60.0,
@@ -3673,7 +4896,7 @@ cat studio/taste.md
 
 Appended by mw.py note; curate with musicwright-curate.
 
-- 2026-10-25: flute leads, never a drone under a solo (source: flute solo, October)
+- 2026-11-03: flute leads, never a drone under a solo (source: flute solo, October)
 [exit 0]
 ```
 

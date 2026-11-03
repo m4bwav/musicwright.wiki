@@ -2,10 +2,39 @@ musicwright is released as tags on GitHub. Each tag runs the release workflow, w
 
 | Version | Date | Tag points at | What it holds |
 |---|---|---|---|
+| 0.1.7 | 2026-11-03 | f9482a1 (pull request #67) | adds `mw.py curve`, extract and semantic-hint cover inside ComfyUI, the recipe `acestep-xl-base` and vendored custom nodes |
+| 0.1.6 | 2026-11-02 | 48127f9 (pull request #51) | `pulse --threshold adaptive`, `analyze` key margin, the `mixcheck` true peak and contour fix, cover and repaint inside ComfyUI, `gen --no-wait` logging and `--collect` |
+| 0.1.5 | 2026-11-01 | 85daa78 (pull request #20) | craft only: a rhythm and groove section in Compose's `theory.md` |
+| 0.1.4 | 2026-11-01 | 7fe75fb (pull request #19) | `render --check` `key_fit`, and notes in Compose and Generate |
 | 0.1.3 | 2026-10-25 | 9ad2572 (pull request #16) | the 0.1.2 commands and skills with three fixes found by this wiki's 0.1.2 run: loudness and true peak after `mixcheck`'s padded retry, `mixcheck`'s exact `duration_s`, no tempo beside `pulse` `none` |
 | 0.1.2 | 2026-10-25 | b56242e (pull request #14) | the 0.1.1 commands and skills with three fixes found by this wiki's 0.1.1 run: `mixcheck` and `compare` on static ffmpeg 7.0.2, `seam` on a downbeat loop, `pulse` on a swelling tone |
 | 0.1.1 | 2026-10-23 | 2e5052d (pull request #10) | 25 `mw.py` commands, 5 recipes, 8 loudness presets with an `lra_hint`, notation, mix checks, layering, the listening-check rulings and the bug fixes below |
 | 0.1.0 | 2026-10-17 | e22d9f9 (pull request #4) | the seven skills, `mw.py` with 15 commands, 4 recipes, 8 loudness presets, the checks and CI |
+
+## 0.1.7 (2026-11-03)
+
+- `mw.py curve` ranks takes against a target loudness shape ([Commands](Commands#curve)).
+- `gen --recipe acestep-xl-base --task extract --track NAME` runs ACE-Step 1.5 extract inside ComfyUI, through nodes vendored from ComfyUI_RyanOnTheInside at 52daf66 (MIT). `sft` recipes refuse extract.
+- `gen --task cover --hints` covers inside ComfyUI from the source's semantic hints at denoise 1, refused with `--strength` or on REST.
+
+## 0.1.6 (2026-11-02)
+
+- `pulse --threshold adaptive`; the default stays global, so earlier readings hold, and each row says which threshold ran.
+- `analyze` reports `key_margin` and `runner_up_relation`, and flags KEY-AMBIGUOUS under 0.05.
+- `gen --task cover|repaint` runs on the ACE-Step ComfyUI recipes, with the `AudioLatentRepaintMask` node shipped in `comfy_nodes/`.
+- `gen --no-wait` logs `queued` rows and `gen --collect DIR` fetches finished jobs. `--no-wait` on the REST route is now an error.
+- `mixcheck` and `compare` read loudness and true peak from the file as it is: on the mono `take_s1.flac`, -10.5 dBTP on both builds. After the padded retry, the contour drops the seconds that reach into the padding.
+- A `fluidsynth` key in the studio `config.json`, and Generate says to listen for a known tune before releasing any cue.
+
+## 0.1.5 (2026-11-01)
+
+Compose gains a "Rhythm and groove" section in `theory.md`. `mw.py` did not change behaviour.
+
+## 0.1.4 (2026-11-01)
+
+`render --check` adds `key_fit`. Compose adds a MIDI and ABC header rule and events over grids. Generate adds a temperature ladder, melody-copy check rows and an ACE-Step control map.
+
+Across 0.1.4 to 0.1.7 the tests went from 97 to 110 and the installed skills from 452 to 569 KB.
 
 ## 0.1.3 (2026-10-25)
 
@@ -55,6 +84,18 @@ The skills gained craft from two books (Oltheten, *Mixing With Impact*; DeSantis
 ## 0.1.0 (2026-10-17)
 
 The first release: seven skills, `mw.py` with 15 commands (doctor, new, gen, measure, sheet, master, edit, join, loop, seam, duck, analyze, verdict, ledger, note), four generation recipes, eight loudness presets, `tests/check_skills.py`, `tests/test_mw.py`, `scripts/budget.py` and CI on Ubuntu, macOS and Windows. This wiki's first version (2026-10-17) described `main` at 62231a9, three pull requests before the tag; between them the eval fixtures in `tests/fixtures/` were remade at 8 kHz, so `tone.wav` measured -13.5 LUFS then and -13.3 now.
+
+## Upgrading from 0.1.3
+
+Update the plugin as below; nothing in a project folder or the studio changes. Copy `skills/musicwright/comfy_nodes/musicwright_nodes` into ComfyUI's `custom_nodes` and restart it before using repaint, extract or `--hints` there. What a script or an agent that read 0.1.3's output may notice:
+
+| If you relied on | 0.1.7 does |
+|---|---|
+| `mixcheck` or `compare` true peak on a mono file | 3 dB higher on the normal pass (`hot.wav` -3.0 to 0.0 dBTP), with `plr_db` and `psr_db` up by the same amount |
+| the short-term contour after a padded retry | drops the seconds that reach into the padding (-22.5 to -21.8 LUFS on the 3.5-second tone) |
+| `--no-wait` logging nothing | a `queued` ledger row per job; `ledger` readers may meet the new row type, and on REST it is now an error |
+| exact `analyze`, `pulse` or `render --check` fields | new fields `key_margin`, `runner_up_relation`, `threshold`, `key_fit`, and a KEY-AMBIGUOUS flag |
+| the list of recipes in `doctor` or in `gen`'s error | one more, `acestep-xl-base` |
 
 ## Upgrading from 0.1.2
 

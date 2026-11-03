@@ -20,7 +20,7 @@ It checks `mw.py doctor`'s `recipes_runnable` first, then picks by job:
 | Hosted, paid | Lyria 3.5 or ElevenLabs Music, after the cost is approved |
 | Suno, Udio | manual only, never automated |
 
-The five recipes `gen` can run, with their parameters and sources, are on [Recipes and loudness presets](Recipes-and-Loudness-Presets). Models, VRAM, licences and prices with dates are in `references/models.md`, `licences.md` and `hosted.md` (checked 2026-10-17).
+The six recipes `gen` can run, with their parameters and sources, are on [Recipes and loudness presets](Recipes-and-Loudness-Presets). Models, VRAM, licences and prices with dates are in `references/models.md`, `licences.md` and `hosted.md` (checked 2026-10-17).
 
 ## Writing the prompt (ACE-Step)
 
@@ -48,6 +48,10 @@ Render 3 to 6 seeds of one caption, look and report, get a verdict, lock the bes
 | goes quiet at the end | render 5 to 10 s longer, then trim with `edit` |
 
 What each override changes in the graph is shown on [Commands](Commands#gen).
+
+## Working from a source inside ComfyUI
+
+Cover and repaint run on the ACE-Step ComfyUI recipes since 0.1.6, and extract on `acestep-xl-base` since 0.1.7. `--task cover --hints` follows the source's semantic hints instead of a partial denoise. Repaint, extract and `--hints` need the custom nodes in the hub's `comfy_nodes/` folder. The options, dry runs and what the project measured are on [Commands](Commands#cover-repaint-and-extract-inside-comfyui).
 
 ## Adding a part to a kept take
 

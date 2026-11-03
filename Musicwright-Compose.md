@@ -38,7 +38,7 @@ Nothing is installed (MuseScore, LilyPond, FluidSynth, a DAW bridge) without say
 
 ## Notation to audio and back
 
-New in 0.1.1 (Step 4 of the skill; `references/notation.md` has the formats, tools and limits):
+`render --check` also reports `key_fit` since 0.1.4 ([Commands](Commands#render)). New in 0.1.1 (Step 4 of the skill; `references/notation.md` has the formats, tools and limits):
 
 1. Play it: `mw.py render <file> --check` reads ABC, ASCII tab, MusicXML or MIDI and lists bars that do not add up; then `render <file> --out out/x.wav`. Tabs carry no rhythm: say the tempo and check the step it chose.
 2. Make it sound performed: the render can be the source of an ACE-Step cover (strength 0.5 to 0.9). That route is experimental and had not been run on hardware at 0.1.1 (the project's handoff notes).
