@@ -1,4 +1,4 @@
-Every error below was printed by `mw.py` 0.1.8 (tag `v0.1.8`, 23b35cd) in the runs these pages come from, unless it says "from the code". The behaviour notes are things the README and the skills do not say.
+Every error below was printed by `mw.py` 0.1.10 (tag `v0.1.10`, 3324a09) in the runs these pages come from, unless it says "from the code". The behaviour notes are things the README and the skills do not say.
 
 ## Exit codes
 

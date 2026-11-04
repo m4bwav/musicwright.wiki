@@ -2,6 +2,8 @@ musicwright is released as tags on GitHub. Each tag runs the release workflow, w
 
 | Version | Date | Tag points at | What it holds |
 |---|---|---|---|
+| 0.1.10 | 2026-11-03 | 3324a09 (pull request #76) | `doctor` reports the askwright `ask.py`; produce, generate, score and compose carry the sound-test rule |
+| 0.1.9 | 2026-11-03 | b86391e (pull request #75) | the hub's take loop puts sound tests on an askwright page when that plugin is installed |
 | 0.1.8 | 2026-11-03 | 23b35cd (pull request #69) | the recipes `stable-audio3-medium` and `yue2-3b-int8`, ComfyUI cover follows semantic hints by default, and three fixes from this wiki's 0.1.7 run |
 | 0.1.7 | 2026-11-03 | f9482a1 (pull request #67) | adds `mw.py curve`, extract and semantic-hint cover inside ComfyUI, the recipe `acestep-xl-base` and vendored custom nodes |
 | 0.1.6 | 2026-11-02 | 48127f9 (pull request #51) | `pulse --threshold adaptive`, `analyze` key margin, the `mixcheck` true peak and contour fix, cover and repaint inside ComfyUI, `gen --no-wait` logging and `--collect` |
@@ -11,6 +13,14 @@ musicwright is released as tags on GitHub. Each tag runs the release workflow, w
 | 0.1.2 | 2026-10-25 | b56242e (pull request #14) | the 0.1.1 commands and skills with three fixes found by this wiki's 0.1.1 run: `mixcheck` and `compare` on static ffmpeg 7.0.2, `seam` on a downbeat loop, `pulse` on a swelling tone |
 | 0.1.1 | 2026-10-23 | 2e5052d (pull request #10) | 25 `mw.py` commands, 5 recipes, 8 loudness presets with an `lra_hint`, notation, mix checks, layering, the listening-check rulings and the bug fixes below |
 | 0.1.0 | 2026-10-17 | e22d9f9 (pull request #4) | the seven skills, `mw.py` with 15 commands, 4 recipes, 8 loudness presets, the checks and CI |
+
+## 0.1.10 (2026-11-03)
+
+Update the plugin as below. `doctor` gains `askwright`, the path of `ask.py` or `null`, and `askwright_hint` when it is `null`. It looks in `MUSICWRIGHT_ASKWRIGHT`, then `askwright` in the studio `config.json`, then the plugin cache. The tests went from 112 to 113 and the installed skills from 576 to 582 KB.
+
+## 0.1.9 (2026-11-03)
+
+No command changes. With the askwright plugin installed, the take loop puts a sound test on an askwright page, reads the answers back and records them with `mw.py verdict`. Without it, the test stays in chat.
 
 ## 0.1.8 (2026-11-03)
 

@@ -1,4 +1,4 @@
-`mw.py` 0.1.8 has 26 commands. Every one prints exactly one JSON object on standard output, indented by one space. A failure prints `{"ok": false, "command": ..., "error": ...}` and exits 1; an argument error is printed by Python's argparse instead, as usage text on standard error with exit code 2 ([Errors](Errors-and-Edge-Cases#exit-codes)). Paths in `out`, `dir` and `sheet` fields are absolute; paths in `file` fields are as you typed them.
+`mw.py` 0.1.10 has 26 commands. Every one prints exactly one JSON object on standard output, indented by one space. A failure prints `{"ok": false, "command": ..., "error": ...}` and exits 1; an argument error is printed by Python's argparse instead, as usage text on standard error with exit code 2 ([Errors](Errors-and-Edge-Cases#exit-codes)). Paths in `out`, `dir` and `sheet` fields are absolute; paths in `file` fields are as you typed them.
 
 In the outputs below, `[exit N]` is the exit code, added by the program that ran the examples; `<work>` is the scratch folder they ran in. Most examples use the stand-in files described on [Workflows](Workflows#a-stand-in-take). Since 0.1.1 every command that writes a file creates the output's folder when it is missing ([Errors](Errors-and-Edge-Cases#output-folders)).
 
@@ -125,7 +125,7 @@ python mw.py new music/menu --name "Main menu" --use game-loop --duration 150
  "ok": true,
  "dir": "<work>/music/menu",
  "manifest": {
-  "musicwright": "0.1.8",
+  "musicwright": "0.1.10",
   "name": "Main menu",
   "use": "game-loop",
   "duration_s": 150.0,
@@ -5500,7 +5500,7 @@ python mw.py verdict music/flute/takes/flute_s63389.flac keep --note "clean, bre
  "ok": true,
  "dir": "<work>/music/flute",
  "manifest": {
-  "musicwright": "0.1.8",
+  "musicwright": "0.1.10",
   "name": "Flute solo",
   "use": "listening",
   "duration_s": 60.0,
@@ -5603,7 +5603,7 @@ cat studio/taste.md
 
 Appended by mw.py note; curate with musicwright-curate.
 
-- 2026-11-03: flute leads, never a drone under a solo (source: flute solo, October)
+- 2026-11-04: flute leads, never a drone under a solo (source: flute solo, October)
 [exit 0]
 ```
 

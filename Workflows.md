@@ -54,7 +54,7 @@ python mw.py seam music/battle/out/battle_loop_master.wav
  "ok": true,
  "dir": "<work>/music/battle",
  "manifest": {
-  "musicwright": "0.1.8",
+  "musicwright": "0.1.10",
   "name": "Battle loop",
   "use": "game-loop",
   "duration_s": 40.0,

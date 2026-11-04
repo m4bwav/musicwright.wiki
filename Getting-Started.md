@@ -46,6 +46,7 @@ These link commands come from the README and were not run for this wiki. The ski
 | librosa | `analyze`, and `transcribe` with the default pyin engine | both print a `uv run` line that runs them without installing anything |
 | FluidSynth and a General MIDI SoundFont (`--sf2`, `MUSICWRIGHT_SOUNDFONT` or `soundfont` in `config.json`) | `render` with real instruments | `render` uses its built-in sketch synth and says so |
 | basic-pitch | `transcribe --engine basic-pitch` (several notes at once) | use pyin, for one line |
+| the askwright plugin, or `MUSICWRIGHT_ASKWRIGHT` or `askwright` in `config.json` naming its `ask.py` | sound tests on a page, with the answers read back | the sound test stays in chat |
 
 Where it looks for things:
 
@@ -69,7 +70,7 @@ python mw.py --version
 ```
 
 ```text
-0.1.8
+0.1.10
 [exit 0]
 ```
 
@@ -82,7 +83,7 @@ python mw.py doctor
 ```text
 {
  "ok": true,
- "musicwright": "0.1.8",
+ "musicwright": "0.1.10",
  "python": "3.14.4",
  "platform": "linux",
  "ffmpeg": "ffmpeg version 7.0.2-static https://johnvansickle.com/ffmpeg/  Copyright (c) 2000-2024 the FFmpeg developers",
@@ -93,6 +94,8 @@ python mw.py doctor
  "soundfont": null,
  "render_hint": "optional, for render: FluidSynth (LGPL) and a General MIDI SoundFont; without them render uses its built-in sketch synth",
  "basic_pitch": null,
+ "askwright": null,
+ "askwright_hint": "optional, for sound-test pages: install the askwright plugin, or set MUSICWRIGHT_ASKWRIGHT or askwright in the studio config.json to its ask.py",
  "studio": "<work>/studio",
  "studio_exists": false,
  "comfyui": [
@@ -126,7 +129,7 @@ python mw.py doctor --host http://127.0.0.1:8199
 ```text
 {
  "ok": true,
- "musicwright": "0.1.8",
+ "musicwright": "0.1.10",
  "python": "3.14.6",
  "platform": "win32",
  "ffmpeg": "ffmpeg version 9.0.1-full_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers",
@@ -136,6 +139,8 @@ python mw.py doctor --host http://127.0.0.1:8199
  "soundfont": null,
  "render_hint": "optional, for render: FluidSynth (LGPL) and a General MIDI SoundFont; without them render uses its built-in sketch synth",
  "basic_pitch": null,
+ "askwright": null,
+ "askwright_hint": "optional, for sound-test pages: install the askwright plugin, or set MUSICWRIGHT_ASKWRIGHT or askwright in the studio config.json to its ask.py",
  "studio": "<work>\\studio",
  "studio_exists": false,
  "comfyui": [

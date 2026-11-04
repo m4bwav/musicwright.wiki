@@ -1,1 +1,1 @@
-This wiki describes musicwright 0.1.8 (tag `v0.1.8`, commit 23b35cd) and was last updated on 2026-11-03. The plugin is MIT licensed. Report problems in the [issues](https://github.com/m4bwav/musicwright/issues).
+This wiki describes musicwright 0.1.10 (tag `v0.1.10`, commit 3324a09) and was last updated on 2026-11-04. The plugin is MIT licensed. Report problems in the [issues](https://github.com/m4bwav/musicwright/issues).
