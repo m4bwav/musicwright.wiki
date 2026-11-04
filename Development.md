@@ -17,7 +17,7 @@ The repository's rules for people and agents are in [AGENTS.md](https://github.c
 
 ## The checks
 
-Run from the repository root before every commit. On a clone of the `v0.1.7` tag on 2026-11-03, on Linux with ffmpeg 7.0.2 and no librosa, so five librosa tests were skipped (Windows 11 with ffmpeg 9.0.1 and librosa 1.0.0 ran all 110):
+Run from the repository root before every commit. On a clone of the `v0.1.8` tag on 2026-11-03, on Linux with ffmpeg 7.0.2 and no librosa, so five librosa tests were skipped (Windows 11 with ffmpeg 9.0.1 and librosa 1.0.0 ran all 112):
 
 ```sh
 python tests/check_skills.py
@@ -31,9 +31,9 @@ ok: 7 skills, companions, manifests, recipes and presets, links and text guards
 [exit 0]
 
 $ python tests/test_mw.py
-.sssss........................................................................................................
+.sssss..........................................................................................................
 ----------------------------------------------------------------------
-Ran 110 tests in <s>s
+Ran 112 tests in <s>s
 
 OK (skipped=5)
 [exit 0]
@@ -41,17 +41,17 @@ OK (skipped=5)
 $ python scripts/budget.py
 largest description characters (always loaded; spec limit 1,024)            691  green<=700   yellow<=1024  green  musicwright-produce
 all descriptions characters together (always loaded; 7 skills x 700)       4738  green<=4900  yellow<=6000  green  7 skills, ~1184 tokens
-largest SKILL.md tokens (loaded on every use)                              2240  green<=2500  yellow<=3500  green  musicwright-generate
+largest SKILL.md tokens (loaded on every use)                              2287  green<=2500  yellow<=3500  green  musicwright-generate
 largest reference tokens (loaded on demand; scripts are run, not read)     2552  green<=3500  yellow<=5000  green  musicwright-compose/theory.md
-installed skills folder KB                                                  569  green<=400   yellow<=800   yellow 
-tracked repository KB                                                      2444  green<=2048  yellow<=4096  yellow 
+installed skills folder KB                                                  576  green<=400   yellow<=800   yellow 
+tracked repository KB                                                      2460  green<=2048  yellow<=4096  yellow 
 budget: YELLOW
 [exit 0]
 ```
 
 - `check_skills.py` (standard library only) checks each skill's frontmatter, description length, line count and companion files, the manifests, `recipes.json` and `loudness.json`, relative links, and the public-safety guards: no absolute home-folder path, no private network address, no AI attribution line.
 - `test_mw.py` runs every command on synthetic audio it makes in a temporary folder (and the two notation fixtures), and `gen` against a fake local ComfyUI and ACE-Step server; it uses no network. It skips the audio tests when ffmpeg is missing, unless `MUSICWRIGHT_REQUIRE_FFMPEG=1`; `MUSICWRIGHT_REQUIRE_LIBROSA=1` makes the librosa tests (`analyze`, `transcribe`) required. At 0.1.1 it passed on the Linux ffmpeg 7.0.2 build that aborted `mixcheck` on 44.1 kHz files, so that case was not covered; 0.1.2 adds tests for the fixes (97 tests, from 92; [Errors](Errors-and-Edge-Cases#mixcheck-and-ffmpeg-70)).
-- `budget.py` measures what every session loads (the seven descriptions, 4,738 characters together, about 1,184 tokens), the largest SKILL.md and reference, and the installed size. Red fails CI. At 0.1.7 two measures are yellow: the installed `skills/` folder (569 KB against a green limit of 400; it was 256 KB at 0.1.0, 446 KB at 0.1.1, 450 KB at 0.1.2 and 452 KB at 0.1.3) and the tracked repository (2,444 KB against 2,048). The 0.1.1 CHANGELOG said the shared MAINTENANCE.md "takes the installed skills from 446 KB to 420 KB" while `budget.py` on that tag printed 446; the 0.1.2 CHANGELOG corrects it (446 to 422 KB when the pointers were added, 450 KB now).
+- `budget.py` measures what every session loads (the seven descriptions, 4,738 characters together, about 1,184 tokens), the largest SKILL.md and reference, and the installed size. Red fails CI. At 0.1.7 two measures are yellow: the installed `skills/` folder (576 KB against a green limit of 400; it was 256 KB at 0.1.0, 446 KB at 0.1.1, 450 KB at 0.1.2 and 452 KB at 0.1.3) and the tracked repository (2,460 KB against 2,048). The 0.1.1 CHANGELOG said the shared MAINTENANCE.md "takes the installed skills from 446 KB to 420 KB" while `budget.py` on that tag printed 446; the 0.1.2 CHANGELOG corrects it (446 to 422 KB when the pointers were added, 450 KB now).
 
 ## CI
 
@@ -72,7 +72,7 @@ From AGENTS.md and `.github/workflows/release.yml`:
 1. When a packaged file changes, bump the version in `.claude-plugin/plugin.json`, `VERSION` in `mw.py` and the root `CHANGELOG.md`.
 2. Push a tag `vX.Y.Z`. The release workflow checks the tag against `plugin.json` (it fails when they differ), installs ffmpeg, runs the three checks, zips `skills/` with the README, LICENSE and SECURITY.md as `musicwright-X.Y.Z.zip`, and publishes a GitHub release with generated notes and install instructions.
 
-Eight tags have been released, `v0.1.0` to `v0.1.7` ([Versions and upgrading](Versions-and-Upgrading)). Work goes to `main` through pull requests, and merged branches are deleted.
+Nine tags have been released, `v0.1.0` to `v0.1.8` ([Versions and upgrading](Versions-and-Upgrading)). Work goes to `main` through pull requests, and merged branches are deleted.
 
 ## Changing a skill
 

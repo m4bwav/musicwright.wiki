@@ -1,4 +1,4 @@
-Every error below was printed by `mw.py` 0.1.7 (tag `v0.1.7`, f9482a1) in the runs these pages come from, unless it says "from the code". The behaviour notes are things the README and the skills do not say.
+Every error below was printed by `mw.py` 0.1.8 (tag `v0.1.8`, 23b35cd) in the runs these pages come from, unless it says "from the code". The behaviour notes are things the README and the skills do not say.
 
 ## Exit codes
 
@@ -307,7 +307,7 @@ python mw.py gen --caption "ambient pads" --set "{temperature: 1}" --dry-run
 {
  "ok": false,
  "command": "gen",
- "error": "unknown recipe acestep-turbo; choose from acestep-rest, acestep-rest-lego, acestep-xl-base, acestep-xl-sft, acestep-xl-sft-classic, minimax-music3"
+ "error": "unknown recipe acestep-turbo; choose from acestep-rest, acestep-rest-lego, acestep-xl-base, acestep-xl-sft, acestep-xl-sft-classic, minimax-music3, stable-audio3-medium, yue2-3b-int8"
 }
 [exit 1]
 {
@@ -424,7 +424,7 @@ python mw.py gen --collect music/nowhere
 [exit 1]
 ```
 
-An extract without `--caption` sends `"text": null` in the graph (see the dry run on [Commands](Commands#cover-repaint-and-extract-inside-comfyui)). From ComfyUI's code, its validation turns a non-link value on a STRING input into text with `str()`, so the caption the model reads would be the word `None`. This was read from the code, not tested on a model; passing a `--caption` avoids it.
+An extract without `--caption` sends an empty `"text"` in the graph since 0.1.8 (see the dry run on [Commands](Commands#cover-repaint-and-extract-inside-comfyui)). 0.1.7 sent null, which ComfyUI's validation would have turned into the caption `None`.
 
 ### gen and tempo and key
 
@@ -563,7 +563,7 @@ python mw.py curve hardcut.wav --shape 0:-30,end:-24
 [exit 1]
 ```
 
-Two points at the same time are not refused. On the 40-second `arc.wav`, `20:-18,50%:-14` both land on 20 s, and the output has a span from 20.0 to 20.0 whose `mean_error_lu` comes from one second:
+Two points at the same time are not refused. On the 40-second `arc.wav`, `20:-18,50%:-14` both land on 20 s. Since 0.1.8 the output skips the zero-length span that 0.1.7 printed, going from 0 to 20 and then 20 to 40:
 
 ```sh
 python mw.py curve arc.wav --shape 0:-30,20:-18,50%:-14,end:-24
@@ -594,15 +594,6 @@ python mw.py curve arc.wav --shape 0:-30,20:-18,50%:-14,end:-24
       -18.0
      ],
      "mean_error_lu": 1.8
-    },
-    {
-     "from_s": 20.0,
-     "to_s": 20.0,
-     "target_lufs": [
-      -18.0,
-      -14.0
-     ],
-     "mean_error_lu": 0.9
     },
     {
      "from_s": 20.0,

@@ -12,11 +12,12 @@ It checks `mw.py doctor`'s `recipes_runnable` first, then picks by job:
 |---|---|
 | Instrumental, 30 s to 4 min | recipe `acestep-xl-sft` through ComfyUI (MIT) |
 | Fast drafts, many seeds | recipe `acestep-rest` (ACE-Step 1.5 2B turbo through the REST server) |
-| Cover, repaint a time range, extend, stems | ACE-Step REST tasks (not in ComfyUI core) |
+| Cover, repaint a time range, one part out of a mix | ComfyUI first: `--task cover` or `repaint` on `acestep-xl-sft`, `--task extract` on `acestep-xl-base` |
+| Extend, lego, complete | ACE-Step REST tasks |
 | One part added to a kept take | recipe `acestep-rest-lego` (`--task lego`, the 2B base model) |
 | Song with sung lyrics | `acestep-xl-sft` with lyrics, `minimax-music3` as a second opinion |
-| Lyrics-led song with an editable score | YuE2 (ComfyUI native; not measured on 16 GB) |
-| Loops and SFX from licensed training data | Stable Audio 3 Small or Medium (no vocals) |
+| Lyrics-led song with an editable score | `yue2-3b-int8` (ComfyUI native) |
+| Loops and SFX from licensed training data | `stable-audio3-medium` (ComfyUI native, no vocals) |
 | Hosted, paid | Lyria 3.5 or ElevenLabs Music, after the cost is approved |
 | Suno, Udio | manual only, never automated |
 
@@ -51,7 +52,7 @@ What each override changes in the graph is shown on [Commands](Commands#gen).
 
 ## Working from a source inside ComfyUI
 
-Cover and repaint run on the ACE-Step ComfyUI recipes since 0.1.6, and extract on `acestep-xl-base` since 0.1.7. `--task cover --hints` follows the source's semantic hints instead of a partial denoise. Repaint, extract and `--hints` need the custom nodes in the hub's `comfy_nodes/` folder. The options, dry runs and what the project measured are on [Commands](Commands#cover-repaint-and-extract-inside-comfyui).
+Cover and repaint run on the ACE-Step ComfyUI recipes since 0.1.6, and extract on `acestep-xl-base` since 0.1.7. Cover follows the source's semantic hints unless `--strength` asks for a partial denoise (the default since 0.1.8). Repaint, extract and hint cover need the custom nodes in the hub's `comfy_nodes/` folder. The options, dry runs and what the project measured are on [Commands](Commands#cover-repaint-and-extract-inside-comfyui).
 
 ## Adding a part to a kept take
 

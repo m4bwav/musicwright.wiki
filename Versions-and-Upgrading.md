@@ -2,6 +2,7 @@ musicwright is released as tags on GitHub. Each tag runs the release workflow, w
 
 | Version | Date | Tag points at | What it holds |
 |---|---|---|---|
+| 0.1.8 | 2026-11-03 | 23b35cd (pull request #69) | the recipes `stable-audio3-medium` and `yue2-3b-int8`, ComfyUI cover follows semantic hints by default, and three fixes from this wiki's 0.1.7 run |
 | 0.1.7 | 2026-11-03 | f9482a1 (pull request #67) | adds `mw.py curve`, extract and semantic-hint cover inside ComfyUI, the recipe `acestep-xl-base` and vendored custom nodes |
 | 0.1.6 | 2026-11-02 | 48127f9 (pull request #51) | `pulse --threshold adaptive`, `analyze` key margin, the `mixcheck` true peak and contour fix, cover and repaint inside ComfyUI, `gen --no-wait` logging and `--collect` |
 | 0.1.5 | 2026-11-01 | 85daa78 (pull request #20) | craft only: a rhythm and groove section in Compose's `theory.md` |
@@ -10,6 +11,14 @@ musicwright is released as tags on GitHub. Each tag runs the release workflow, w
 | 0.1.2 | 2026-10-25 | b56242e (pull request #14) | the 0.1.1 commands and skills with three fixes found by this wiki's 0.1.1 run: `mixcheck` and `compare` on static ffmpeg 7.0.2, `seam` on a downbeat loop, `pulse` on a swelling tone |
 | 0.1.1 | 2026-10-23 | 2e5052d (pull request #10) | 25 `mw.py` commands, 5 recipes, 8 loudness presets with an `lra_hint`, notation, mix checks, layering, the listening-check rulings and the bug fixes below |
 | 0.1.0 | 2026-10-17 | e22d9f9 (pull request #4) | the seven skills, `mw.py` with 15 commands, 4 recipes, 8 loudness presets, the checks and CI |
+
+## 0.1.8 (2026-11-03)
+
+- New recipes from a listener's keeps: `stable-audio3-medium` and `yue2-3b-int8`. YuE2 needs lyrics and saves its ABC plan beside the take. `doctor` also looks for checkpoints.
+- `gen --task cover` in ComfyUI follows the source's semantic hints unless `--strength` is given. The old default was denoise 0.6.
+- Fixes from this wiki's 0.1.7 run: extract without a caption sends empty text instead of null, `curve` prints no zero-length span, and the `acestep-rest` recipe's `use` line no longer says ComfyUI lacks the source tasks.
+
+The tests went from 110 to 112 and the installed skills from 569 to 576 KB.
 
 ## 0.1.7 (2026-11-03)
 
@@ -84,6 +93,16 @@ The skills gained craft from two books (Oltheten, *Mixing With Impact*; DeSantis
 ## 0.1.0 (2026-10-17)
 
 The first release: seven skills, `mw.py` with 15 commands (doctor, new, gen, measure, sheet, master, edit, join, loop, seam, duck, analyze, verdict, ledger, note), four generation recipes, eight loudness presets, `tests/check_skills.py`, `tests/test_mw.py`, `scripts/budget.py` and CI on Ubuntu, macOS and Windows. This wiki's first version (2026-10-17) described `main` at 62231a9, three pull requests before the tag; between them the eval fixtures in `tests/fixtures/` were remade at 8 kHz, so `tone.wav` measured -13.5 LUFS then and -13.3 now.
+
+## Upgrading from 0.1.7
+
+Update the plugin as below, and copy `comfy_nodes/musicwright_nodes` into ComfyUI's `custom_nodes` again if you use it. What a script or an agent that read 0.1.7's output may notice:
+
+| If you relied on | 0.1.8 does |
+|---|---|
+| `gen --task cover` in ComfyUI without `--strength` | follows semantic hints at denoise 1 and needs the custom nodes; pass `--strength` for a partial denoise |
+| the list of recipes in `doctor` or in `gen`'s error | two more, `stable-audio3-medium` and `yue2-3b-int8` |
+| `ignored_note` on `minimax-music3` | says "this model" instead of naming MiniMax Music 3 |
 
 ## Upgrading from 0.1.3
 

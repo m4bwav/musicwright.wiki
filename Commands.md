@@ -1,4 +1,4 @@
-`mw.py` 0.1.7 has 26 commands. Every one prints exactly one JSON object on standard output, indented by one space. A failure prints `{"ok": false, "command": ..., "error": ...}` and exits 1; an argument error is printed by Python's argparse instead, as usage text on standard error with exit code 2 ([Errors](Errors-and-Edge-Cases#exit-codes)). Paths in `out`, `dir` and `sheet` fields are absolute; paths in `file` fields are as you typed them.
+`mw.py` 0.1.8 has 26 commands. Every one prints exactly one JSON object on standard output, indented by one space. A failure prints `{"ok": false, "command": ..., "error": ...}` and exits 1; an argument error is printed by Python's argparse instead, as usage text on standard error with exit code 2 ([Errors](Errors-and-Edge-Cases#exit-codes)). Paths in `out`, `dir` and `sheet` fields are absolute; paths in `file` fields are as you typed them.
 
 In the outputs below, `[exit N]` is the exit code, added by the program that ran the examples; `<work>` is the scratch folder they ran in. Most examples use the stand-in files described on [Workflows](Workflows#a-stand-in-take). Since 0.1.1 every command that writes a file creates the output's folder when it is missing ([Errors](Errors-and-Edge-Cases#output-folders)).
 
@@ -125,7 +125,7 @@ python mw.py new music/menu --name "Main menu" --use game-loop --duration 150
  "ok": true,
  "dir": "<work>/music/menu",
  "manifest": {
-  "musicwright": "0.1.7",
+  "musicwright": "0.1.8",
   "name": "Main menu",
   "use": "game-loop",
   "duration_s": 150.0,
@@ -174,7 +174,7 @@ takes/
 
 ## gen
 
-Renders takes through ComfyUI (recipes `acestep-xl-sft`, `acestep-xl-sft-classic`, `acestep-xl-base`, `minimax-music3`) or the ACE-Step REST server (recipes `acestep-rest` and `acestep-rest-lego`), downloads each take into `--out` as `<name>_s<seed>.<ext>`, measures it, and appends one `take` line per file to the ledger it finds at or above `--out`. Options:
+Renders takes through ComfyUI (recipes `acestep-xl-sft`, `acestep-xl-sft-classic`, `acestep-xl-base`, `minimax-music3`, `stable-audio3-medium`, `yue2-3b-int8`) or the ACE-Step REST server (recipes `acestep-rest` and `acestep-rest-lego`), downloads each take into `--out` as `<name>_s<seed>.<ext>`, measures it, and appends one `take` line per file to the ledger it finds at or above `--out`. Options:
 
 | Option | Default | Meaning |
 |---|---|---|
@@ -194,8 +194,8 @@ Renders takes through ComfyUI (recipes `acestep-xl-sft`, `acestep-xl-sft-classic
 | `--task` | `text2music` | `cover`, `repaint`, `lego`, `complete` or `extract` work from `--src`. On REST: all five. In ComfyUI: `cover` and `repaint` on the ACE-Step recipes, `extract` on `acestep-xl-base` |
 | `--src` | | the source audio for `--task`, uploaded to the server |
 | `--track` | | the part for `lego` and `extract` (`woodwinds`, `brass`, `strings`, `drums` and eight more), a comma list for `complete` |
-| `--start`, `--end`, `--strength`, `--model` | | repaint or lego window, cover strength (0 to 1; in ComfyUI denoise is 1 - strength, default strength 0.4), the server's DiT |
-| `--hints` | | cover in ComfyUI: follow the source's semantic hints at denoise 1; refused with `--strength` or on REST |
+| `--start`, `--end`, `--strength`, `--model` | | repaint or lego window, cover strength (0 to 1; in ComfyUI denoise is 1 - strength, and without it cover follows the semantic hints since 0.1.8), the server's DiT |
+| `--hints` | | cover in ComfyUI: follow the source's semantic hints at denoise 1, the default since 0.1.8 when `--strength` is absent; refused with `--strength` or on REST |
 | `--timeout` | 3600 | seconds to wait for the takes |
 | `--no-wait` | | ComfyUI: queue, log each job as a `queued` ledger row and return |
 | `--collect DIR` | | fetch, measure and log the finished `--no-wait` jobs in DIR's ledger |
@@ -1115,7 +1115,7 @@ python mw.py gen --recipe minimax-music3 --caption-file caption.txt --duration 1
   "bpm",
   "key"
  ],
- "ignored_note": "MiniMax Music 3 has no tempo or key input; put them in the caption"
+ "ignored_note": "this model has no tempo or key input; put them in the caption"
 }
 [exit 0]
 ```
@@ -1283,7 +1283,7 @@ A real run returns the host, the queue before submitting, the jobs, the merged p
 
 ### Cover, repaint and extract inside ComfyUI
 
-Since 0.1.6, `--task cover` and `--task repaint` run on the ACE-Step ComfyUI recipes, and since 0.1.7 `--task extract` runs on `acestep-xl-base`. `gen` uploads `--src` to ComfyUI's `input/musicwright` folder. Cover is a partial denoise of the encoded source at 1 - `--strength`. Repaint uses the `AudioLatentRepaintMask` node.
+Since 0.1.6, `--task cover` and `--task repaint` run on the ACE-Step ComfyUI recipes, and since 0.1.7 `--task extract` runs on `acestep-xl-base`. `gen` uploads `--src` to ComfyUI's `input/musicwright` folder. With `--strength`, cover is a partial denoise of the encoded source at 1 - `--strength`; without it, since 0.1.8, cover follows the semantic hints, which won one listener's blind pair against a plain cover at denoise 0.7. Repaint uses the `AudioLatentRepaintMask` node.
 
 The other custom nodes, `MWAceStep15TaskTextEncode`, `MWAceStep15ExtractGuider` and `MWAceStep15CoverGuider`, are vendored from ComfyUI_RyanOnTheInside at 52daf66 (MIT) with its import-time mask patch left out. All of them ship in `skills/musicwright/comfy_nodes/musicwright_nodes`: copy that folder into ComfyUI's `custom_nodes` and restart ComfyUI. A real run checks the host for the node first ([Errors](Errors-and-Edge-Cases#gen-with-a-source-inside-comfyui)).
 
@@ -1702,7 +1702,7 @@ python mw.py gen --recipe acestep-xl-base --task extract --src take.wav --track 
        "2",
        0
       ],
-      "text": null,
+      "text": "",
       "task_type": "extract",
       "track_name": "drums",
       "lyrics": "",
@@ -1867,7 +1867,7 @@ python mw.py gen --recipe acestep-xl-base --task extract --src take.wav --track 
 
 </details>
 
-`--hints` replaces the partial denoise with `MWAceStep15CoverGuider` at denoise 1:
+`--hints` (implied since 0.1.8 when `--strength` is absent) replaces the partial denoise with `MWAceStep15CoverGuider` at denoise 1:
 
 ```sh
 python mw.py gen --task cover --hints --src take.wav --caption "warm felt piano, same tune" --duration 45 --bpm 96 --key "A minor" --seeds 32 --name hints --out music/cover/takes --dry-run
@@ -2083,6 +2083,713 @@ python mw.py gen --task cover --hints --src take.wav --caption "warm felt piano,
 </details>
 
 The skill's `references/acestep-rest.md` and `acestep.md` hold what the project measured on one machine, none of it run for this wiki. Cover at strength 0.7 kept a 30-second source's structure with new timbre, and 0.85 was nearly a copy and clipped at 0 dBTP, so they advise 0.5 to 0.75. Repaint's kept audio comes back through a VAE round trip, with correlation 0.96 to 1.00. Extract's first run took 15 s warm for 30 s, but its drums and vocals takes of one source correlated 0.97, and the note calls isolation unproven until a listener checks it.
+
+### Stable Audio 3 and YuE2
+
+New in 0.1.8. `stable-audio3-medium` takes its tempo and key from the caption. `yue2-3b-int8` needs `--lyrics`, `--lyrics-file` or `--sections`, treats the caption as the style, and saves its ABC plan beside the take. The last two lines show the cover default (no `--strength`) and an extract:
+
+```sh
+python mw.py gen --recipe stable-audio3-medium --caption "calm ambient pads" --duration 20 --seeds 41 --name sa3 --out music/sa3 --dry-run
+python mw.py gen --recipe yue2-3b-int8 --caption "folk rock" --lyrics "[verse] walking home" --duration 30 --seeds 42 --name yue --out music/yue --dry-run
+python mw.py gen --recipe yue2-3b-int8 --caption "folk rock" --dry-run
+python mw.py gen --task cover --src take.wav --caption "warm felt piano, same tune" --duration 45 --seeds 43 --name defcover --out music/cover/takes --dry-run
+python mw.py gen --recipe acestep-xl-base --task extract --src take.wav --track vocals --seeds 44 --name vox --out music/parts --dry-run
+```
+
+<details><summary>The dry runs</summary>
+
+```text
+{
+ "ok": true,
+ "dry_run": true,
+ "host": "http://127.0.0.1:8188",
+ "jobs": [
+  {
+   "seed": 41,
+   "graph": {
+    "1": {
+     "class_type": "CheckpointLoaderSimple",
+     "inputs": {
+      "ckpt_name": "stable_audio_3_medium.safetensors"
+     }
+    },
+    "2": {
+     "class_type": "CLIPLoader",
+     "inputs": {
+      "clip_name": "t5gemma_b_b_ul2.safetensors",
+      "type": "stable_audio",
+      "device": "default"
+     }
+    },
+    "3": {
+     "class_type": "CLIPTextEncode",
+     "inputs": {
+      "clip": [
+       "2",
+       0
+      ],
+      "text": "calm ambient pads"
+     }
+    },
+    "4": {
+     "class_type": "CLIPTextEncode",
+     "inputs": {
+      "clip": [
+       "2",
+       0
+      ],
+      "text": ""
+     }
+    },
+    "5": {
+     "class_type": "EmptyLatentAudio",
+     "inputs": {
+      "seconds": 20.0,
+      "batch_size": 1
+     }
+    },
+    "6": {
+     "class_type": "KSampler",
+     "inputs": {
+      "model": [
+       "1",
+       0
+      ],
+      "seed": 41,
+      "steps": 8,
+      "cfg": 1.0,
+      "sampler_name": "lcm",
+      "scheduler": "simple",
+      "positive": [
+       "3",
+       0
+      ],
+      "negative": [
+       "4",
+       0
+      ],
+      "latent_image": [
+       "5",
+       0
+      ],
+      "denoise": 1.0
+     }
+    },
+    "7": {
+     "class_type": "VAEDecodeAudio",
+     "inputs": {
+      "samples": [
+       "6",
+       0
+      ],
+      "vae": [
+       "1",
+       2
+      ]
+     }
+    },
+    "8": {
+     "class_type": "SaveAudio",
+     "inputs": {
+      "audio": [
+       "7",
+       0
+      ],
+      "filename_prefix": "musicwright/sa3_s41"
+     }
+    }
+   }
+  }
+ ],
+ "params": {
+  "checkpoint": "stable_audio_3_medium.safetensors",
+  "clip": "t5gemma_b_b_ul2.safetensors",
+  "steps": 8,
+  "cfg": 1.0,
+  "sampler": "lcm",
+  "scheduler": "simple"
+ }
+}
+[exit 0]
+{
+ "ok": true,
+ "dry_run": true,
+ "host": "http://127.0.0.1:8188",
+ "jobs": [
+  {
+   "seed": 42,
+   "graph": {
+    "1": {
+     "class_type": "CheckpointLoaderSimple",
+     "inputs": {
+      "ckpt_name": "yue2_3b_int8_convrot.safetensors"
+     }
+    },
+    "2": {
+     "class_type": "YuE2GenerateABC",
+     "inputs": {
+      "clip": [
+       "1",
+       1
+      ],
+      "style": "folk rock",
+      "lyrics": "[verse] walking home",
+      "seed": 42,
+      "mode": "full",
+      "max_abc_tokens": 8192,
+      "temperature": 0.7,
+      "top_p": 0.9,
+      "top_k": 30,
+      "repetition_penalty": 1.005,
+      "penalty_window": 100
+     }
+    },
+    "3": {
+     "class_type": "YuE2GenerateMusic",
+     "inputs": {
+      "clip": [
+       "1",
+       1
+      ],
+      "style": "folk rock",
+      "lyrics": "[verse] walking home",
+      "abc": [
+       "2",
+       0
+      ],
+      "seed": 42,
+      "mode": "full",
+      "max_duration": 30.0,
+      "temperature": 1.0,
+      "top_p": 0.95,
+      "top_k": 100,
+      "repetition_penalty": 1.2
+     }
+    },
+    "4": {
+     "class_type": "ConditioningZeroOut",
+     "inputs": {
+      "conditioning": [
+       "3",
+       0
+      ]
+     }
+    },
+    "5": {
+     "class_type": "EmptyYuE2LatentAudio",
+     "inputs": {
+      "seconds": [
+       "3",
+       1
+      ],
+      "batch_size": 1
+     }
+    },
+    "6": {
+     "class_type": "KSampler",
+     "inputs": {
+      "model": [
+       "1",
+       0
+      ],
+      "seed": 42,
+      "steps": 32,
+      "cfg": 1.0,
+      "sampler_name": "dpm_2",
+      "scheduler": "sgm_uniform",
+      "positive": [
+       "3",
+       0
+      ],
+      "negative": [
+       "4",
+       0
+      ],
+      "latent_image": [
+       "5",
+       0
+      ],
+      "denoise": 1.0
+     }
+    },
+    "7": {
+     "class_type": "VAEDecodeAudio",
+     "inputs": {
+      "samples": [
+       "6",
+       0
+      ],
+      "vae": [
+       "1",
+       2
+      ]
+     }
+    },
+    "8": {
+     "class_type": "SaveAudio",
+     "inputs": {
+      "audio": [
+       "7",
+       0
+      ],
+      "filename_prefix": "musicwright/yue_s42"
+     }
+    },
+    "9": {
+     "class_type": "PreviewAny",
+     "inputs": {
+      "source": [
+       "2",
+       0
+      ]
+     }
+    }
+   }
+  }
+ ],
+ "params": {
+  "checkpoint": "yue2_3b_int8_convrot.safetensors",
+  "max_abc_tokens": 8192,
+  "abc_temperature": 0.7,
+  "abc_top_p": 0.9,
+  "abc_top_k": 30,
+  "abc_repetition_penalty": 1.005,
+  "abc_penalty_window": 100,
+  "music_temperature": 1.0,
+  "music_top_p": 0.95,
+  "music_top_k": 100,
+  "music_repetition_penalty": 1.2,
+  "steps": 32,
+  "cfg": 1.0,
+  "sampler": "dpm_2",
+  "scheduler": "sgm_uniform"
+ }
+}
+[exit 0]
+{
+ "ok": false,
+ "command": "gen",
+ "error": "YuE2 sings from lyrics: give --lyrics, --lyrics-file or --sections"
+}
+[exit 1]
+{
+ "ok": true,
+ "dry_run": true,
+ "host": "http://127.0.0.1:8188",
+ "jobs": [
+  {
+   "seed": 43,
+   "graph": {
+    "1": {
+     "class_type": "UNETLoader",
+     "inputs": {
+      "unet_name": "acestep_v1.5_xl_sft_bf16.safetensors",
+      "weight_dtype": "default"
+     }
+    },
+    "2": {
+     "class_type": "DualCLIPLoader",
+     "inputs": {
+      "clip_name1": "qwen_0.6b_ace15.safetensors",
+      "clip_name2": "qwen_1.7b_ace15.safetensors",
+      "type": "ace",
+      "device": "default"
+     }
+    },
+    "3": {
+     "class_type": "VAELoader",
+     "inputs": {
+      "vae_name": "ace_1.5_vae.safetensors"
+     }
+    },
+    "4": {
+     "class_type": "ModelSamplingAuraFlow",
+     "inputs": {
+      "shift": 3.0,
+      "model": [
+       "1",
+       0
+      ]
+     }
+    },
+    "5": {
+     "class_type": "MWAceStep15TaskTextEncode",
+     "inputs": {
+      "clip": [
+       "2",
+       0
+      ],
+      "text": "warm felt piano, same tune",
+      "task_type": "cover",
+      "track_name": "None",
+      "lyrics": "[Instrumental]",
+      "bpm": 90,
+      "duration": 45.0,
+      "keyscale": "C major",
+      "timesignature": "4",
+      "language": "en",
+      "seed": 43
+     }
+    },
+    "6": {
+     "class_type": "ConditioningZeroOut",
+     "inputs": {
+      "conditioning": [
+       "5",
+       0
+      ]
+     }
+    },
+    "8": {
+     "class_type": "SamplerCustomAdvanced",
+     "inputs": {
+      "noise": [
+       "16",
+       0
+      ],
+      "guider": [
+       "13",
+       0
+      ],
+      "sampler": [
+       "14",
+       0
+      ],
+      "sigmas": [
+       "15",
+       0
+      ],
+      "latent_image": [
+       "12",
+       0
+      ]
+     }
+    },
+    "9": {
+     "class_type": "VAEDecodeAudio",
+     "inputs": {
+      "samples": [
+       "8",
+       0
+      ],
+      "vae": [
+       "3",
+       0
+      ]
+     }
+    },
+    "10": {
+     "class_type": "SaveAudio",
+     "inputs": {
+      "audio": [
+       "9",
+       0
+      ],
+      "filename_prefix": "musicwright/defcover_s43"
+     }
+    },
+    "11": {
+     "class_type": "LoadAudio",
+     "inputs": {
+      "audio": "musicwright/take.wav"
+     }
+    },
+    "12": {
+     "class_type": "VAEEncodeAudio",
+     "inputs": {
+      "audio": [
+       "11",
+       0
+      ],
+      "vae": [
+       "3",
+       0
+      ]
+     }
+    },
+    "13": {
+     "class_type": "MWAceStep15CoverGuider",
+     "inputs": {
+      "model": [
+       "4",
+       0
+      ],
+      "positive": [
+       "5",
+       0
+      ],
+      "negative": [
+       "6",
+       0
+      ],
+      "cfg": 4.5,
+      "source_latents": [
+       "12",
+       0
+      ]
+     }
+    },
+    "14": {
+     "class_type": "KSamplerSelect",
+     "inputs": {
+      "sampler_name": "er_sde"
+     }
+    },
+    "15": {
+     "class_type": "BasicScheduler",
+     "inputs": {
+      "model": [
+       "4",
+       0
+      ],
+      "scheduler": "linear_quadratic",
+      "steps": 50,
+      "denoise": 1.0
+     }
+    },
+    "16": {
+     "class_type": "RandomNoise",
+     "inputs": {
+      "noise_seed": 43
+     }
+    }
+   }
+  }
+ ],
+ "params": {
+  "unet": "acestep_v1.5_xl_sft_bf16.safetensors",
+  "clip1": "qwen_0.6b_ace15.safetensors",
+  "clip2": "qwen_1.7b_ace15.safetensors",
+  "vae": "ace_1.5_vae.safetensors",
+  "shift": 3.0,
+  "steps": 50,
+  "cfg": 4.5,
+  "sampler": "er_sde",
+  "scheduler": "linear_quadratic",
+  "lm_cfg": 2.0,
+  "temperature": 0.85,
+  "top_p": 0.9,
+  "timesignature": "4",
+  "language": "en"
+ },
+ "filled_in": [
+  "bpm 90",
+  "key C major"
+ ],
+ "filled_note": "the ACE-Step text encoder needs a tempo and a key, so the recipe's values were sent; pass --bpm and --key to choose them"
+}
+[exit 0]
+{
+ "ok": true,
+ "dry_run": true,
+ "host": "http://127.0.0.1:8188",
+ "jobs": [
+  {
+   "seed": 44,
+   "graph": {
+    "1": {
+     "class_type": "UNETLoader",
+     "inputs": {
+      "unet_name": "acestep_v1.5_xl_base_bf16.safetensors",
+      "weight_dtype": "default"
+     }
+    },
+    "2": {
+     "class_type": "DualCLIPLoader",
+     "inputs": {
+      "clip_name1": "qwen_0.6b_ace15.safetensors",
+      "clip_name2": "qwen_1.7b_ace15.safetensors",
+      "type": "ace",
+      "device": "default"
+     }
+    },
+    "3": {
+     "class_type": "VAELoader",
+     "inputs": {
+      "vae_name": "ace_1.5_vae.safetensors"
+     }
+    },
+    "4": {
+     "class_type": "ModelSamplingAuraFlow",
+     "inputs": {
+      "shift": 3.0,
+      "model": [
+       "1",
+       0
+      ]
+     }
+    },
+    "5": {
+     "class_type": "MWAceStep15TaskTextEncode",
+     "inputs": {
+      "clip": [
+       "2",
+       0
+      ],
+      "text": "",
+      "task_type": "extract",
+      "track_name": "vocals",
+      "lyrics": "",
+      "bpm": 90,
+      "duration": 45.0,
+      "keyscale": "C major",
+      "timesignature": "4",
+      "language": "en",
+      "seed": 44
+     }
+    },
+    "6": {
+     "class_type": "ConditioningZeroOut",
+     "inputs": {
+      "conditioning": [
+       "5",
+       0
+      ]
+     }
+    },
+    "8": {
+     "class_type": "SamplerCustomAdvanced",
+     "inputs": {
+      "noise": [
+       "16",
+       0
+      ],
+      "guider": [
+       "13",
+       0
+      ],
+      "sampler": [
+       "14",
+       0
+      ],
+      "sigmas": [
+       "15",
+       0
+      ],
+      "latent_image": [
+       "12",
+       0
+      ]
+     }
+    },
+    "9": {
+     "class_type": "VAEDecodeAudio",
+     "inputs": {
+      "samples": [
+       "8",
+       0
+      ],
+      "vae": [
+       "3",
+       0
+      ]
+     }
+    },
+    "10": {
+     "class_type": "SaveAudio",
+     "inputs": {
+      "audio": [
+       "9",
+       0
+      ],
+      "filename_prefix": "musicwright/vox_s44"
+     }
+    },
+    "11": {
+     "class_type": "LoadAudio",
+     "inputs": {
+      "audio": "musicwright/take.wav"
+     }
+    },
+    "12": {
+     "class_type": "VAEEncodeAudio",
+     "inputs": {
+      "audio": [
+       "11",
+       0
+      ],
+      "vae": [
+       "3",
+       0
+      ]
+     }
+    },
+    "13": {
+     "class_type": "MWAceStep15ExtractGuider",
+     "inputs": {
+      "model": [
+       "4",
+       0
+      ],
+      "positive": [
+       "5",
+       0
+      ],
+      "negative": [
+       "6",
+       0
+      ],
+      "cfg": 7.0,
+      "source_latents": [
+       "12",
+       0
+      ],
+      "track_name": "vocals"
+     }
+    },
+    "14": {
+     "class_type": "KSamplerSelect",
+     "inputs": {
+      "sampler_name": "er_sde"
+     }
+    },
+    "15": {
+     "class_type": "BasicScheduler",
+     "inputs": {
+      "model": [
+       "4",
+       0
+      ],
+      "scheduler": "linear_quadratic",
+      "steps": 50,
+      "denoise": 1.0
+     }
+    },
+    "16": {
+     "class_type": "RandomNoise",
+     "inputs": {
+      "noise_seed": 44
+     }
+    }
+   }
+  }
+ ],
+ "params": {
+  "unet": "acestep_v1.5_xl_base_bf16.safetensors",
+  "clip1": "qwen_0.6b_ace15.safetensors",
+  "clip2": "qwen_1.7b_ace15.safetensors",
+  "vae": "ace_1.5_vae.safetensors",
+  "shift": 3.0,
+  "steps": 50,
+  "cfg": 7.0,
+  "sampler": "er_sde",
+  "scheduler": "linear_quadratic",
+  "lm_cfg": 2.0,
+  "temperature": 0.85,
+  "top_p": 0.9,
+  "timesignature": "4",
+  "language": "en"
+ },
+ "filled_in": [
+  "bpm 90",
+  "key C major"
+ ],
+ "filled_note": "the ACE-Step text encoder needs a tempo and a key, so the recipe's values were sent; pass --bpm and --key to choose them"
+}
+[exit 0]
+```
+
+</details>
 
 ### Queue now, collect later
 
@@ -4793,7 +5500,7 @@ python mw.py verdict music/flute/takes/flute_s63389.flac keep --note "clean, bre
  "ok": true,
  "dir": "<work>/music/flute",
  "manifest": {
-  "musicwright": "0.1.7",
+  "musicwright": "0.1.8",
   "name": "Flute solo",
   "use": "listening",
   "duration_s": 60.0,
