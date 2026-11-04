@@ -69,7 +69,7 @@ The `[exit 0]` line is the exit code, added by the run that produced the output;
 - [Versions and upgrading](Versions-and-Upgrading): the releases, what changed in each, and what to check when you upgrade.
 - [Development](Development): the checks, the tests, CI and how a release is made.
 
-Elsewhere: the [README](https://github.com/m4bwav/musicwright#readme), the [CHANGELOG](https://github.com/m4bwav/musicwright/blob/main/CHANGELOG.md), the [research notes](https://github.com/m4bwav/musicwright/blob/main/ai-docs/research/index.md) and the [issues](https://github.com/m4bwav/musicwright/issues). These pages describe release 0.1.7 (tag `v0.1.8`, commit f9482a1, 2026-11-03).
+Elsewhere: the [README](https://github.com/m4bwav/musicwright#readme), the [CHANGELOG](https://github.com/m4bwav/musicwright/blob/main/CHANGELOG.md), the [research notes](https://github.com/m4bwav/musicwright/blob/main/ai-docs/research/index.md) and the [issues](https://github.com/m4bwav/musicwright/issues). These pages describe release 0.1.8 (tag `v0.1.8`, commit 23b35cd, 2026-11-03).
 
 ## How the examples on these pages were made
 
