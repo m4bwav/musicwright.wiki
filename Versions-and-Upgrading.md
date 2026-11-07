@@ -2,6 +2,13 @@ musicwright is released as tags on GitHub. Each tag runs the release workflow, w
 
 | Version | Date | Tag points at | What it holds |
 |---|---|---|---|
+| 0.1.17 | 2026-11-06 | 6eef41b (pull request #104) | `master --shared-gain`; the SFT pack recommended for calm and combat; stingers play at once by default |
+| 0.1.16 | 2026-11-06 | 45eb45a (pull request #96) | craft notes in produce, `analyze` and `pulse` readings, and compose, from three books |
+| 0.1.15 | 2026-11-06 | d6cd6cc (pull request #95) | craft notes in score, produce, compose and generate, from four books |
+| 0.1.14 | 2026-11-06 | f47f139 (pull request #94) | craft notes in produce's `mixing.md` |
+| 0.1.13 | 2026-11-06 | 243981f (pull request #93) | the recipe `acestep-xl-sft-pack`, YuE2 melody cover, `analyze` `harmony`, the intro join fix, `references/interactive.md` |
+| 0.1.12 | 2026-11-05 | a85b59b (pull request #88) | research notes only |
+| 0.1.11 | 2026-11-04 | d595ea6 (pull request #82) | listener verdicts in recipe sources and extract notes; no setting changed |
 | 0.1.10 | 2026-11-03 | 3324a09 (pull request #76) | `doctor` reports the askwright `ask.py`; produce, generate, score and compose carry the sound-test rule |
 | 0.1.9 | 2026-11-03 | b86391e (pull request #75) | the hub's take loop puts sound tests on an askwright page when that plugin is installed |
 | 0.1.8 | 2026-11-03 | 23b35cd (pull request #69) | the recipes `stable-audio3-medium` and `yue2-3b-int8`, ComfyUI cover follows semantic hints by default, and three fixes from this wiki's 0.1.7 run |
@@ -13,6 +20,22 @@ musicwright is released as tags on GitHub. Each tag runs the release workflow, w
 | 0.1.2 | 2026-10-25 | b56242e (pull request #14) | the 0.1.1 commands and skills with three fixes found by this wiki's 0.1.1 run: `mixcheck` and `compare` on static ffmpeg 7.0.2, `seam` on a downbeat loop, `pulse` on a swelling tone |
 | 0.1.1 | 2026-10-23 | 2e5052d (pull request #10) | 25 `mw.py` commands, 5 recipes, 8 loudness presets with an `lra_hint`, notation, mix checks, layering, the listening-check rulings and the bug fixes below |
 | 0.1.0 | 2026-10-17 | e22d9f9 (pull request #4) | the seven skills, `mw.py` with 15 commands, 4 recipes, 8 loudness presets, the checks and CI |
+
+## 0.1.17 (2026-11-06)
+
+Update the plugin as below. `master` takes several files with `--shared-gain`; without it, several files are refused and one file behaves as before. No recipe default changed.
+
+## 0.1.14 to 0.1.16 (2026-11-06)
+
+No command changes. The `reading` text of `analyze` and `pulse` changed in 0.1.16; anything that matches that text needs a look.
+
+## 0.1.13 (2026-11-06)
+
+`analyze` gains `harmony` per file, and the recipe list gains `acestep-xl-sft-pack`, which `doctor` lists as runnable only with its custom nodes. `gen --recipe yue2-3b-int8 --task cover` is new. If you built an intro then loop by the old advice, cutting the intro at S, recut it at S+L: on real takes the old cut jumped 0.17-0.58 at the join against a typical step near 0.01 (`musicwright-game`).
+
+## 0.1.11 and 0.1.12 (2026-11-04, 2026-11-05)
+
+Notes only. No command changes.
 
 ## 0.1.10 (2026-11-03)
 

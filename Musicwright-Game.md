@@ -1,4 +1,4 @@
-`musicwright-game` handles music for games: seamless loops (bar-exact length, tail crossfaded into the head, a seam check), intro then loop, vertical layers and stems, stingers, victory and defeat cues, cue lists built from a level plan or beat chart, conventions and lengths for menu, map, combat and boss music, listener fatigue, Unity import, OGG loop tags, FMOD and Wwise basics, and Steam's AI disclosure. It runs `mw.py loop` and `seam`.
+`musicwright-game` handles music for games: seamless loops (bar-exact length, tail crossfaded into the head, a seam check), intro then loop, vertical layers and stems, stingers, victory and defeat cues, cue lists built from a level plan or beat chart, conventions and lengths for menu, map, combat and boss music, listener fatigue, Unity import, OGG loop tags, FMOD and Wwise basics, and Steam's AI disclosure. It runs `mw.py loop` and `seam`. Since 0.1.17 its advice is that stingers play at once by default, with quantising to the beat as a choice.
 
 ## When it starts
 

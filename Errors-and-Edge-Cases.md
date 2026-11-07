@@ -1,4 +1,4 @@
-Every error below was printed by `mw.py` 0.1.10 (tag `v0.1.10`, 3324a09) in the runs these pages come from, unless it says "from the code". The behaviour notes are things the README and the skills do not say.
+Every error below was printed by `mw.py` 0.1.17 (tag `v0.1.17`, 6eef41b) in the runs these pages come from, unless it says "from the code". The behaviour notes are things the README and the skills do not say.
 
 ## Exit codes
 
@@ -307,7 +307,7 @@ python mw.py gen --caption "ambient pads" --set "{temperature: 1}" --dry-run
 {
  "ok": false,
  "command": "gen",
- "error": "unknown recipe acestep-turbo; choose from acestep-rest, acestep-rest-lego, acestep-xl-base, acestep-xl-sft, acestep-xl-sft-classic, minimax-music3, stable-audio3-medium, yue2-3b-int8"
+ "error": "unknown recipe acestep-turbo; choose from acestep-rest, acestep-rest-lego, acestep-xl-base, acestep-xl-sft, acestep-xl-sft-classic, acestep-xl-sft-pack, minimax-music3, stable-audio3-medium, yue2-3b-int8"
 }
 [exit 1]
 {

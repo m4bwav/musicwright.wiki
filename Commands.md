@@ -1,4 +1,4 @@
-`mw.py` 0.1.10 has 26 commands. Every one prints exactly one JSON object on standard output, indented by one space. A failure prints `{"ok": false, "command": ..., "error": ...}` and exits 1; an argument error is printed by Python's argparse instead, as usage text on standard error with exit code 2 ([Errors](Errors-and-Edge-Cases#exit-codes)). Paths in `out`, `dir` and `sheet` fields are absolute; paths in `file` fields are as you typed them.
+`mw.py` 0.1.17 has 26 commands. Every one prints exactly one JSON object on standard output, indented by one space. A failure prints `{"ok": false, "command": ..., "error": ...}` and exits 1; an argument error is printed by Python's argparse instead, as usage text on standard error with exit code 2 ([Errors](Errors-and-Edge-Cases#exit-codes)). Paths in `out`, `dir` and `sheet` fields are absolute; paths in `file` fields are as you typed them.
 
 In the outputs below, `[exit N]` is the exit code, added by the program that ran the examples; `<work>` is the scratch folder they ran in. Most examples use the stand-in files described on [Workflows](Workflows#a-stand-in-take). Since 0.1.1 every command that writes a file creates the output's folder when it is missing ([Errors](Errors-and-Edge-Cases#output-folders)).
 
@@ -68,7 +68,8 @@ positional arguments:
     gen                 render takes
     measure             loudness, peaks, silences
     sheet               spectrogram + waveform contact sheet
-    master              two-pass loudness normalisation to a preset
+    master              two-pass loudness normalisation to a preset; --shared-
+                        gain gives several files one gain
     edit                trim, fade, convert
     join                crossfade movements into one cue
     loop                make a seamless loop
@@ -125,7 +126,7 @@ python mw.py new music/menu --name "Main menu" --use game-loop --duration 150
  "ok": true,
  "dir": "<work>/music/menu",
  "manifest": {
-  "musicwright": "0.1.10",
+  "musicwright": "0.1.17",
   "name": "Main menu",
   "use": "game-loop",
   "duration_s": 150.0,
@@ -174,7 +175,7 @@ takes/
 
 ## gen
 
-Renders takes through ComfyUI (recipes `acestep-xl-sft`, `acestep-xl-sft-classic`, `acestep-xl-base`, `minimax-music3`, `stable-audio3-medium`, `yue2-3b-int8`) or the ACE-Step REST server (recipes `acestep-rest` and `acestep-rest-lego`), downloads each take into `--out` as `<name>_s<seed>.<ext>`, measures it, and appends one `take` line per file to the ledger it finds at or above `--out`. Options:
+Renders takes through ComfyUI (recipes `acestep-xl-sft`, `acestep-xl-sft-classic`, `acestep-xl-sft-pack`, `acestep-xl-base`, `minimax-music3`, `stable-audio3-medium`, `yue2-3b-int8`) or the ACE-Step REST server (recipes `acestep-rest` and `acestep-rest-lego`), downloads each take into `--out` as `<name>_s<seed>.<ext>`, measures it, and appends one `take` line per file to the ledger it finds at or above `--out`. Options:
 
 | Option | Default | Meaning |
 |---|---|---|
@@ -2349,6 +2350,7 @@ python mw.py gen --recipe acestep-xl-base --task extract --src take.wav --track 
  ],
  "params": {
   "checkpoint": "yue2_3b_int8_convrot.safetensors",
+  "melody_encoder": "sheetsage2_bf16.safetensors",
   "max_abc_tokens": 8192,
   "abc_temperature": 0.7,
   "abc_top_p": 0.9,
@@ -2785,6 +2787,294 @@ python mw.py gen --recipe acestep-xl-base --task extract --src take.wav --track 
   "key C major"
  ],
  "filled_note": "the ACE-Step text encoder needs a tempo and a key, so the recipe's values were sent; pass --bpm and --key to choose them"
+}
+[exit 0]
+```
+
+</details>
+
+### The SFT pack and the YuE2 melody cover
+
+New in 0.1.13. `acestep-xl-sft-pack` runs through the optional ComfyUI-AceStep_SFT custom nodes, which `gen` and `doctor` check for. It does text to music only, so a cover on it is refused; the refusal's wording, which says ACE-Step recipes do covers in ComfyUI, does not make an exception for this one. `--task cover` on `yue2-3b-int8` sings new style and lyrics over a melody that SheetSage2 transcribes from the source (`melody_encoder` in the recipe):
+
+```sh
+python mw.py gen --recipe acestep-xl-sft-pack --caption "calm ambient pads" --duration 30 --seeds 45 --name pack --out music/pack --dry-run
+python mw.py gen --recipe acestep-xl-sft-pack --task cover --src take.wav --caption "x" --dry-run
+python mw.py gen --recipe yue2-3b-int8 --task cover --src take.wav --caption "folk rock" --lyrics "[verse] walking home" --duration 30 --seeds 46 --name yuecover --out music/yuecover --dry-run
+```
+
+<details><summary>The dry runs</summary>
+
+```text
+{
+ "ok": true,
+ "dry_run": true,
+ "host": "http://127.0.0.1:8188",
+ "jobs": [
+  {
+   "seed": 45,
+   "graph": {
+    "1": {
+     "class_type": "AceStepSFTModelLoader",
+     "inputs": {
+      "diffusion_model": "acestep_v1.5_xl_sft_bf16.safetensors",
+      "text_encoder_1": "qwen_0.6b_ace15.safetensors",
+      "text_encoder_2": "qwen_1.7b_ace15.safetensors",
+      "vae_name": "ace_1.5_vae.safetensors"
+     }
+    },
+    "2": {
+     "class_type": "AceStepSFTTextEncode",
+     "inputs": {
+      "clip": [
+       "1",
+       1
+      ],
+      "caption": "calm ambient pads",
+      "lyrics": "[Instrumental]",
+      "instrumental": true,
+      "seed": 45,
+      "duration": 30.0,
+      "bpm": 90,
+      "timesignature": "4",
+      "language": "en",
+      "keyscale": "C major"
+     }
+    },
+    "3": {
+     "class_type": "AceStepSFTGenerate",
+     "inputs": {
+      "model": [
+       "1",
+       0
+      ],
+      "positive": [
+       "2",
+       0
+      ],
+      "negative": [
+       "2",
+       1
+      ],
+      "vae": [
+       "1",
+       2
+      ],
+      "seed": 45,
+      "steps": 50,
+      "cfg": 7.0,
+      "sampler_name": "jkass_quality",
+      "scheduler": "ace_step",
+      "denoise": 1.0,
+      "duration": 30.0,
+      "infer_method": "ode",
+      "guidance_mode": "apg",
+      "shift": 3.0
+     }
+    },
+    "4": {
+     "class_type": "AceStepSFTSaveAudio",
+     "inputs": {
+      "audio": [
+       "3",
+       5
+      ],
+      "filename_prefix": "musicwright/pack_s45",
+      "format": "flac"
+     }
+    }
+   }
+  }
+ ],
+ "params": {
+  "unet": "acestep_v1.5_xl_sft_bf16.safetensors",
+  "clip1": "qwen_0.6b_ace15.safetensors",
+  "clip2": "qwen_1.7b_ace15.safetensors",
+  "vae": "ace_1.5_vae.safetensors",
+  "shift": 3.0,
+  "steps": 50,
+  "cfg": 7.0,
+  "sampler": "jkass_quality",
+  "scheduler": "ace_step",
+  "infer_method": "ode",
+  "guidance_mode": "apg",
+  "timesignature": "4",
+  "language": "en"
+ },
+ "filled_in": [
+  "bpm 90",
+  "key C major"
+ ],
+ "filled_note": "the ACE-Step text encoder needs a tempo and a key, so the recipe's values were sent; pass --bpm and --key to choose them"
+}
+[exit 0]
+{
+ "ok": false,
+ "command": "gen",
+ "error": "--task cover runs on the ACE-Step REST server; use --recipe acestep-rest (in ComfyUI the ACE-Step recipes do cover and repaint, acestep-xl-base does extract)"
+}
+[exit 1]
+{
+ "ok": true,
+ "dry_run": true,
+ "host": "http://127.0.0.1:8188",
+ "jobs": [
+  {
+   "seed": 46,
+   "graph": {
+    "1": {
+     "class_type": "CheckpointLoaderSimple",
+     "inputs": {
+      "ckpt_name": "yue2_3b_int8_convrot.safetensors"
+     }
+    },
+    "2": {
+     "class_type": "SheetSage2AudioToABC",
+     "inputs": {
+      "audio_encoder": [
+       "10",
+       0
+      ],
+      "audio": [
+       "11",
+       0
+      ],
+      "mode": "melody"
+     }
+    },
+    "3": {
+     "class_type": "YuE2GenerateMusic",
+     "inputs": {
+      "clip": [
+       "1",
+       1
+      ],
+      "style": "folk rock",
+      "lyrics": "[verse] walking home",
+      "abc": [
+       "2",
+       0
+      ],
+      "seed": 46,
+      "mode": "melody",
+      "max_duration": 30.0,
+      "temperature": 1.0,
+      "top_p": 0.95,
+      "top_k": 100,
+      "repetition_penalty": 1.2
+     }
+    },
+    "4": {
+     "class_type": "ConditioningZeroOut",
+     "inputs": {
+      "conditioning": [
+       "3",
+       0
+      ]
+     }
+    },
+    "5": {
+     "class_type": "EmptyYuE2LatentAudio",
+     "inputs": {
+      "seconds": [
+       "3",
+       1
+      ],
+      "batch_size": 1
+     }
+    },
+    "6": {
+     "class_type": "KSampler",
+     "inputs": {
+      "model": [
+       "1",
+       0
+      ],
+      "seed": 46,
+      "steps": 32,
+      "cfg": 1.0,
+      "sampler_name": "dpm_2",
+      "scheduler": "sgm_uniform",
+      "positive": [
+       "3",
+       0
+      ],
+      "negative": [
+       "4",
+       0
+      ],
+      "latent_image": [
+       "5",
+       0
+      ],
+      "denoise": 1.0
+     }
+    },
+    "7": {
+     "class_type": "VAEDecodeAudio",
+     "inputs": {
+      "samples": [
+       "6",
+       0
+      ],
+      "vae": [
+       "1",
+       2
+      ]
+     }
+    },
+    "8": {
+     "class_type": "SaveAudio",
+     "inputs": {
+      "audio": [
+       "7",
+       0
+      ],
+      "filename_prefix": "musicwright/yuecover_s46"
+     }
+    },
+    "9": {
+     "class_type": "PreviewAny",
+     "inputs": {
+      "source": [
+       "2",
+       0
+      ]
+     }
+    },
+    "10": {
+     "class_type": "AudioEncoderLoader",
+     "inputs": {
+      "audio_encoder_name": "sheetsage2_bf16.safetensors"
+     }
+    },
+    "11": {
+     "class_type": "LoadAudio",
+     "inputs": {
+      "audio": "musicwright/take.wav"
+     }
+    }
+   }
+  }
+ ],
+ "params": {
+  "checkpoint": "yue2_3b_int8_convrot.safetensors",
+  "melody_encoder": "sheetsage2_bf16.safetensors",
+  "max_abc_tokens": 8192,
+  "abc_temperature": 0.7,
+  "abc_top_p": 0.9,
+  "abc_top_k": 30,
+  "abc_repetition_penalty": 1.005,
+  "abc_penalty_window": 100,
+  "music_temperature": 1.0,
+  "music_top_p": 0.95,
+  "music_top_k": 100,
+  "music_repetition_penalty": 1.2,
+  "steps": 32,
+  "cfg": 1.0,
+  "sampler": "dpm_2",
+  "scheduler": "sgm_uniform"
+ }
 }
 [exit 0]
 ```
@@ -3789,6 +4079,83 @@ python mw.py master take.wav --peak 3 --out out/x.wav
 [exit 1]
 ```
 
+### One gain for several files
+
+New in 0.1.17. `--shared-gain` takes two or more files, applies one gain with no limiter so their level differences stay, and lands the loudest on the target. `--out` is a folder. Use it for a set of cues the engine or film mix balances later:
+
+```sh
+python mw.py master take.wav quiet_end.wav --shared-gain --preset game-music --out out/shared
+```
+
+```text
+{
+ "ok": true,
+ "mode": "shared-gain",
+ "preset": "game-music",
+ "target": {
+  "lufs": -18,
+  "true_peak": -1.0
+ },
+ "gain_db": -2.0,
+ "files": [
+  {
+   "out": "<work>/out/shared/take_shared.wav",
+   "before_lufs": -16.0,
+   "after": {
+    "lufs_i": -18.0,
+    "true_peak_dbtp": -6.3,
+    "lra": 1.8,
+    "duration_s": 45.0,
+    "sample_rate": 48000
+   }
+  },
+  {
+   "out": "<work>/out/shared/quiet_end_shared.wav",
+   "before_lufs": -21.8,
+   "after": {
+    "lufs_i": -23.8,
+    "true_peak_dbtp": -20.1,
+    "lra": 1.8,
+    "duration_s": 26.0,
+    "sample_rate": 48000
+   }
+  }
+ ],
+ "reading": "one gain for all, so the level differences between these files are kept; the engine or film mix still balances them against everything else",
+ "warnings": []
+}
+[exit 0]
+```
+
+The two files stay 5.8 LU apart, before and after. Several files without the option, one file with it, and the option with `--peak` are refused:
+
+```sh
+python mw.py master take.wav quiet_end.wav --out out/x
+python mw.py master take.wav --shared-gain --out out/x
+python mw.py master take.wav quiet_end.wav --shared-gain --peak -6 --out out/x
+```
+
+```text
+{
+ "ok": false,
+ "command": "master",
+ "error": "master takes one file; for several, add --shared-gain"
+}
+[exit 1]
+{
+ "ok": false,
+ "command": "master",
+ "error": "--shared-gain needs two or more files"
+}
+[exit 1]
+{
+ "ok": false,
+ "command": "master",
+ "error": "--shared-gain sets its gain from loudness; it cannot be combined with --peak"
+}
+[exit 1]
+```
+
 ## edit
 
 Trim, fade and convert one file. The fades use a quarter-sine curve; the codec comes from the extension (`.wav` 24-bit PCM, `.flac`, `.ogg` Vorbis (libvorbis at quality 6, or ffmpeg's built-in encoder when the build has no libvorbis), `.mp3` LAME V0, `.opus` 160 kb/s, `.m4a` AAC 256 kb/s). Options: `--out` (required), `--start`, `--end`, `--fade-in`, `--fade-out` (seconds), `--rate`.
@@ -4477,6 +4844,11 @@ With librosa 1.0.0 installed (Windows run), the same command gives:
     "trend_cents": null,
     "windows": 4
    },
+   "harmony": {
+    "changes_per_min": 0.0,
+    "longest_span_s": 45.0,
+    "top2_share": 1.0
+   },
    "repetition": {
     "share": 0.75,
     "block_period_s": 20.0
@@ -4484,7 +4856,7 @@ With librosa 1.0.0 installed (Windows run), the same command gives:
    "flags": []
   }
  ],
- "reading": "pointers for what to listen to, not verdicts. tuning cents are against A440, one value per 10 s window; spread_cents is the 10th-90th percentile range (bends, vibrato and pitch effects raise it), trend_cents the last third against the first; repetition.share is the part of the track that repeats an 8 s block heard earlier (reported, not flagged: a listener heard a bed at 0.98 as less stuck than one at 0.13); sections come from timbre and harmony changes (4/4 assumed for bars; tempo can be doubled or halved)"
+ "reading": "pointers for what to listen to, not verdicts. tuning cents are against A440, one value per 10 s window; spread_cents is the 10th-90th percentile range (bends, vibrato and pitch effects raise it), trend_cents the last third against the first; repetition.share is the part of the track that repeats an 8 s block heard earlier (reported, not flagged: a listener heard a bed at 0.98 as less stuck than one at 0.13); harmony says how often the chords move (changes_per_min, longest_span_s, top2_share), uncalibrated and not flagged: a low rate names a one-chord take but suits an ambient bed, and it does not say which chords; sections come from timbre and harmony changes (4/4 assumed for bars); tempo can be doubled or halved, may be wrong on one file in ten or more even past that, and means little on rubato"
 }
 [exit 0]
 ```
@@ -4496,6 +4868,7 @@ The tempo came back near half of 96, as `note` warns. The new fields, from the c
 | `tuning.cents` | offset from A440, one estimate per 10-second window averaged on the circle (+49 and -49 are 2 cents apart) |
 | `tuning.spread_cents` | 10th to 90th percentile range of the windows; bends and vibrato raise it |
 | `tuning.trend_cents` | the last third against the first; null under nine windows |
+| `harmony` | new in 0.1.13: `changes_per_min`, `longest_span_s` (longest one-chord span) and `top2_share`; not flagged and uncalibrated |
 | `repetition.share` | the part of the track that repeats an 8-second block heard earlier; reported, not flagged |
 | `cents_from_first` | on every file after the first: its tuning gap from the first file |
 | `sections` | with `--sections`: start and end in seconds and bars (4/4 assumed), named from the tags |
@@ -4532,6 +4905,11 @@ python mw.py analyze in_tune.wav sharp.wav
     "trend_cents": null,
     "windows": 3
    },
+   "harmony": {
+    "changes_per_min": 0.0,
+    "longest_span_s": 30.0,
+    "top2_share": 1.0
+   },
    "repetition": {
     "share": 0.0,
     "block_period_s": null
@@ -4555,6 +4933,11 @@ python mw.py analyze in_tune.wav sharp.wav
     "trend_cents": null,
     "windows": 3
    },
+   "harmony": {
+    "changes_per_min": 0.0,
+    "longest_span_s": 30.0,
+    "top2_share": 1.0
+   },
    "repetition": {
     "share": 0.66,
     "block_period_s": 8.3
@@ -4574,7 +4957,7 @@ python mw.py analyze in_tune.wav sharp.wav
    "cents_from_first": 44.0
   }
  ],
- "reading": "pointers for what to listen to, not verdicts. tuning cents are against A440, one value per 10 s window; spread_cents is the 10th-90th percentile range (bends, vibrato and pitch effects raise it), trend_cents the last third against the first; repetition.share is the part of the track that repeats an 8 s block heard earlier (reported, not flagged: a listener heard a bed at 0.98 as less stuck than one at 0.13); sections come from timbre and harmony changes (4/4 assumed for bars; tempo can be doubled or halved)"
+ "reading": "pointers for what to listen to, not verdicts. tuning cents are against A440, one value per 10 s window; spread_cents is the 10th-90th percentile range (bends, vibrato and pitch effects raise it), trend_cents the last third against the first; repetition.share is the part of the track that repeats an 8 s block heard earlier (reported, not flagged: a listener heard a bed at 0.98 as less stuck than one at 0.13); harmony says how often the chords move (changes_per_min, longest_span_s, top2_share), uncalibrated and not flagged: a low rate names a one-chord take but suits an ambient bed, and it does not say which chords; sections come from timbre and harmony changes (4/4 assumed for bars); tempo can be doubled or halved, may be wrong on one file in ten or more even past that, and means little on rubato"
 }
 [exit 0]
 ```
@@ -4613,6 +4996,11 @@ python mw.py analyze out/score.wav --sections "Dread|Turn|Dawn"
     "trend_cents": null,
     "windows": 5
    },
+   "harmony": {
+    "changes_per_min": 0.0,
+    "longest_span_s": 46.0,
+    "top2_share": 1.0
+   },
    "repetition": {
     "share": 0.37,
     "block_period_s": 8.8
@@ -4650,7 +5038,7 @@ python mw.py analyze out/score.wav --sections "Dread|Turn|Dawn"
    ]
   }
  ],
- "reading": "pointers for what to listen to, not verdicts. tuning cents are against A440, one value per 10 s window; spread_cents is the 10th-90th percentile range (bends, vibrato and pitch effects raise it), trend_cents the last third against the first; repetition.share is the part of the track that repeats an 8 s block heard earlier (reported, not flagged: a listener heard a bed at 0.98 as less stuck than one at 0.13); sections come from timbre and harmony changes (4/4 assumed for bars; tempo can be doubled or halved)"
+ "reading": "pointers for what to listen to, not verdicts. tuning cents are against A440, one value per 10 s window; spread_cents is the 10th-90th percentile range (bends, vibrato and pitch effects raise it), trend_cents the last third against the first; repetition.share is the part of the track that repeats an 8 s block heard earlier (reported, not flagged: a listener heard a bed at 0.98 as less stuck than one at 0.13); harmony says how often the chords move (changes_per_min, longest_span_s, top2_share), uncalibrated and not flagged: a low rate names a one-chord take but suits an ambient bed, and it does not say which chords; sections come from timbre and harmony changes (4/4 assumed for bars); tempo can be doubled or halved, may be wrong on one file in ten or more even past that, and means little on rubato"
 }
 [exit 0]
 ```
@@ -4707,7 +5095,7 @@ python mw.py pulse take.wav m1.wav
    "why": "onsets rise under 1 dB: a swell or level ripple, not hits"
   }
  ],
- "reading": "steady: a beat a percussion part can lock to (tempo_bpm may be doubled or halved); weak or none: free time, so place accents on phrases or re-render on a fixed tempo rather than adding a beat. a track that builds from a quiet intro: rerun with --threshold adaptive, the global one misses the quiet hits. grid_deviation near grid_chance means the onsets ignore the grid; ioi_cv above about 0.8 is rubato or phrase-led; onset_rise_db under 1 means no hits at all"
+ "reading": "steady: a beat a percussion part can lock to (tempo_bpm may be doubled or halved); weak or none: free time, so place accents on phrases or re-render on a fixed tempo rather than adding a beat. a track that builds from a quiet intro: rerun with --threshold adaptive, the global one misses the quiet hits. grid_deviation near grid_chance means the onsets ignore the grid; ioi_cv above about 0.8 is rubato or phrase-led; onset_rise_db under 1 means no hits at all; vibrato and tremolo can make false onsets"
 }
 [exit 0]
 ```
@@ -4748,7 +5136,7 @@ python mw.py pulse build.wav --threshold adaptive
    "pulse": "steady"
   }
  ],
- "reading": "steady: a beat a percussion part can lock to (tempo_bpm may be doubled or halved); weak or none: free time, so place accents on phrases or re-render on a fixed tempo rather than adding a beat. a track that builds from a quiet intro: rerun with --threshold adaptive, the global one misses the quiet hits. grid_deviation near grid_chance means the onsets ignore the grid; ioi_cv above about 0.8 is rubato or phrase-led; onset_rise_db under 1 means no hits at all"
+ "reading": "steady: a beat a percussion part can lock to (tempo_bpm may be doubled or halved); weak or none: free time, so place accents on phrases or re-render on a fixed tempo rather than adding a beat. a track that builds from a quiet intro: rerun with --threshold adaptive, the global one misses the quiet hits. grid_deviation near grid_chance means the onsets ignore the grid; ioi_cv above about 0.8 is rubato or phrase-led; onset_rise_db under 1 means no hits at all; vibrato and tremolo can make false onsets"
 }
 [exit 0]
 {
@@ -4771,7 +5159,7 @@ python mw.py pulse build.wav --threshold adaptive
    "pulse": "steady"
   }
  ],
- "reading": "steady: a beat a percussion part can lock to (tempo_bpm may be doubled or halved); weak or none: free time, so place accents on phrases or re-render on a fixed tempo rather than adding a beat. a track that builds from a quiet intro: rerun with --threshold adaptive, the global one misses the quiet hits. grid_deviation near grid_chance means the onsets ignore the grid; ioi_cv above about 0.8 is rubato or phrase-led; onset_rise_db under 1 means no hits at all"
+ "reading": "steady: a beat a percussion part can lock to (tempo_bpm may be doubled or halved); weak or none: free time, so place accents on phrases or re-render on a fixed tempo rather than adding a beat. a track that builds from a quiet intro: rerun with --threshold adaptive, the global one misses the quiet hits. grid_deviation near grid_chance means the onsets ignore the grid; ioi_cv above about 0.8 is rubato or phrase-led; onset_rise_db under 1 means no hits at all; vibrato and tremolo can make false onsets"
 }
 [exit 0]
 ```
@@ -5500,7 +5888,7 @@ python mw.py verdict music/flute/takes/flute_s63389.flac keep --note "clean, bre
  "ok": true,
  "dir": "<work>/music/flute",
  "manifest": {
-  "musicwright": "0.1.10",
+  "musicwright": "0.1.17",
   "name": "Flute solo",
   "use": "listening",
   "duration_s": 60.0,
@@ -5603,7 +5991,7 @@ cat studio/taste.md
 
 Appended by mw.py note; curate with musicwright-curate.
 
-- 2026-11-04: flute leads, never a drone under a solo (source: flute solo, October)
+- 2026-11-06: flute leads, never a drone under a solo (source: flute solo, October)
 [exit 0]
 ```
 

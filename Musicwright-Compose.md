@@ -27,7 +27,7 @@ A reference track or artist is translated into those descriptors through five fi
 | Want | Format | Checked by |
 |---|---|---|
 | a melody to show or hum | ABC notation | `mw.py render tune.abc --check`, then `--out tune.wav` |
-| a MIDI file for a DAW or game | ABC rendered to MIDI by `mw.py render`, or mido | `render` writes the `.mid` beside the audio |
+| a MIDI file for a DAW or game | ABC rendered to MIDI by `mw.py render`, or mido | `render` writes the `.mid` beside the audio; audio from a MIDI file drops its pan |
 | a printable score | MusicXML (`mw.py notate tune.abc --out tune.musicxml`) or LilyPond | MuseScore or LilyPond to PDF or PNG, then look at the page |
 | a looping pattern | Strudel or Sonic Pi code | a share link; the user presses play |
 | the user's own DAW | a DAW MCP server (Ableton, REAPER, Logic) | read back the project after every write |

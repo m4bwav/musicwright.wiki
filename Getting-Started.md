@@ -70,7 +70,7 @@ python mw.py --version
 ```
 
 ```text
-0.1.10
+0.1.17
 [exit 0]
 ```
 
@@ -83,7 +83,7 @@ python mw.py doctor
 ```text
 {
  "ok": true,
- "musicwright": "0.1.10",
+ "musicwright": "0.1.17",
  "python": "3.14.4",
  "platform": "linux",
  "ffmpeg": "ffmpeg version 7.0.2-static https://johnvansickle.com/ffmpeg/  Copyright (c) 2000-2024 the FFmpeg developers",
@@ -129,7 +129,7 @@ python mw.py doctor --host http://127.0.0.1:8199
 ```text
 {
  "ok": true,
- "musicwright": "0.1.10",
+ "musicwright": "0.1.17",
  "python": "3.14.6",
  "platform": "win32",
  "ffmpeg": "ffmpeg version 9.0.1-full_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers",
@@ -147,7 +147,7 @@ python mw.py doctor --host http://127.0.0.1:8199
   {
    "host": "http://127.0.0.1:8199",
    "up": true,
-   "comfyui": "0.41.3",
+   "comfyui": "0.42.0",
    "device": "cuda:0 NVIDIA GeForce RTX 5060 Ti : cudaMallocAsync",
    "vram_gb": 15.9,
    "music_models": [
@@ -171,6 +171,7 @@ python mw.py doctor --host http://127.0.0.1:8199
  },
  "recipes_runnable": [
   "acestep-xl-sft",
+  "acestep-xl-sft-pack",
   "acestep-xl-sft-classic",
   "acestep-xl-base",
   "minimax-music3",

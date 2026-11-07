@@ -11,12 +11,13 @@ It checks `mw.py doctor`'s `recipes_runnable` first, then picks by job:
 | Job | First choice |
 |---|---|
 | Instrumental, 30 s to 4 min | recipe `acestep-xl-sft` through ComfyUI (MIT) |
+| Calm or combat instrumental, with the optional pack installed | recipe `acestep-xl-sft-pack`; not the default |
 | Fast drafts, many seeds | recipe `acestep-rest` (ACE-Step 1.5 2B turbo through the REST server) |
 | Cover, repaint a time range, one part out of a mix | ComfyUI first: `--task cover` or `repaint` on `acestep-xl-sft`, `--task extract` on `acestep-xl-base` |
 | Extend, lego, complete | ACE-Step REST tasks |
 | One part added to a kept take | recipe `acestep-rest-lego` (`--task lego`, the 2B base model) |
 | Song with sung lyrics | `acestep-xl-sft` with lyrics, `minimax-music3` as a second opinion |
-| Lyrics-led song with an editable score | `yue2-3b-int8` (ComfyUI native) |
+| Lyrics-led song with an editable score | `yue2-3b-int8` (ComfyUI native); `--task cover` sings over a source's melody |
 | Loops and SFX from licensed training data | `stable-audio3-medium` (ComfyUI native, no vocals) |
 | Hosted, paid | Lyria 3.5 or ElevenLabs Music, after the cost is approved |
 | Suno, Udio | manual only, never automated |
