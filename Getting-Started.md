@@ -120,7 +120,7 @@ python mw.py doctor
 [exit 0]
 ```
 
-`doctor` exits 0 even when nothing is reachable: read `recipes_runnable` and each host's `up`. On a machine with a ComfyUI on port 8199 that holds the music models, and librosa 1.0.0 installed (Windows run, 2026-11-03):
+`doctor` exits 0 even when nothing is reachable: read `recipes_runnable` and each host's `up`. On a machine with a ComfyUI on port 8199 that holds the music models, and librosa 1.0.0 installed (Windows run, 2026-11-06):
 
 ```sh
 python mw.py doctor --host http://127.0.0.1:8199
