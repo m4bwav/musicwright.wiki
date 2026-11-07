@@ -72,7 +72,7 @@ From AGENTS.md and `.github/workflows/release.yml`:
 1. When a packaged file changes, bump the version in `.claude-plugin/plugin.json`, `VERSION` in `mw.py` and the root `CHANGELOG.md`.
 2. Push a tag `vX.Y.Z`. The release workflow checks the tag against `plugin.json` (it fails when they differ), installs ffmpeg, runs the three checks, zips `skills/` with the README, LICENSE and SECURITY.md as `musicwright-X.Y.Z.zip`, and publishes a GitHub release with generated notes and install instructions.
 
-Eighteen tags have been released, `v0.1.0` to `v0.1.17` ([Versions and upgrading](Versions-and-Upgrading)). Work goes to `main` through pull requests, and merged branches are deleted.
+Twenty tags have been released, `v0.1.0` to `v0.1.19` ([Versions and upgrading](Versions-and-Upgrading)). Work goes to `main` through pull requests, and merged branches are deleted.
 
 ## Changing a skill
 

@@ -2,6 +2,8 @@ musicwright is released as tags on GitHub. Each tag runs the release workflow, w
 
 | Version | Date | Tag points at | What it holds |
 |---|---|---|---|
+| 0.1.19 | 2026-11-07 | 3211a94 (pull request #114) | blind test results: under-speech caption words removed, `qsin` kept for fade-outs, a roll-off note for 128 kbps MP3 |
+| 0.1.18 | 2026-11-06 | bbcb436 (pull request #110) | `diff`, `seam --chords`, `analyze --bpm` and `key_ends`, dither and `--bits` in `loop`, a clearer pack refusal |
 | 0.1.17 | 2026-11-06 | 6eef41b (pull request #104) | `master --shared-gain`; the SFT pack recommended for calm and combat; stingers play at once by default |
 | 0.1.16 | 2026-11-06 | 45eb45a (pull request #96) | craft notes in produce, `analyze` and `pulse` readings, and compose, from three books |
 | 0.1.15 | 2026-11-06 | d6cd6cc (pull request #95) | craft notes in score, produce, compose and generate, from four books |
@@ -20,6 +22,14 @@ musicwright is released as tags on GitHub. Each tag runs the release workflow, w
 | 0.1.2 | 2026-10-25 | b56242e (pull request #14) | the 0.1.1 commands and skills with three fixes found by this wiki's 0.1.1 run: `mixcheck` and `compare` on static ffmpeg 7.0.2, `seam` on a downbeat loop, `pulse` on a swelling tone |
 | 0.1.1 | 2026-10-23 | 2e5052d (pull request #10) | 25 `mw.py` commands, 5 recipes, 8 loudness presets with an `lra_hint`, notation, mix checks, layering, the listening-check rulings and the bug fixes below |
 | 0.1.0 | 2026-10-17 | e22d9f9 (pull request #4) | the seven skills, `mw.py` with 15 commands, 4 recipes, 8 loudness presets, the checks and CI |
+
+## 0.1.19 (2026-11-07)
+
+No command changed. The advice to caption cues under speech with texture words is gone after it failed a blind test, so do not expect those words to clear a cue for a voice.
+
+## 0.1.18 (2026-11-06)
+
+Adds `diff` and the options under [seam](Commands#seam), [loop](Commands#loop) and [analyze](Commands#analyze). `loop`'s default 16-bit WAV is now dithered, so its samples differ from an earlier version's.
 
 ## 0.1.17 (2026-11-06)
 

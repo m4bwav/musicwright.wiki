@@ -33,6 +33,6 @@ Gotchas it carries: short renders often go quiet at the end (render longer, then
 
 ## Files
 
-`skills/musicwright/`: `SKILL.md`; `scripts/mw.py`; `references/cli.md` (all 26 commands), `listening.md` (sheets, the critique checklist, what to ask the listener), `contract.md` (the project folder for other plugins), `tools.md` (other skills, MCP servers and DAW bridges), `recipes.json` and `loudness.json` (the data `mw.py` reads, on [Recipes and loudness presets](Recipes-and-Loudness-Presets)).
+`skills/musicwright/`: `SKILL.md`; `scripts/mw.py`; `references/cli.md` (all 27 commands), `listening.md` (sheets, the critique checklist, what to ask the listener), `contract.md` (the project folder for other plugins), `tools.md` (other skills, MCP servers and DAW bridges), `recipes.json` and `loudness.json` (the data `mw.py` reads, on [Recipes and loudness presets](Recipes-and-Loudness-Presets)).
 
 Maintenance: tier `fast` (next research check due 2026-10-31). `evals/evals.json` holds 7 cases; `TESTS.md` records three runs (4/6 and 6/6 on 2026-10-17, 6/6 on 2026-10-23).

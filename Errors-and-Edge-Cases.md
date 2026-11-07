@@ -1,4 +1,4 @@
-Every error below was printed by `mw.py` 0.1.17 (tag `v0.1.17`, 6eef41b) in the runs these pages come from, unless it says "from the code". The behaviour notes are things the README and the skills do not say.
+Every error below was printed by `mw.py` 0.1.17 (tag `v0.1.17`, 6eef41b; 0.1.19 changed none of them except the SFT pack refusal, on [Commands](Commands)) in the runs these pages come from, unless it says "from the code". The behaviour notes are things the README and the skills do not say.
 
 ## Exit codes
 

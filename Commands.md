@@ -1,4 +1,4 @@
-`mw.py` 0.1.17 has 26 commands. Every one prints exactly one JSON object on standard output, indented by one space. A failure prints `{"ok": false, "command": ..., "error": ...}` and exits 1; an argument error is printed by Python's argparse instead, as usage text on standard error with exit code 2 ([Errors](Errors-and-Edge-Cases#exit-codes)). Paths in `out`, `dir` and `sheet` fields are absolute; paths in `file` fields are as you typed them.
+`mw.py` 0.1.19 has 27 commands. Every one prints exactly one JSON object on standard output, indented by one space. A failure prints `{"ok": false, "command": ..., "error": ...}` and exits 1; an argument error is printed by Python's argparse instead, as usage text on standard error with exit code 2 ([Errors](Errors-and-Edge-Cases#exit-codes)). Paths in `out`, `dir` and `sheet` fields are absolute; paths in `file` fields are as you typed them.
 
 In the outputs below, `[exit N]` is the exit code, added by the program that ran the examples; `<work>` is the scratch folder they ran in. Most examples use the stand-in files described on [Workflows](Workflows#a-stand-in-take). Since 0.1.1 every command that writes a file creates the output's folder when it is missing ([Errors](Errors-and-Edge-Cases#output-folders)).
 
@@ -8,7 +8,7 @@ In the outputs below, `[exit N]` is the exit code, added by the program that ran
 | Generate | [gen](#gen) |
 | Measure and look | [measure](#measure), [sheet](#sheet), [mixcheck](#mixcheck), [compare](#compare), [analyze](#analyze), [pulse](#pulse), [curve](#curve), [answer](#answer) |
 | Listen fairly | [preview](#preview) |
-| Finish | [master](#master), [edit](#edit), [join](#join), [loop](#loop), [seam](#seam), [duck](#duck), [mix](#mix), [monobass](#monobass) |
+| Finish | [master](#master), [edit](#edit), [join](#join), [loop](#loop), [seam](#seam), [diff](#diff), [duck](#duck), [mix](#mix), [monobass](#monobass) |
 | Notation | [render](#render), [notate](#notate), [transcribe](#transcribe) |
 | Remember | [verdict](#verdict), [ledger](#ledger), [note](#note) |
 
@@ -24,7 +24,7 @@ python mw.py --help
 
 ```text
 usage: mw.py [-h] [--version]
-             {doctor,new,gen,measure,sheet,master,edit,join,loop,seam,duck,mix,analyze,pulse,curve,answer,mixcheck,compare,preview,monobass,render,notate,transcribe,verdict,ledger,note} ...
+             {doctor,new,gen,measure,sheet,master,edit,join,loop,seam,diff,duck,mix,analyze,pulse,curve,answer,mixcheck,compare,preview,monobass,render,notate,transcribe,verdict,ledger,note} ...
 
 musicwright CLI: generate, measure, look at, finish and log music.
 
@@ -45,6 +45,7 @@ Commands
   join     crossfade movements into one cue
   loop     make a seamless loop (tail crossfaded into head), optionally bar-aligned, and check the seam
   seam     score how audible a file's loop seam is
+  diff     write what changed between two aligned versions as audio
   duck     duck music under dialogue or a video's own sound, optionally remux the video
   mix      layer stems (gain, offset, pan) into one file and write the aligned stems
   pulse    is there a beat: onsets, inter-onset spread, autocorrelation and grid fit (stdlib)
@@ -62,7 +63,7 @@ Commands
   note     append a taste note, lesson or recipe to the studio
 
 positional arguments:
-  {doctor,new,gen,measure,sheet,master,edit,join,loop,seam,duck,mix,analyze,pulse,curve,answer,mixcheck,compare,preview,monobass,render,notate,transcribe,verdict,ledger,note}
+  {doctor,new,gen,measure,sheet,master,edit,join,loop,seam,diff,duck,mix,analyze,pulse,curve,answer,mixcheck,compare,preview,monobass,render,notate,transcribe,verdict,ledger,note}
     doctor              what is installed and reachable
     new                 scaffold a music project folder
     gen                 render takes
@@ -74,6 +75,7 @@ positional arguments:
     join                crossfade movements into one cue
     loop                make a seamless loop
     seam                score a loop seam
+    diff                write the difference between two files
     duck                duck music under dialogue or a video's sound
     mix                 layer stems with gain, offset and pan into one file
     analyze             tempo, key, tuning, repetition and sections (librosa)
@@ -2795,7 +2797,7 @@ python mw.py gen --recipe acestep-xl-base --task extract --src take.wav --track 
 
 ### The SFT pack and the YuE2 melody cover
 
-New in 0.1.13. `acestep-xl-sft-pack` runs through the optional ComfyUI-AceStep_SFT custom nodes, which `gen` and `doctor` check for. It does text to music only, so a cover on it is refused; the refusal's wording, which says ACE-Step recipes do covers in ComfyUI, does not make an exception for this one. `--task cover` on `yue2-3b-int8` sings new style and lyrics over a melody that SheetSage2 transcribes from the source (`melody_encoder` in the recipe):
+New in 0.1.13. `acestep-xl-sft-pack` runs through the optional ComfyUI-AceStep_SFT custom nodes, which `gen` and `doctor` check for. It does text to music only, so a cover on it is refused, and since 0.1.18 the refusal says so and names the recipes that can. `--task cover` on `yue2-3b-int8` sings new style and lyrics over a melody that SheetSage2 transcribes from the source (`melody_encoder` in the recipe):
 
 ```sh
 python mw.py gen --recipe acestep-xl-sft-pack --caption "calm ambient pads" --duration 30 --seeds 45 --name pack --out music/pack --dry-run
@@ -2911,7 +2913,7 @@ python mw.py gen --recipe yue2-3b-int8 --task cover --src take.wav --caption "fo
 {
  "ok": false,
  "command": "gen",
- "error": "--task cover runs on the ACE-Step REST server; use --recipe acestep-rest (in ComfyUI the ACE-Step recipes do cover and repaint, acestep-xl-base does extract)"
+ "error": "acestep-xl-sft-pack does text to music only; for --task cover use --recipe acestep-xl-sft in ComfyUI or acestep-rest"
 }
 [exit 1]
 {
@@ -4383,6 +4385,35 @@ python mw.py loop take.wav --start 10 --end 12 --out out/x.wav
 [exit 1]
 ```
 
+### 16-bit dither and `--bits`
+
+New in 0.1.18. The 16-bit WAV is dithered (triangular). `--bits 24` writes 24-bit with no dither:
+
+```sh
+python mw.py loop a.wav --bits 24 --out l24.wav
+```
+
+```json
+{
+ "ok": true,
+ "out": ".\\l24.wav",
+ "loop_length_s": 6.5,
+ "source_window_s": [
+  0.0,
+  8.0
+ ],
+ "xfade_s": 1.5,
+ "seam": {
+  "file": "l24.wav",
+  "seam_jump": 41,
+  "p99_step": 204,
+  "ratio": 0.2,
+  "level_jump_db": -0.0,
+  "verdict": "clean"
+ }
+}
+```
+
 ## seam
 
 Scores how audible a file's loop point is: `seam_jump` is the difference between the last and the first sample (16-bit, left channel), `p99_step` the file's own 99th-percentile sample-to-sample step, `ratio` the first over the second, and `level_jump_db` the level at the start against the level at the end. Since 0.1.2 each end's level is read from a robust line (Theil-Sen) through the 50 ms window levels over that half second, taken at the seam, so one drum hit on the first beat, or a swell running through the seam, does not count as a jump. 0.1.1 took the median of those windows; 0.1.0 compared the first and last 50 ms alone. Verdicts: "clean" (ratio 2 or less, level jump under 3 dB), "check by ear" (ratio 5 or less, under 6 dB), otherwise "audible seam likely". Files that are not 16-bit WAV are converted first.
@@ -4452,6 +4483,64 @@ python mw.py seam step.wav
 ```
 
 The samples meet smoothly (ratio 0.5), but the level jump of 6.02 dB makes it "audible seam likely".
+
+### `--chords`
+
+New in 0.1.18. Compares the notes in the file's last and first second. It is reported only: nothing is calibrated, so there is no flag or threshold.
+
+```sh
+python mw.py seam a.wav --chords
+```
+
+```json
+{
+ "ok": true,
+ "files": [
+  {
+   "file": "a.wav",
+   "seam_jump": 215,
+   "p99_step": 205,
+   "ratio": 1.05,
+   "level_jump_db": -0.0,
+   "verdict": "clean",
+   "chords": {
+    "similarity": 1.0,
+    "tail_pitches": [
+     "A",
+     "E",
+     "G#"
+    ],
+    "head_pitches": [
+     "A",
+     "E",
+     "G#"
+    ],
+    "window_s": 1.0,
+    "note": "uncalibrated: a low value means the ends use different notes, which can still be a good chord change; judge by ear"
+   }
+  }
+ ]
+}
+```
+
+## diff
+
+New in 0.1.18. Writes what changed between two aligned versions as audio, level-matched unless `--raw`, and reports the residual in dB. The files must start together. Options: `--out` (required), `--raw`, `--rate`.
+
+```sh
+python mw.py diff a.wav b.wav --out delta.wav
+```
+
+```json
+{
+ "ok": true,
+ "out": ".\\delta.wav",
+ "residual_db": -10.9,
+ "gain_applied_db": 3.42,
+ "length_gap_s": 0.0,
+ "reading": "residual_db is the difference's energy against the first file; null means identical. The files must start together: an offset makes this read loud whatever changed."
+}
+```
 
 ## duck
 
@@ -5048,6 +5137,25 @@ python mw.py analyze out/score.wav --sections "Dread|Turn|Dawn"
 The boundaries came back at 25.4 and 35.1 seconds, inside the two crossfades. The score has no beat, so `tempo_bpm` is 0.0 and the bar fields are null.
 
 Since 0.1.6 each file also reports `key_margin` (the top key's profile score minus the runner-up's) and `runner_up_relation` (`relative`, `parallel`, `fifth` or null), and a margin under 0.05 flags KEY-AMBIGUOUS, as on `out/score.wav` above (Windows run).
+
+### `--bpm` and `key_ends`
+
+New in 0.1.18. `--bpm N` passes an expected tempo to librosa as `start_bpm`, and the file's result reports it as `tempo_prior_bpm`. `analyze` also reports `key_ends`, the key of the head and the tail. The tail and head need a file of at least 9 seconds. On a 40-second test tone, `analyze long.wav --bpm 120` gave:
+
+```json
+{
+ "tempo_prior_bpm": 120.0,
+ "key": "A minor",
+ "key_ends": {
+  "head": "A minor",
+  "tail": "A minor",
+  "agree_with_whole": [
+   "head",
+   "tail"
+  ]
+ }
+}
+```
 
 ## pulse
 
