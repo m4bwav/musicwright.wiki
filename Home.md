@@ -66,6 +66,7 @@ The `[exit 0]` line is the exit code, added by the run that produced the output;
 - [Workflows](Workflows): a game loop, a film score under dialogue, a finished download and choosing between takes, end to end.
 - [Errors and edge cases](Errors-and-Edge-Cases): every error a run showed, exit codes, and the behaviour the README does not mention.
 - [FAQ](FAQ): listening, licences, Suno and Udio, game loops in Unity, GPUs, privacy.
+- [Works with](Works-With): the plugins it pairs with and why.
 - [Versions and upgrading](Versions-and-Upgrading): the releases, what changed in each, and what to check when you upgrade.
 - [Development](Development): the checks, the tests, CI and how a release is made.
 

@@ -9,6 +9,7 @@ Using it
 - [Workflows](Workflows)
 - [Errors and edge cases](Errors-and-Edge-Cases)
 - [FAQ](FAQ)
+- [Works with](Works-With)
 
 The skills
 
