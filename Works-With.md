@@ -33,3 +33,7 @@ For a Project Nexus scene, madnesswright-scenes writes a design one-pager, and m
 ## everscout
 
 The `ai-music` beat brings model news and distilled music books. Refreshes and new rules start from its leads.
+
+## fractalwright
+
+[fractalwright](https://github.com/m4bwav/fractalwright): musicwright's per-frame band levels and beats drive fractalwright's audio-reactive fractal visuals.
