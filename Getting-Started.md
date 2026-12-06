@@ -1,5 +1,17 @@
 musicwright is a folder of seven skills (`skills/musicwright*`) that share one script, `skills/musicwright/scripts/mw.py`. Install all seven together: the siblings call the hub's script.
 
+## Setup checklist
+
+New to this? Do these in order, skipping any you already have. `python mw.py doctor` shows what is found at any point.
+
+1. Python 3.9 or later. Skip if `python --version` prints 3.9 or later; otherwise see [Install Python](Install-Python).
+2. ffmpeg and ffprobe. Skip if `ffmpeg -version` works; otherwise see [Install ffmpeg](Install-Ffmpeg).
+3. For making music: ComfyUI with a music model ([Install ComfyUI](Install-ComfyUI)).
+4. Optional: FluidSynth and a SoundFont, for `render` with real instruments ([Install FluidSynth](Install-FluidSynth)).
+5. The plugin, as in [Install](#install) below.
+
+Stuck? See [Troubleshooting](Troubleshooting).
+
 ## Install
 
 ### As a Claude Code plugin

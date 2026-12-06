@@ -1,8 +1,16 @@
 [Home](Home)
 
-Using it
+Setup
 
 - [Getting started](Getting-Started)
+- [Install Python](Install-Python)
+- [Install ffmpeg](Install-Ffmpeg)
+- [Install ComfyUI](Install-ComfyUI)
+- [Install FluidSynth](Install-FluidSynth)
+- [Troubleshooting](Troubleshooting)
+
+Using it
+
 - [Commands](Commands)
 - [Recipes and loudness presets](Recipes-and-Loudness-Presets)
 - [The project contract and studio](The-Project-Contract-and-Studio)

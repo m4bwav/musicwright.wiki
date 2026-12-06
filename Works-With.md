@@ -1,5 +1,3 @@
-# Works with
-
 musicwright owns music: composing, generating, producing, game loops and scoring to picture. The plugins next to it own other parts of a soundtrack or project. They share files on disk (a cue list, `voices.json`, `sounds.json`, an askwright page) and never import each other, so each pairing is optional.
 
 ## sfxwright
