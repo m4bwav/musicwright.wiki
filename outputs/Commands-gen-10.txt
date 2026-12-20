@@ -1,0 +1,208 @@
+{
+ "ok": true,
+ "dry_run": true,
+ "host": "http://127.0.0.1:8188",
+ "jobs": [
+  {
+   "seed": 31,
+   "graph": {
+    "1": {
+     "class_type": "UNETLoader",
+     "inputs": {
+      "unet_name": "acestep_v1.5_xl_base_bf16.safetensors",
+      "weight_dtype": "default"
+     }
+    },
+    "2": {
+     "class_type": "DualCLIPLoader",
+     "inputs": {
+      "clip_name1": "qwen_0.6b_ace15.safetensors",
+      "clip_name2": "qwen_1.7b_ace15.safetensors",
+      "type": "ace",
+      "device": "default"
+     }
+    },
+    "3": {
+     "class_type": "VAELoader",
+     "inputs": {
+      "vae_name": "ace_1.5_vae.safetensors"
+     }
+    },
+    "4": {
+     "class_type": "ModelSamplingAuraFlow",
+     "inputs": {
+      "shift": 3.0,
+      "model": [
+       "1",
+       0
+      ]
+     }
+    },
+    "5": {
+     "class_type": "MWAceStep15TaskTextEncode",
+     "inputs": {
+      "clip": [
+       "2",
+       0
+      ],
+      "text": "",
+      "task_type": "extract",
+      "track_name": "drums",
+      "lyrics": "",
+      "bpm": 90,
+      "duration": 45.0,
+      "keyscale": "C major",
+      "timesignature": "4",
+      "language": "en",
+      "seed": 31
+     }
+    },
+    "6": {
+     "class_type": "ConditioningZeroOut",
+     "inputs": {
+      "conditioning": [
+       "5",
+       0
+      ]
+     }
+    },
+    "8": {
+     "class_type": "SamplerCustomAdvanced",
+     "inputs": {
+      "noise": [
+       "16",
+       0
+      ],
+      "guider": [
+       "13",
+       0
+      ],
+      "sampler": [
+       "14",
+       0
+      ],
+      "sigmas": [
+       "15",
+       0
+      ],
+      "latent_image": [
+       "12",
+       0
+      ]
+     }
+    },
+    "9": {
+     "class_type": "VAEDecodeAudio",
+     "inputs": {
+      "samples": [
+       "8",
+       0
+      ],
+      "vae": [
+       "3",
+       0
+      ]
+     }
+    },
+    "10": {
+     "class_type": "SaveAudio",
+     "inputs": {
+      "audio": [
+       "9",
+       0
+      ],
+      "filename_prefix": "musicwright/drums_s31"
+     }
+    },
+    "11": {
+     "class_type": "LoadAudio",
+     "inputs": {
+      "audio": "musicwright/take.wav"
+     }
+    },
+    "12": {
+     "class_type": "VAEEncodeAudio",
+     "inputs": {
+      "audio": [
+       "11",
+       0
+      ],
+      "vae": [
+       "3",
+       0
+      ]
+     }
+    },
+    "13": {
+     "class_type": "MWAceStep15ExtractGuider",
+     "inputs": {
+      "model": [
+       "4",
+       0
+      ],
+      "positive": [
+       "5",
+       0
+      ],
+      "negative": [
+       "6",
+       0
+      ],
+      "cfg": 7.0,
+      "source_latents": [
+       "12",
+       0
+      ],
+      "track_name": "drums"
+     }
+    },
+    "14": {
+     "class_type": "KSamplerSelect",
+     "inputs": {
+      "sampler_name": "er_sde"
+     }
+    },
+    "15": {
+     "class_type": "BasicScheduler",
+     "inputs": {
+      "model": [
+       "4",
+       0
+      ],
+      "scheduler": "linear_quadratic",
+      "steps": 50,
+      "denoise": 1.0
+     }
+    },
+    "16": {
+     "class_type": "RandomNoise",
+     "inputs": {
+      "noise_seed": 31
+     }
+    }
+   }
+  }
+ ],
+ "params": {
+  "unet": "acestep_v1.5_xl_base_bf16.safetensors",
+  "clip1": "qwen_0.6b_ace15.safetensors",
+  "clip2": "qwen_1.7b_ace15.safetensors",
+  "vae": "ace_1.5_vae.safetensors",
+  "shift": 3.0,
+  "steps": 50,
+  "cfg": 7.0,
+  "sampler": "er_sde",
+  "scheduler": "linear_quadratic",
+  "lm_cfg": 2.0,
+  "temperature": 0.85,
+  "top_p": 0.9,
+  "timesignature": "4",
+  "language": "en"
+ },
+ "filled_in": [
+  "bpm 90",
+  "key C major"
+ ],
+ "filled_note": "the ACE-Step text encoder needs a tempo and a key, so the recipe's values were sent; pass --bpm and --key to choose them"
+}
+[exit 0]

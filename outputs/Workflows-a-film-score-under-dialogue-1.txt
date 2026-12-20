@@ -1,0 +1,53 @@
+{
+ "ok": true,
+ "out": "<work>/music/short/out/score.wav",
+ "duration_s": 46.0,
+ "crossfade_centres_s": [
+  24.0,
+  34.0
+ ],
+ "note": "each crossfade starts at the hit point and lasts --xfade seconds"
+}
+[exit 0]
+{
+ "ok": true,
+ "out": "<work>/music/short/out/score_web.wav",
+ "preset": "web-video",
+ "target": {
+  "lufs": -16,
+  "true_peak": -1.5
+ },
+ "preset_note": "music bed or score under web video; one level for every cue in a film.",
+ "lra_hint": "narrow: phones and laptops under speech; keep sections within a few LU of each other",
+ "normalization": "linear",
+ "before": {
+  "lufs_i": -17.4,
+  "true_peak_dbtp": -10.6,
+  "lra": 8.3
+ },
+ "after": {
+  "lufs_i": -15.9,
+  "true_peak_dbtp": -9.2,
+  "lra": 8.3,
+  "duration_s": 46.0,
+  "sample_rate": 48000
+ },
+ "warnings": []
+}
+[exit 0]
+{
+ "ok": true,
+ "out": "<work>/music/short/out/cut_scored.mp4",
+ "returns": "the video with the ducked mix",
+ "duration_s": 20.0,
+ "remuxed_video": true,
+ "settings": {
+  "music_gain_db": 0.0,
+  "threshold": 0.03,
+  "ratio": 4,
+  "attack_ms": 40,
+  "release_ms": 500
+ },
+ "next": "run measure on the result and master it to the destination preset"
+}
+[exit 0]

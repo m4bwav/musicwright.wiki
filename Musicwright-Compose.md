@@ -38,7 +38,7 @@ Nothing is installed (MuseScore, LilyPond, FluidSynth, a DAW bridge) without say
 
 ## Notation to audio and back
 
-`render --check` also reports `key_fit` since 0.1.4 ([Commands](Commands#render)). New in 0.1.1 (Step 4 of the skill; `references/notation.md` has the formats, tools and limits):
+`render --check` also reports `key_fit` since 0.1.4 ([Commands](Commands-render)). New in 0.1.1 (Step 4 of the skill; `references/notation.md` has the formats, tools and limits):
 
 1. Play it: `mw.py render <file> --check` reads ABC, ASCII tab, MusicXML or MIDI and lists bars that do not add up; then `render <file> --out out/x.wav`. Tabs carry no rhythm: say the tempo and check the step it chose.
 2. Make it sound performed: the render can be the source of an ACE-Step cover (strength 0.5 to 0.9). That route is experimental and had not been run on hardware at 0.1.1 (the project's handoff notes).
@@ -73,6 +73,6 @@ python pcg.py rhythm --seed 7 > rhythm.json
 python mw.py render rhythm.json --synth builtin --out rhythm.wav --mp4 rhythm.mp4
 ```
 
-Outputs of each command, including a transcription that split most notes in two: [Commands](Commands#render).
+Outputs of each command, including a transcription that split most notes in two: [Commands](Commands-render).
 
 Files: `skills/musicwright-compose/references/theory.md`, `vocabulary.md`, `symbolic.md`, `notation.md`. Maintenance: tier `moderate` (next check due 2026-11-16); 11 eval cases, four runs recorded in `TESTS.md` (the latest 3/3 on 2026-10-23).

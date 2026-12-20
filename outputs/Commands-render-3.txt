@@ -1,0 +1,38 @@
+{
+ "ok": true,
+ "score": "<work>/riff.txt",
+ "read_as": "tab",
+ "title": "tab",
+ "tracks": [
+  {
+   "name": "tab",
+   "program": 25,
+   "drums": false,
+   "notes": 11,
+   "range": [
+    "D2",
+    "C4"
+   ]
+  }
+ ],
+ "notes": 11,
+ "beats": 4.0,
+ "duration_s": 2.4,
+ "bpm": 100.0,
+ "tempo_changes": 0,
+ "meter": "4/4",
+ "key": null,
+ "warnings": [
+  "tab has no rhythm: each column taken as 0.125 beats (the usual gap between notes = an eighth note); set --tab-step to change"
+ ],
+ "out": "<work>/out/riff.wav",
+ "midi": "<work>/out/riff.mid",
+ "synth": "builtin",
+ "measure": {
+  "duration_s": 3.9,
+  "lufs_i": -19.5,
+  "true_peak_dbtp": -5.4
+ },
+ "next": "listen, or make it sound performed with an AI cover of this render: mw.py gen --recipe acestep-rest --task cover --src OUT --strength 0.6 --caption \"<instruments, style>\" --seeds 1,2,3 (try 0.5-0.9)"
+}
+[exit 0]

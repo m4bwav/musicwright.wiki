@@ -27,7 +27,7 @@ The six recipes `gen` can run, with their parameters and sources, are on [Recipe
 ## Writing the prompt (ACE-Step)
 
 - The caption says what it sounds like: genre, era or production, 3 to 5 instruments, 2 to 3 mood words, "instrumental" or a vocal description, a structure hint.
-- Tempo and key stay out of the caption: they go in `--bpm` and `--key`. Leave them out and `gen` still sends 90 bpm and C major to ACE-Step ([why](Errors-and-Edge-Cases#gen-and-tempo-and-key)).
+- Tempo and key stay out of the caption: they go in `--bpm` and `--key`. Leave them out and `gen` still sends 90 bpm and C major to ACE-Step ([why](Errors-gen#gen-and-tempo-and-key)).
 - Sections say what happens over time: `--sections "Intro - breathy flute|Verse - melody|Outro - fading flute"` becomes bracketed lyrics; without sections the lyrics are `[Instrumental]`.
 - Say what is there: "solo flute, unaccompanied" works better than "no drums".
 - Noise textures (static, hiss, beeps) come out loud: qualify them or add them later.
@@ -49,11 +49,11 @@ Render 3 to 6 seeds of one caption, look and report, get a verdict, lock the bes
 | wrong tempo or key | set `--bpm` and `--key` |
 | goes quiet at the end | render 5 to 10 s longer, then trim with `edit` |
 
-What each override changes in the graph is shown on [Commands](Commands#gen).
+What each override changes in the graph is shown on [Commands](Commands-gen).
 
 ## Working from a source inside ComfyUI
 
-Cover and repaint run on the ACE-Step ComfyUI recipes since 0.1.6, and extract on `acestep-xl-base` since 0.1.7. Cover follows the source's semantic hints unless `--strength` asks for a partial denoise (the default since 0.1.8). Repaint, extract and hint cover need the custom nodes in the hub's `comfy_nodes/` folder. The options, dry runs and what the project measured are on [Commands](Commands#cover-repaint-and-extract-inside-comfyui).
+Cover and repaint run on the ACE-Step ComfyUI recipes since 0.1.6, and extract on `acestep-xl-base` since 0.1.7. Cover follows the source's semantic hints unless `--strength` asks for a partial denoise (the default since 0.1.8). Repaint, extract and hint cover need the custom nodes in the hub's `comfy_nodes/` folder. The options, dry runs and what the project measured are on [Commands](Commands-gen-cover-repaint-and-extract-inside-comfyui).
 
 ## Adding a part to a kept take
 
@@ -64,11 +64,11 @@ New in 0.1.1 (Step 5 of the skill):
 3. Lego plays along rather than answering. For call and response, `mw.py duck part.wav --under lead.flac --stem --out answer.wav`, then `mw.py answer answer.wav --lead lead.flac`.
 4. `mw.py mix lead.flac answer.wav --stems stems/ --out mix.wav`, and the listener judges the plain and the ducked mix side by side.
 
-The dry run, the checks on `--task` and the `answer` output are on [Commands](Commands#adding-a-part-to-a-kept-take).
+The dry run, the checks on `--task` and the `answer` output are on [Commands](Commands-gen-adding-a-part-to-a-kept-take).
 
 ## Long pieces
 
-One caption holds one colour. A cue that travels from dread to dawn is rendered as movements, each with its own caption, key and length a few seconds longer than its slot, then joined on the hit points with `mw.py join` ([Commands](Commands#join), [Workflows](Workflows#a-film-score-under-dialogue)).
+One caption holds one colour. A cue that travels from dread to dawn is rendered as movements, each with its own caption, key and length a few seconds longer than its slot, then joined on the hit points with `mw.py join` ([Commands](Commands-join), [Workflows](Workflows-a-film-score-under-dialogue)).
 
 ## Rules
 

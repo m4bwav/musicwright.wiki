@@ -1,0 +1,67 @@
+{
+ "ok": true,
+ "files": [
+  {
+   "file": "wide.wav",
+   "duration_s": 20.0,
+   "lufs_i": -11.6,
+   "true_peak_dbtp": -6.1,
+   "plr_db": 5.5,
+   "psr_db": 5.5,
+   "contour": {
+    "short_term_p10": -11.6,
+    "short_term_median": -11.6,
+    "short_term_p90": -11.6,
+    "spread_lu": 0.0,
+    "loudest_10s_at_s": 3,
+    "by_tenth_lufs": [
+     -120.0,
+     -11.6,
+     -11.6,
+     -11.6,
+     -11.6,
+     -11.6,
+     -11.6,
+     -11.6,
+     -11.6,
+     -11.6
+    ]
+   },
+   "bands_db": {
+    "sub": -61.2,
+    "bass": -20.5,
+    "lowmid": -4.9,
+    "mid": -8.6,
+    "presence": -53.9,
+    "sibilance": -74.9,
+    "air": -83.8
+   },
+   "lowmid_excess_db": 9.7,
+   "presence_db": -53.6,
+   "stereo": {
+    "correlation": -0.38,
+    "low_correlation": -1.0,
+    "mono_fold_db": -5.1
+   },
+   "flags": [
+    {
+     "code": "OVER-LIMITED",
+     "says": "peak-to-loudness ratio 5.5 dB (under 8): squashed; after streaming normalisation it plays duller, not louder",
+     "try": "master to the destination preset without extra limiting, or re-roll; never add compression to AI output"
+    },
+    {
+     "code": "MONO-LOSS",
+     "says": "more side than mid (correlation -0.38): a mono speaker plays it 5.1 dB quieter and thinner",
+     "try": "check on a phone speaker; if it must work in mono, re-roll or rebuild from stems"
+    },
+    {
+     "code": "LOW-WIDE",
+     "says": "below 120 Hz the channels disagree (correlation -1.0)",
+     "try": "mw.py monobass IN --out OUT folds the lows to mono and leaves the rest as it is"
+    }
+   ]
+  }
+ ],
+ "reading": "pointers for what to listen to, not verdicts: analysers miss timing and character. bands_db are each band's level against the whole mid signal; plr_db is true peak minus integrated loudness; mono_fold_db is the level lost when both channels are summed"
+}
+[exit 0]

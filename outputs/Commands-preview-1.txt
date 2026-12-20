@@ -1,0 +1,32 @@
+{
+ "ok": true,
+ "as": "normal",
+ "matched_lufs": -16.0,
+ "previews": [
+  {
+   "preview": "<work>/blind/take_A.wav",
+   "gain_db": 5.8
+  },
+  {
+   "preview": "<work>/blind/take_B.wav",
+   "gain_db": 0.0
+  },
+  {
+   "preview": "<work>/blind/take_C.wav",
+   "gain_db": 1.4
+  }
+ ],
+ "reading": "every copy plays at one loudness, so the louder take no longer wins by being louder; rank on these, never on the raw takes; the key file (beside the folder, not in it) maps letters to takes: do not open it until the listener has ranked them",
+ "key_file": "<work>/blind_blind_key.json"
+}
+[exit 0]
+take_A.wav
+take_B.wav
+take_C.wav
+[exit 0]
+{
+ "take_A": "quiet_end.wav",
+ "take_B": "take.wav",
+ "take_C": "m1.wav"
+}
+[exit 0]

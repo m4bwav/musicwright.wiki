@@ -30,7 +30,7 @@ No command changed. The advice to caption cues under speech with texture words i
 
 ## 0.1.18 (2026-11-06)
 
-Adds `diff` and the options under [seam](Commands#seam), [loop](Commands#loop) and [analyze](Commands#analyze). `loop`'s default 16-bit WAV is now dithered, so its samples differ from an earlier version's.
+Adds `diff` and the options under [seam](Commands-seam), [loop](Commands-loop) and [analyze](Commands-analyze). `loop`'s default 16-bit WAV is now dithered, so its samples differ from an earlier version's.
 
 ## 0.1.17 (2026-11-06)
 
@@ -66,7 +66,7 @@ The tests went from 110 to 112 and the installed skills from 569 to 576 KB.
 
 ## 0.1.7 (2026-11-03)
 
-- `mw.py curve` ranks takes against a target loudness shape ([Commands](Commands#curve)).
+- `mw.py curve` ranks takes against a target loudness shape ([Commands](Commands-curve)).
 - `gen --recipe acestep-xl-base --task extract --track NAME` runs ACE-Step 1.5 extract inside ComfyUI, through nodes vendored from ComfyUI_RyanOnTheInside at 52daf66 (MIT). `sft` recipes refuse extract.
 - `gen --task cover --hints` covers inside ComfyUI from the source's semantic hints at denoise 1, refused with `--strength` or on REST.
 
@@ -93,9 +93,9 @@ Across 0.1.4 to 0.1.7 the tests went from 97 to 110 and the installed skills fro
 
 From the root [CHANGELOG](https://github.com/m4bwav/musicwright/blob/main/CHANGELOG.md), with what these pages' runs showed. No command, option or recipe was added; the fixes come from pull request #16.
 
-- On ffmpeg builds that abort with `best_input` (the static 7.0.2 build), `mixcheck` and `compare` still measure the padded copy for bands, stereo and contour, but take integrated loudness and true peak from the original file. A 3.5-second 44.1 kHz tone reads -21.8 LUFS on 7.0.2 and on 9.0.1 (0.1.2 read -22.0 on 7.0.2). On the 8 kHz mono `take_s1.flac` the 7.0.2 run's true peak moved from -13.5 to -10.5 dBTP, which now differs from the Windows run's -13.5 ([Errors](Errors-and-Edge-Cases#mixcheck-and-ffmpeg-70)).
+- On ffmpeg builds that abort with `best_input` (the static 7.0.2 build), `mixcheck` and `compare` still measure the padded copy for bands, stereo and contour, but take integrated loudness and true peak from the original file. A 3.5-second 44.1 kHz tone reads -21.8 LUFS on 7.0.2 and on 9.0.1 (0.1.2 read -22.0 on 7.0.2). On the 8 kHz mono `take_s1.flac` the 7.0.2 run's true peak moved from -13.5 to -10.5 dBTP, which now differs from the Windows run's -13.5 ([Errors](Errors-ffmpeg-missing-or-failing#mixcheck-and-ffmpeg-70)).
 - `mixcheck` `duration_s` is the file's length, not a count of whole-second blocks: 3.5 for that tone (0.1.2 printed 4), and whole-second files now print `45.0` where 0.1.2 printed `45`.
-- `pulse` sets `tempo_bpm`, `grid_deviation` and `grid_chance` to null when it says `none`: `m1.wav` printed 120.0, 0.02 and 0.219 in 0.1.2 ([Commands](Commands#pulse)).
+- `pulse` sets `tempo_bpm`, `grid_deviation` and `grid_chance` to null when it says `none`: `m1.wav` printed 120.0, 0.02 and 0.219 in 0.1.2 ([Commands](Commands-pulse)).
 
 The tests stay at 97; the installed skills went from 450 to 452 KB.
 
@@ -103,9 +103,9 @@ The tests stay at 97; the installed skills went from 450 to 452 KB.
 
 From the root [CHANGELOG](https://github.com/m4bwav/musicwright/blob/main/CHANGELOG.md), with what these pages' runs showed. No command, option or recipe was added; the fixes come from pull request #13.
 
-- `mixcheck` and `compare` no longer stop on ffmpeg builds that abort with `Assertion best_input >= 0` (the static 7.0.2 build) when the 48 kHz stream does not end on a whole second: `mw.py` pads a copy to whole seconds and measures again. On that build the stand-in take now prints the same numbers as the Windows run ([Errors](Errors-and-Edge-Cases#mixcheck-and-ffmpeg-70)).
-- `seam` reads the level jump from a robust (Theil-Sen) line through the 50 ms window levels at the seam. The 12-bar loop that starts on the stand-in take's kick went from 3.5 dB, "check by ear", to 1.29 dB, "clean"; a tone that drops to half level still reads 6.02 dB, "audible seam likely" ([Errors](Errors-and-Edge-Cases#seam-on-a-downbeat)).
-- `pulse` reports `onset_rise_db` and says `none` when onsets rise under 1 dB. The swelling tone `m1.wav`, called steady at 120 bpm by 0.1.1, now reads 0.41 dB and `none` ([Errors](Errors-and-Edge-Cases#pulse-on-a-sustained-tone)).
+- `mixcheck` and `compare` no longer stop on ffmpeg builds that abort with `Assertion best_input >= 0` (the static 7.0.2 build) when the 48 kHz stream does not end on a whole second: `mw.py` pads a copy to whole seconds and measures again. On that build the stand-in take now prints the same numbers as the Windows run ([Errors](Errors-ffmpeg-missing-or-failing#mixcheck-and-ffmpeg-70)).
+- `seam` reads the level jump from a robust (Theil-Sen) line through the 50 ms window levels at the seam. The 12-bar loop that starts on the stand-in take's kick went from 3.5 dB, "check by ear", to 1.29 dB, "clean"; a tone that drops to half level still reads 6.02 dB, "audible seam likely" ([Errors](Errors-seam-on-a-downbeat)).
+- `pulse` reports `onset_rise_db` and says `none` when onsets rise under 1 dB. The swelling tone `m1.wav`, called steady at 120 bpm by 0.1.1, now reads 0.41 dB and `none` ([Errors](Errors-pulse-on-a-sustained-tone)).
 - The CHANGELOG corrects 0.1.1's size line: the installed skills are 450 KB (`budget.py`, yellow).
 
 The tests went from 92 to 97. Between the two tags, CI on Ubuntu moved from apt's ffmpeg to a static 9.0 build ([Development](Development#ci)).
@@ -188,7 +188,7 @@ Update the plugin (Claude Code's `/plugin` menu, or `git pull` in a plain-skills
 |---|---|
 | `master --lufs N` reporting `"preset": "streaming"` and writing `<name>_streaming.wav` | `"preset": "custom"`, `<name>_custom.wav`, `preset_note` and `lra_hint` null |
 | `duck` output being as long as the `--under` audio | an audio output keeps the music's length; a video output still ends with the video |
-| `seam`'s `level_jump_db` from the first and last 50 ms | the median over the first and last half second; the verdict can change ([Errors](Errors-and-Edge-Cases#seam-on-a-downbeat)) |
+| `seam`'s `level_jump_db` from the first and last 50 ms | the median over the first and last half second; the verdict can change ([Errors](Errors-seam-on-a-downbeat)) |
 | `verdict` accepting any path | a missing file that is not a logged take exits 1 |
 | verdict lines with `take` set to the file name with its extension | the stem; older lines keep their old value |
 | `new --preset <unknown>` writing the name | exits 1 |

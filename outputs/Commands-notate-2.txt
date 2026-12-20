@@ -1,0 +1,40 @@
+{
+ "ok": true,
+ "from": "tab",
+ "to": "abc",
+ "out": "<work>/out/riff.abc",
+ "title": "tab",
+ "tracks": [
+  {
+   "name": "tab",
+   "program": 25,
+   "drums": false,
+   "notes": 11,
+   "range": [
+    "D2",
+    "C4"
+   ]
+  }
+ ],
+ "notes": 11,
+ "beats": 4.0,
+ "duration_s": 2.4,
+ "bpm": 100.0,
+ "tempo_changes": 0,
+ "meter": "4/4",
+ "key": null,
+ "warnings": [
+  "tab has no rhythm: each column taken as 0.125 beats (the usual gap between notes = an eighth note); set --tab-step to change",
+  "notes were snapped to a grid of 4 steps a beat; triplets and free rhythm come out approximate"
+ ],
+ "next": "open .musicxml in MuseScore (free) for a printable score; mw.py render plays any of these back"
+}
+[exit 0]
+X:1
+T:tab
+M:4/4
+L:1/16
+Q:1/4=100
+K:Dm
+[D,,D,]2 [D,,D,]2 G,2 A,3 [D,,D,]2 F, A,2 C2 |]
+[exit 0]

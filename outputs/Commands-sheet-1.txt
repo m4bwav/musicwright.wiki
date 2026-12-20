@@ -1,0 +1,64 @@
+{
+ "ok": true,
+ "sheet": "<work>/sheets/demo.png",
+ "rows": [
+  "take.wav",
+  "take_s1.flac",
+  "quiet_end.wav"
+ ],
+ "layout": "per take, top to bottom: spectrogram 1200x240 (log frequency, 0-8000 Hz, time left to right) then waveform 1200x70",
+ "read_it": "open the PNG and look: one bright line with harmonics = one melodic voice; broad vertical stripes = drums; a wide low band = pad, drone or bass; dark columns = silence; a dark block at the end = the render went quiet",
+ "measure": [
+  {
+   "file": "take.wav",
+   "duration_s": 45.0,
+   "sample_rate": 44100,
+   "channels": 2,
+   "codec": "pcm_s16le",
+   "lufs_i": -16.0,
+   "lra": 1.9,
+   "true_peak_dbtp": -4.3,
+   "head_silence_s": 0.0,
+   "tail_silence_s": 0.0,
+   "gaps": [],
+   "sample_peak_db": -4.343293,
+   "flat_factor": 0.0,
+   "warnings": []
+  },
+  {
+   "file": "take_s1.flac",
+   "duration_s": 8.0,
+   "sample_rate": 8000,
+   "channels": 1,
+   "codec": "flac",
+   "lufs_i": -17.8,
+   "lra": 1.9,
+   "true_peak_dbtp": -10.5,
+   "head_silence_s": 0.0,
+   "tail_silence_s": 0.0,
+   "gaps": [],
+   "sample_peak_db": -10.457928,
+   "flat_factor": 0.0,
+   "warnings": []
+  },
+  {
+   "file": "quiet_end.wav",
+   "duration_s": 26.0,
+   "sample_rate": 48000,
+   "channels": 1,
+   "codec": "pcm_s16le",
+   "lufs_i": -21.8,
+   "lra": 1.8,
+   "true_peak_dbtp": -18.1,
+   "head_silence_s": 0.0,
+   "tail_silence_s": 6.0,
+   "gaps": [],
+   "sample_peak_db": -18.063921,
+   "flat_factor": 0.0,
+   "warnings": [
+    "6.0 s of silence at the end (render went quiet early: trim or re-roll)"
+   ]
+  }
+ ]
+}
+[exit 0]

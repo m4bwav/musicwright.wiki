@@ -1,0 +1,125 @@
+{
+ "ok": true,
+ "take": {
+  "file": "take.wav",
+  "duration_s": 45.0,
+  "lufs_i": -16.0,
+  "true_peak_dbtp": -4.3,
+  "plr_db": 11.7,
+  "psr_db": 10.9,
+  "contour": {
+   "short_term_p10": -17.1,
+   "short_term_median": -16.0,
+   "short_term_p90": -15.2,
+   "spread_lu": 1.9,
+   "loudest_10s_at_s": 24,
+   "by_tenth_lufs": [
+    -15.6,
+    -16.0,
+    -16.0,
+    -16.0,
+    -16.2,
+    -16.0,
+    -16.2,
+    -16.0,
+    -15.9,
+    -16.0
+   ]
+  },
+  "bands_db": {
+   "sub": -17.5,
+   "bass": -5.6,
+   "lowmid": -6.8,
+   "mid": -20.1,
+   "presence": -42.7,
+   "sibilance": -47.5,
+   "air": -50.9
+  },
+  "lowmid_excess_db": 6.1,
+  "presence_db": -39.0,
+  "stereo": {
+   "correlation": 1.0,
+   "low_correlation": 1.0,
+   "mono_fold_db": -0.0
+  },
+  "flags": [
+   {
+    "code": "MUDDY",
+    "says": "250-500 Hz sits 6.1 dB above the bass and mid bands' average",
+    "try": "with stems, cut 250-500 Hz on the pad or keys (not the bass); in a prompt, ask for fewer sustained low-mid parts"
+   }
+  ]
+ },
+ "ref": {
+  "file": "out/score.wav",
+  "duration_s": 46.0,
+  "lufs_i": -17.4,
+  "true_peak_dbtp": -10.6,
+  "plr_db": 6.8,
+  "psr_db": 4.3,
+  "contour": {
+   "short_term_p10": -23.7,
+   "short_term_median": -17.8,
+   "short_term_p90": -15.5,
+   "spread_lu": 8.2,
+   "loudest_10s_at_s": 21,
+   "by_tenth_lufs": [
+    -15.2,
+    -18.9,
+    -18.1,
+    -17.3,
+    -18.9,
+    -16.1,
+    -18.0,
+    -17.5,
+    -17.8,
+    -18.3
+   ]
+  },
+  "bands_db": {
+   "sub": -43.3,
+   "bass": -4.5,
+   "lowmid": -7.4,
+   "mid": -21.7,
+   "presence": -68.7,
+   "sibilance": -90.3,
+   "air": -90.4
+  },
+  "lowmid_excess_db": 5.7,
+  "presence_db": -70.4,
+  "stereo": {
+   "correlation": 1.0,
+   "low_correlation": 1.0,
+   "mono_fold_db": -0.0
+  },
+  "flags": [
+   {
+    "code": "OVER-LIMITED",
+    "says": "peak-to-loudness ratio 6.8 dB (under 8): squashed; after streaming normalisation it plays duller, not louder",
+    "try": "master to the destination preset without extra limiting, or re-roll; never add compression to AI output"
+   },
+   {
+    "code": "MUDDY",
+    "says": "250-500 Hz sits 5.7 dB above the bass and mid bands' average",
+    "try": "with stems, cut 250-500 Hz on the pad or keys (not the bass); in a prompt, ask for fewer sustained low-mid parts"
+   }
+  ]
+ },
+ "take_minus_ref": {
+  "lufs_i": 1.4,
+  "plr_db": 4.9,
+  "spread_lu": -6.3,
+  "bands_db": {
+   "sub": 25.8,
+   "bass": -1.1,
+   "lowmid": 0.6,
+   "mid": 1.6,
+   "presence": 26.0,
+   "sibilance": 42.8,
+   "air": 39.5
+  },
+  "correlation": 0.0
+ },
+ "reading": "bands are relative, so the loudness gap does not move them; a louder take sounds better to every listener: rank only on matched copies (mw.py preview). Use the reference for the concept, not to copy its spectrum. pointers for what to listen to, not verdicts: analysers miss timing and character. bands_db are each band's level against the whole mid signal; plr_db is true peak minus integrated loudness; mono_fold_db is the level lost when both channels are summed"
+}
+[exit 0]

@@ -1,0 +1,47 @@
+[exit 0]
+{
+ "ok": true,
+ "files": [
+  {
+   "file": "part35.wav",
+   "duration_s": 3.5,
+   "lufs_i": -21.8,
+   "true_peak_dbtp": -21.1,
+   "plr_db": 0.7,
+   "psr_db": 0.7,
+   "contour": {
+    "short_term_p10": -21.8,
+    "short_term_median": -21.8,
+    "short_term_p90": -21.8,
+    "spread_lu": 0.0,
+    "loudest_10s_at_s": 0,
+    "by_tenth_lufs": []
+   },
+   "bands_db": {
+    "sub": -51.5,
+    "bass": -20.5,
+    "lowmid": -5.0,
+    "mid": -8.6,
+    "presence": -55.1,
+    "sibilance": -74.6,
+    "air": -83.8
+   },
+   "lowmid_excess_db": 9.6,
+   "presence_db": -54.3,
+   "stereo": {
+    "correlation": 1.0,
+    "low_correlation": null,
+    "mono_fold_db": -0.0
+   },
+   "flags": [
+    {
+     "code": "OVER-LIMITED",
+     "says": "peak-to-loudness ratio 0.7 dB (under 8): squashed; after streaming normalisation it plays duller, not louder",
+     "try": "master to the destination preset without extra limiting, or re-roll; never add compression to AI output"
+    }
+   ]
+  }
+ ],
+ "reading": "pointers for what to listen to, not verdicts: analysers miss timing and character. bands_db are each band's level against the whole mid signal; plr_db is true peak minus integrated loudness; mono_fold_db is the level lost when both channels are summed"
+}
+[exit 0]

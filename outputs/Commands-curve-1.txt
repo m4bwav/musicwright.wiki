@@ -1,0 +1,89 @@
+[exit 0]
+[exit 0]
+{
+ "ok": true,
+ "shape": "0:-30,10:-18,50%:-14,end:-24",
+ "absolute": false,
+ "takes": [
+  {
+   "file": "arc.wav",
+   "duration_s": 40.0,
+   "offset_lu": 0.6,
+   "rms_error_lu": 1.48,
+   "correlation": 0.94,
+   "worst_s": 40,
+   "worst_error_lu": -5.0,
+   "spans": [
+    {
+     "from_s": 0.0,
+     "to_s": 10.0,
+     "target_lufs": [
+      -30.0,
+      -18.0
+     ],
+     "mean_error_lu": -0.7
+    },
+    {
+     "from_s": 10.0,
+     "to_s": 20.0,
+     "target_lufs": [
+      -18.0,
+      -14.0
+     ],
+     "mean_error_lu": -0.4
+    },
+    {
+     "from_s": 20.0,
+     "to_s": 40.0,
+     "target_lufs": [
+      -14.0,
+      -24.0
+     ],
+     "mean_error_lu": 0.4
+    }
+   ],
+   "rank": 1
+  },
+  {
+   "file": "level.wav",
+   "duration_s": 40.0,
+   "offset_lu": -1.4,
+   "rms_error_lu": 3.35,
+   "correlation": null,
+   "worst_s": 3,
+   "worst_error_lu": 7.4,
+   "spans": [
+    {
+     "from_s": 0.0,
+     "to_s": 10.0,
+     "target_lufs": [
+      -30.0,
+      -18.0
+     ],
+     "mean_error_lu": 3.2
+    },
+    {
+     "from_s": 10.0,
+     "to_s": 20.0,
+     "target_lufs": [
+      -18.0,
+      -14.0
+     ],
+     "mean_error_lu": -3.0
+    },
+    {
+     "from_s": 20.0,
+     "to_s": 40.0,
+     "target_lufs": [
+      -14.0,
+      -24.0
+     ],
+     "mean_error_lu": 0.0
+    }
+   ],
+   "rank": 2
+  }
+ ],
+ "reading": "rank 1 follows the shape best. rms_error_lu is the miss after removing the level offset (--absolute keeps it): under about 2 LU follows the curve, over 4 does not. mean_error_lu per span says where: plus is too loud there, minus too quiet. correlation near 1 means it rises and falls with the target even when the depth differs. Short-term loudness lags up to 3 s, so a hit in the shape reads late; the first 3 s are skipped"
+}
+[exit 0]

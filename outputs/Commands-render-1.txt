@@ -1,0 +1,62 @@
+{
+ "ok": true,
+ "score": "<work>/tune.abc",
+ "read_as": "abc",
+ "title": "Fixture tune",
+ "tracks": [
+  {
+   "name": "1",
+   "program": 0,
+   "drums": false,
+   "notes": 25,
+   "range": [
+    "E4",
+    "E5"
+   ]
+  }
+ ],
+ "notes": 25,
+ "beats": 24.0,
+ "duration_s": 12.0,
+ "bpm": 120.0,
+ "tempo_changes": 0,
+ "meter": "4/4",
+ "key": "G major",
+ "warnings": [
+  "9 chord symbols were not played (add --chords to play them)"
+ ],
+ "melody": [
+  {
+   "track": "1",
+   "notes": 25,
+   "leap_share": 0.0,
+   "unrecovered_leaps": 0,
+   "longest_step_run": 5,
+   "top_note_visits": 2,
+   "motif_share": 0.64,
+   "hints": [
+    "only 64% of the notes sit in a rhythm that comes back: build the line from one or two short motifs, repeated and varied"
+   ]
+  }
+ ],
+ "key_fit": {
+  "key": "G major",
+  "declared": true,
+  "histogram": {
+   "C": 0.083,
+   "C#": 0.083,
+   "D": 0.167,
+   "E": 0.167,
+   "F#": 0.042,
+   "G": 0.208,
+   "A": 0.038,
+   "B": 0.212
+  },
+  "outside_share": 0.083,
+  "strong_beat_outside": [],
+  "flag": false,
+  "reading": "a hint, not an error: chromatic notes on strong beats can be meant; when the key was not declared it was estimated, so declare K: or a key signature"
+ },
+ "next": "fix the warnings (a bar that is too long or short usually means a wrong note length); melody hints are rules of thumb for lines you wrote, not errors; then render with --out"
+}
+[exit 0]

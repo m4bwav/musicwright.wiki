@@ -1,0 +1,38 @@
+{
+ "ok": true,
+ "files": [
+  {
+   "file": "out/score.wav",
+   "duration_s": 46.0,
+   "sample_rate": 48000,
+   "channels": 2,
+   "codec": "pcm_s24le",
+   "lufs_i": -17.4,
+   "lra": 8.3,
+   "true_peak_dbtp": -10.6,
+   "head_silence_s": 0.0,
+   "tail_silence_s": 0.0,
+   "gaps": [],
+   "sample_peak_db": -10.626413,
+   "flat_factor": 0.0,
+   "warnings": []
+  },
+  {
+   "file": "out/score_ducked.wav",
+   "duration_s": 46.0,
+   "sample_rate": 48000,
+   "channels": 2,
+   "codec": "pcm_s24le",
+   "lufs_i": -17.0,
+   "lra": 6.4,
+   "true_peak_dbtp": -9.6,
+   "head_silence_s": 0.0,
+   "tail_silence_s": 0.0,
+   "gaps": [],
+   "sample_peak_db": -9.645288,
+   "flat_factor": 0.0,
+   "warnings": []
+  }
+ ]
+}
+[exit 0]

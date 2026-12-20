@@ -1,0 +1,60 @@
+{
+ "ok": true,
+ "files": [
+  {
+   "file": "quiet_end.wav",
+   "duration_s": 26.0,
+   "sample_rate": 48000,
+   "channels": 1,
+   "codec": "pcm_s16le",
+   "lufs_i": -21.8,
+   "lra": 1.8,
+   "true_peak_dbtp": -18.1,
+   "head_silence_s": 0.0,
+   "tail_silence_s": 6.0,
+   "gaps": [],
+   "sample_peak_db": -18.063921,
+   "flat_factor": 0.0,
+   "warnings": [
+    "6.0 s of silence at the end (render went quiet early: trim or re-roll)"
+   ]
+  }
+ ]
+}
+[exit 0]
+{
+ "ok": true,
+ "out": "<work>/out/song.wav",
+ "length_s": 20.0,
+ "duration_s": 20.0,
+ "sample_rate": 48000,
+ "channels": 1,
+ "codec": "pcm_s24le"
+}
+[exit 0]
+{
+ "ok": true,
+ "out": "<work>/out/song_master.wav",
+ "preset": "streaming",
+ "target": {
+  "lufs": -14,
+  "true_peak": -1.0
+ },
+ "preset_note": "Spotify normalises to -14 LUFS; keep TP below -1 dBTP (-2 if the master is louder than -14). YouTube turns loud tracks down to about -14.",
+ "lra_hint": "wide is fine: normalisation turns loud masters down, so dynamics cost nothing here",
+ "normalization": "linear",
+ "before": {
+  "lufs_i": -22.0,
+  "true_peak_dbtp": -18.1,
+  "lra": 0.3
+ },
+ "after": {
+  "lufs_i": -13.8,
+  "true_peak_dbtp": -9.9,
+  "lra": 0.3,
+  "duration_s": 20.0,
+  "sample_rate": 48000
+ },
+ "warnings": []
+}
+[exit 0]

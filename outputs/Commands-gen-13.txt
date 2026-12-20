@@ -1,0 +1,271 @@
+{
+ "ok": true,
+ "dry_run": true,
+ "host": "http://127.0.0.1:8188",
+ "jobs": [
+  {
+   "seed": 45,
+   "graph": {
+    "1": {
+     "class_type": "AceStepSFTModelLoader",
+     "inputs": {
+      "diffusion_model": "acestep_v1.5_xl_sft_bf16.safetensors",
+      "text_encoder_1": "qwen_0.6b_ace15.safetensors",
+      "text_encoder_2": "qwen_1.7b_ace15.safetensors",
+      "vae_name": "ace_1.5_vae.safetensors"
+     }
+    },
+    "2": {
+     "class_type": "AceStepSFTTextEncode",
+     "inputs": {
+      "clip": [
+       "1",
+       1
+      ],
+      "caption": "calm ambient pads",
+      "lyrics": "[Instrumental]",
+      "instrumental": true,
+      "seed": 45,
+      "duration": 30.0,
+      "bpm": 90,
+      "timesignature": "4",
+      "language": "en",
+      "keyscale": "C major"
+     }
+    },
+    "3": {
+     "class_type": "AceStepSFTGenerate",
+     "inputs": {
+      "model": [
+       "1",
+       0
+      ],
+      "positive": [
+       "2",
+       0
+      ],
+      "negative": [
+       "2",
+       1
+      ],
+      "vae": [
+       "1",
+       2
+      ],
+      "seed": 45,
+      "steps": 50,
+      "cfg": 7.0,
+      "sampler_name": "jkass_quality",
+      "scheduler": "ace_step",
+      "denoise": 1.0,
+      "duration": 30.0,
+      "infer_method": "ode",
+      "guidance_mode": "apg",
+      "shift": 3.0
+     }
+    },
+    "4": {
+     "class_type": "AceStepSFTSaveAudio",
+     "inputs": {
+      "audio": [
+       "3",
+       5
+      ],
+      "filename_prefix": "musicwright/pack_s45",
+      "format": "flac"
+     }
+    }
+   }
+  }
+ ],
+ "params": {
+  "unet": "acestep_v1.5_xl_sft_bf16.safetensors",
+  "clip1": "qwen_0.6b_ace15.safetensors",
+  "clip2": "qwen_1.7b_ace15.safetensors",
+  "vae": "ace_1.5_vae.safetensors",
+  "shift": 3.0,
+  "steps": 50,
+  "cfg": 7.0,
+  "sampler": "jkass_quality",
+  "scheduler": "ace_step",
+  "infer_method": "ode",
+  "guidance_mode": "apg",
+  "timesignature": "4",
+  "language": "en"
+ },
+ "filled_in": [
+  "bpm 90",
+  "key C major"
+ ],
+ "filled_note": "the ACE-Step text encoder needs a tempo and a key, so the recipe's values were sent; pass --bpm and --key to choose them"
+}
+[exit 0]
+{
+ "ok": false,
+ "command": "gen",
+ "error": "acestep-xl-sft-pack does text to music only; for --task cover use --recipe acestep-xl-sft in ComfyUI or acestep-rest"
+}
+[exit 1]
+{
+ "ok": true,
+ "dry_run": true,
+ "host": "http://127.0.0.1:8188",
+ "jobs": [
+  {
+   "seed": 46,
+   "graph": {
+    "1": {
+     "class_type": "CheckpointLoaderSimple",
+     "inputs": {
+      "ckpt_name": "yue2_3b_int8_convrot.safetensors"
+     }
+    },
+    "2": {
+     "class_type": "SheetSage2AudioToABC",
+     "inputs": {
+      "audio_encoder": [
+       "10",
+       0
+      ],
+      "audio": [
+       "11",
+       0
+      ],
+      "mode": "melody"
+     }
+    },
+    "3": {
+     "class_type": "YuE2GenerateMusic",
+     "inputs": {
+      "clip": [
+       "1",
+       1
+      ],
+      "style": "folk rock",
+      "lyrics": "[verse] walking home",
+      "abc": [
+       "2",
+       0
+      ],
+      "seed": 46,
+      "mode": "melody",
+      "max_duration": 30.0,
+      "temperature": 1.0,
+      "top_p": 0.95,
+      "top_k": 100,
+      "repetition_penalty": 1.2
+     }
+    },
+    "4": {
+     "class_type": "ConditioningZeroOut",
+     "inputs": {
+      "conditioning": [
+       "3",
+       0
+      ]
+     }
+    },
+    "5": {
+     "class_type": "EmptyYuE2LatentAudio",
+     "inputs": {
+      "seconds": [
+       "3",
+       1
+      ],
+      "batch_size": 1
+     }
+    },
+    "6": {
+     "class_type": "KSampler",
+     "inputs": {
+      "model": [
+       "1",
+       0
+      ],
+      "seed": 46,
+      "steps": 32,
+      "cfg": 1.0,
+      "sampler_name": "dpm_2",
+      "scheduler": "sgm_uniform",
+      "positive": [
+       "3",
+       0
+      ],
+      "negative": [
+       "4",
+       0
+      ],
+      "latent_image": [
+       "5",
+       0
+      ],
+      "denoise": 1.0
+     }
+    },
+    "7": {
+     "class_type": "VAEDecodeAudio",
+     "inputs": {
+      "samples": [
+       "6",
+       0
+      ],
+      "vae": [
+       "1",
+       2
+      ]
+     }
+    },
+    "8": {
+     "class_type": "SaveAudio",
+     "inputs": {
+      "audio": [
+       "7",
+       0
+      ],
+      "filename_prefix": "musicwright/yuecover_s46"
+     }
+    },
+    "9": {
+     "class_type": "PreviewAny",
+     "inputs": {
+      "source": [
+       "2",
+       0
+      ]
+     }
+    },
+    "10": {
+     "class_type": "AudioEncoderLoader",
+     "inputs": {
+      "audio_encoder_name": "sheetsage2_bf16.safetensors"
+     }
+    },
+    "11": {
+     "class_type": "LoadAudio",
+     "inputs": {
+      "audio": "musicwright/take.wav"
+     }
+    }
+   }
+  }
+ ],
+ "params": {
+  "checkpoint": "yue2_3b_int8_convrot.safetensors",
+  "melody_encoder": "sheetsage2_bf16.safetensors",
+  "max_abc_tokens": 8192,
+  "abc_temperature": 0.7,
+  "abc_top_p": 0.9,
+  "abc_top_k": 30,
+  "abc_repetition_penalty": 1.005,
+  "abc_penalty_window": 100,
+  "music_temperature": 1.0,
+  "music_top_p": 0.95,
+  "music_top_k": 100,
+  "music_repetition_penalty": 1.2,
+  "steps": 32,
+  "cfg": 1.0,
+  "sampler": "dpm_2",
+  "scheduler": "sgm_uniform"
+ }
+}
+[exit 0]

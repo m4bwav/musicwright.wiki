@@ -1,0 +1,62 @@
+{
+ "ok": true,
+ "score": "<work>/wander.abc",
+ "read_as": "abc",
+ "title": "Wandering line",
+ "tracks": [
+  {
+   "name": "1",
+   "program": 0,
+   "drums": false,
+   "notes": 20,
+   "range": [
+    "C3",
+    "B6"
+   ]
+  }
+ ],
+ "notes": 20,
+ "beats": 18.25,
+ "duration_s": 9.125,
+ "bpm": 120.0,
+ "tempo_changes": 0,
+ "meter": "4/4",
+ "key": "C major",
+ "warnings": [
+  "no Q: tempo; rendered at 120 quarter notes a minute (set Q:1/4=N or --bpm)"
+ ],
+ "melody": [
+  {
+   "track": "1",
+   "notes": 20,
+   "leap_share": 1.0,
+   "unrecovered_leaps": 1,
+   "longest_step_run": 0,
+   "top_note_visits": 1,
+   "motif_share": 0.0,
+   "hints": [
+    "100% of the moves leap a fourth or more: the line sounds random; step back after a leap, and save leaps for after a run of steps",
+    "only 0% of the notes sit in a rhythm that comes back: build the line from one or two short motifs, repeated and varied"
+   ]
+  }
+ ],
+ "key_fit": {
+  "key": "C major",
+  "declared": true,
+  "histogram": {
+   "C": 0.082,
+   "D": 0.123,
+   "E": 0.137,
+   "F": 0.096,
+   "G": 0.137,
+   "A": 0.178,
+   "B": 0.247
+  },
+  "outside_share": 0.0,
+  "strong_beat_outside": [],
+  "flag": false,
+  "reading": "a hint, not an error: chromatic notes on strong beats can be meant; when the key was not declared it was estimated, so declare K: or a key signature"
+ },
+ "next": "fix the warnings (a bar that is too long or short usually means a wrong note length); melody hints are rules of thumb for lines you wrote, not errors; then render with --out"
+}
+[exit 0]

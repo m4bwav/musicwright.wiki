@@ -16,7 +16,7 @@
 
 ## What the numbers looked like
 
-`master` on the 45-second stand-in take ([Commands](Commands#master)) went from -16.0 LUFS to -13.9 LUFS for `streaming` and to -17.9 for `game-music`, with one linear gain each. On a steady test tone it reported "dynamic" instead, which is a property of ffmpeg's loudnorm, explained on [Errors and edge cases](Errors-and-Edge-Cases#master-says-dynamic). `mixcheck` flagged the stand-in take MUDDY (its 220 Hz tone sits in the lowmid band), a clipped tone OVER-LIMITED, and a G3 tone under a flute brief BELOW-RANGE; `preview` brought three stand-ins to one level with gains of 0.0, 1.4 and 5.8 dB ([Commands](Commands#mixcheck)).
+`master` on the 45-second stand-in take ([Commands](Commands-master)) went from -16.0 LUFS to -13.9 LUFS for `streaming` and to -17.9 for `game-music`, with one linear gain each. On a steady test tone it reported "dynamic" instead, which is a property of ffmpeg's loudnorm, explained on [Errors and edge cases](Errors-master-says-dynamic). `mixcheck` flagged the stand-in take MUDDY (its 220 Hz tone sits in the lowmid band), a clipped tone OVER-LIMITED, and a G3 tone under a flute brief BELOW-RANGE; `preview` brought three stand-ins to one level with gains of 0.0, 1.4 and 5.8 dB ([Commands](Commands-mixcheck)).
 
 ## Rules
 

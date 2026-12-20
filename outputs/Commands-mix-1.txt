@@ -1,0 +1,39 @@
+{
+ "ok": true,
+ "out": "<work>/out/mix.wav",
+ "duration_s": 27.0,
+ "layers": [
+  {
+   "file": "m1.wav",
+   "gain_db": 0.0,
+   "offset_s": 0.0,
+   "pan": -0.3,
+   "high_shelf_db": 0.0,
+   "automation": null
+  },
+  {
+   "file": "m2.wav",
+   "gain_db": -6.0,
+   "offset_s": 4.0,
+   "pan": 0.3,
+   "high_shelf_db": 0.0,
+   "automation": null
+  }
+ ],
+ "scaled_db": 0.0,
+ "stems": [
+  "<work>/out/stems/01_m1.wav",
+  "<work>/out/stems/02_m2.wav"
+ ],
+ "measure": {
+  "lufs_i": -17.0,
+  "true_peak_dbtp": -9.9,
+  "lra": 7.5
+ },
+ "warnings": [],
+ "next": "sheet the mix beside its stems, then master it to the destination preset"
+}
+[exit 0]
+01_m1.wav
+02_m2.wav
+[exit 0]

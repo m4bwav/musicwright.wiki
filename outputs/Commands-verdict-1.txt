@@ -1,0 +1,43 @@
+{
+ "ok": true,
+ "dir": "<work>/music/flute",
+ "manifest": {
+  "musicwright": "0.1.17",
+  "name": "Flute solo",
+  "use": "listening",
+  "duration_s": 60.0,
+  "loudness_preset": "streaming",
+  "created": "<now>",
+  "ai_generated": true,
+  "deliverables": [],
+  "disclosure": null
+ },
+ "next": "fill brief.md, then mw.py gen ... --out music/flute/takes"
+}
+[exit 0]
+{
+ "ok": true,
+ "out": "<work>/music/flute/takes/flute_s63389.flac",
+ "length_s": 8.0,
+ "duration_s": 8.0,
+ "sample_rate": 8000,
+ "channels": 1,
+ "codec": "flac"
+}
+[exit 0]
+{
+ "ok": true,
+ "ledger": "<work>/music/flute/ledger.jsonl",
+ "studio": "<work>/studio/verdicts.jsonl",
+ "recorded": {
+  "type": "verdict",
+  "date": "<now>",
+  "take": "flute_s63389",
+  "file": "music/flute/takes/flute_s63389.flac",
+  "verdict": "keep",
+  "note": "clean, breathy, good ending",
+  "by": "listener"
+ },
+ "matched_take": false
+}
+[exit 0]

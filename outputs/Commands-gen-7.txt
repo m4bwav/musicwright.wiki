@@ -1,0 +1,33 @@
+{
+ "ok": true,
+ "dry_run": true,
+ "host": "http://127.0.0.1:8001",
+ "task": "lego",
+ "jobs": [
+  {
+   "seed": 8101,
+   "payload": {
+    "audio_duration": 45.0,
+    "audio_format": "wav",
+    "batch_size": 1,
+    "thinking": false,
+    "prompt": "jazzy flute answering the lead, warm room",
+    "lyrics": "[instrumental]",
+    "use_random_seed": false,
+    "seed": 8101,
+    "bpm": 96,
+    "key_scale": "A major",
+    "task_type": "lego",
+    "use_cot_caption": false,
+    "use_cot_language": false,
+    "dcw_enabled": false,
+    "track_name": "woodwinds",
+    "inference_steps": 50
+   },
+   "upload": {
+    "src_audio": "take.wav"
+   }
+  }
+ ]
+}
+[exit 0]

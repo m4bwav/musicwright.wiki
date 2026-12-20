@@ -1,0 +1,37 @@
+{
+ "ok": true,
+ "dry_run": true,
+ "host": "http://127.0.0.1:8001",
+ "task": "text2music",
+ "jobs": [
+  {
+   "seed": 1,
+   "payload": {
+    "audio_duration": 60.0,
+    "audio_format": "wav",
+    "batch_size": 1,
+    "thinking": true,
+    "prompt": "lofi hip hop, dusty drums, mellow piano, instrumental",
+    "lyrics": "[instrumental]",
+    "use_random_seed": false,
+    "seed": 1,
+    "bpm": 80
+   }
+  },
+  {
+   "seed": 2,
+   "payload": {
+    "audio_duration": 60.0,
+    "audio_format": "wav",
+    "batch_size": 1,
+    "thinking": true,
+    "prompt": "lofi hip hop, dusty drums, mellow piano, instrumental",
+    "lyrics": "[instrumental]",
+    "use_random_seed": false,
+    "seed": 2,
+    "bpm": 80
+   }
+  }
+ ]
+}
+[exit 0]

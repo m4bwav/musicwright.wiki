@@ -1,0 +1,57 @@
+{
+ "ok": true,
+ "files": [
+  {
+   "file": "out/wide_monobass.wav",
+   "duration_s": 20.0,
+   "lufs_i": -14.7,
+   "true_peak_dbtp": -11.5,
+   "plr_db": 3.2,
+   "psr_db": 3.2,
+   "contour": {
+    "short_term_p10": -14.7,
+    "short_term_median": -14.7,
+    "short_term_p90": -14.7,
+    "spread_lu": 0.0,
+    "loudest_10s_at_s": 0,
+    "by_tenth_lufs": [
+     -120.0,
+     -14.7,
+     -14.7,
+     -14.7,
+     -14.7,
+     -14.7,
+     -14.7,
+     -14.7,
+     -14.7,
+     -14.7
+    ]
+   },
+   "bands_db": {
+    "sub": -61.2,
+    "bass": -20.5,
+    "lowmid": -4.9,
+    "mid": -8.5,
+    "presence": -52.8,
+    "sibilance": -82.3,
+    "air": -87.8
+   },
+   "lowmid_excess_db": 9.6,
+   "presence_db": -52.4,
+   "stereo": {
+    "correlation": 1.0,
+    "low_correlation": null,
+    "mono_fold_db": -0.0
+   },
+   "flags": [
+    {
+     "code": "OVER-LIMITED",
+     "says": "peak-to-loudness ratio 3.2 dB (under 8): squashed; after streaming normalisation it plays duller, not louder",
+     "try": "master to the destination preset without extra limiting, or re-roll; never add compression to AI output"
+    }
+   ]
+  }
+ ],
+ "reading": "pointers for what to listen to, not verdicts: analysers miss timing and character. bands_db are each band's level against the whole mid signal; plr_db is true peak minus integrated loudness; mono_fold_db is the level lost when both channels are summed"
+}
+[exit 0]

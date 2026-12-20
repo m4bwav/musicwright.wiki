@@ -53,7 +53,7 @@ These link commands come from the README and were not run for this wiki. The ski
 | Need | For | Without it |
 |---|---|---|
 | Python 3.9 or later | everything | CI runs 3.9 and 3.14 on Linux, macOS and Windows |
-| ffmpeg and ffprobe on `PATH`, or `MUSICWRIGHT_FFMPEG` naming ffmpeg (ffprobe is looked for beside it) | every audio command | `doctor` reports `"ffmpeg": null`; audio commands fail with the install hint ([Errors](Errors-and-Edge-Cases#ffmpeg-missing-or-failing)) |
+| ffmpeg and ffprobe on `PATH`, or `MUSICWRIGHT_FFMPEG` naming ffmpeg (ffprobe is looked for beside it) | every audio command | `doctor` reports `"ffmpeg": null`; audio commands fail with the install hint ([Errors](Errors-ffmpeg-missing-or-failing)) |
 | ComfyUI with ACE-Step 1.5 XL or MiniMax Music 3 weights, or the ACE-Step REST server | `gen` | `gen --dry-run` still prints the graph or payload |
 | librosa | `analyze`, and `transcribe` with the default pyin engine | both print a `uv run` line that runs them without installing anything |
 | FluidSynth and a General MIDI SoundFont (`--sf2`, `MUSICWRIGHT_SOUNDFONT` or `soundfont` in `config.json`) | `render` with real instruments | `render` uses its built-in sketch synth and says so |
@@ -196,4 +196,4 @@ python mw.py doctor --host http://127.0.0.1:8199
 
 A recipe counts as runnable when a host lists its diffusion model file; `doctor` does not check the text encoders or the VAE the recipe also loads. `--host` changes only the ComfyUI hosts; the ACE-Step server comes from `MUSICWRIGHT_ACESTEP`, `config.json` or the default.
 
-Next: start a project with `new` ([Commands](Commands#new)), or follow one of the [Workflows](Workflows). Uninstalling: remove the plugin from Claude Code's `/plugin` menu, or delete the links. The studio folder (`~/.musicwright`) stays until you delete it.
+Next: start a project with `new` ([Commands](Commands-new)), or follow one of the [Workflows](Workflows). Uninstalling: remove the plugin from Claude Code's `/plugin` menu, or delete the links. The studio folder (`~/.musicwright`) stays until you delete it.

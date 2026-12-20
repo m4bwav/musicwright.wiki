@@ -1,0 +1,47 @@
+[exit 0]
+{
+ "ok": true,
+ "files": [
+  {
+   "file": "build.wav",
+   "duration_s": 23.99,
+   "threshold": "global",
+   "onsets": 24,
+   "onsets_per_min": 60.0,
+   "onset_rise_db": 29.82,
+   "ioi_cv": 0.0,
+   "autocorr_peak": 0.96,
+   "autocorr_median": -0.04,
+   "autocorr_contrast": 1.0,
+   "tempo_bpm": 120.0,
+   "grid_deviation": 0.005,
+   "grid_chance": 0.2,
+   "pulse": "steady"
+  }
+ ],
+ "reading": "steady: a beat a percussion part can lock to (tempo_bpm may be doubled or halved); weak or none: free time, so place accents on phrases or re-render on a fixed tempo rather than adding a beat. a track that builds from a quiet intro: rerun with --threshold adaptive, the global one misses the quiet hits. grid_deviation near grid_chance means the onsets ignore the grid; ioi_cv above about 0.8 is rubato or phrase-led; onset_rise_db under 1 means no hits at all; vibrato and tremolo can make false onsets"
+}
+[exit 0]
+{
+ "ok": true,
+ "files": [
+  {
+   "file": "build.wav",
+   "duration_s": 23.99,
+   "threshold": "adaptive",
+   "onsets": 47,
+   "onsets_per_min": 117.5,
+   "onset_rise_db": 29.82,
+   "ioi_cv": 0.0,
+   "autocorr_peak": 0.96,
+   "autocorr_median": -0.04,
+   "autocorr_contrast": 1.0,
+   "tempo_bpm": 120.0,
+   "grid_deviation": 0.005,
+   "grid_chance": 0.213,
+   "pulse": "steady"
+  }
+ ],
+ "reading": "steady: a beat a percussion part can lock to (tempo_bpm may be doubled or halved); weak or none: free time, so place accents on phrases or re-render on a fixed tempo rather than adding a beat. a track that builds from a quiet intro: rerun with --threshold adaptive, the global one misses the quiet hits. grid_deviation near grid_chance means the onsets ignore the grid; ioi_cv above about 0.8 is rubato or phrase-led; onset_rise_db under 1 means no hits at all; vibrato and tremolo can make false onsets"
+}
+[exit 0]

@@ -1,0 +1,61 @@
+{
+ "ok": true,
+ "files": [
+  {
+   "file": "take_s1.flac",
+   "duration_s": 8.0,
+   "lufs_i": -18.0,
+   "true_peak_dbtp": -10.5,
+   "plr_db": 7.5,
+   "psr_db": 6.6,
+   "contour": {
+    "short_term_p10": -19.1,
+    "short_term_median": -19.1,
+    "short_term_p90": -17.1,
+    "spread_lu": 2.0,
+    "loudest_10s_at_s": 0,
+    "by_tenth_lufs": []
+   },
+   "bands_db": {
+    "sub": -40.9,
+    "bass": -2.9,
+    "lowmid": -11.5,
+    "mid": -32.9,
+    "presence": -70.5,
+    "sibilance": -81.7,
+    "air": -100.0
+   },
+   "lowmid_excess_db": 6.4,
+   "presence_db": -88.4,
+   "stereo": {
+    "correlation": 1.0,
+    "low_correlation": 1.0,
+    "mono_fold_db": -0.0
+   },
+   "below_lowest": {
+    "note": "C4",
+    "under_hz": 233.1,
+    "level_db": -3.5
+   },
+   "flags": [
+    {
+     "code": "OVER-LIMITED",
+     "says": "peak-to-loudness ratio 7.5 dB (under 8): squashed; after streaming normalisation it plays duller, not louder",
+     "try": "master to the destination preset without extra limiting, or re-roll; never add compression to AI output"
+    },
+    {
+     "code": "MUDDY",
+     "says": "250-500 Hz sits 6.4 dB above the bass and mid bands' average",
+     "try": "with stems, cut 250-500 Hz on the pad or keys (not the bass); in a prompt, ask for fewer sustained low-mid parts"
+    },
+    {
+     "code": "BELOW-RANGE",
+     "says": "energy under C4 at -3.5 dB against the whole: a part lower than the named instrument can play",
+     "try": "for a solo brief, re-roll the seed; a drone or bass under a solo is the usual intruder"
+    }
+   ]
+  }
+ ],
+ "reading": "pointers for what to listen to, not verdicts: analysers miss timing and character. bands_db are each band's level against the whole mid signal; plr_db is true peak minus integrated loudness; mono_fold_db is the level lost when both channels are summed"
+}
+[exit 0]

@@ -16,13 +16,13 @@ The generate skill's `references/licences.md` (checked 2026-10-17, not legal adv
 
 On the platforms `licences.md` covers: Steam's Content Survey covers AI-made sound that ships with a game; YouTube asks for disclosure of realistic AI content, including AI music that is the focus of a video; Spotify supports DDEX AI credits; the EU AI Act's Article 50 disclosure duties apply from 2026-08-02. `music.json` has a `disclosure` field for the line, and the file has templates for a game store and a video description ([the contract](The-Project-Contract-and-Studio#musicjson)).
 
-## Can I use Suno or Udio?
+## Can musicwright drive Suno or Udio?
 
-Not through musicwright's automation. Suno has no public API, so the skills never automate it; paid tiers get rights within a monthly download cap (Pro 20, Premier 60 a month), remixes are non-commercial and the free tier is for personal use. Udio downloads have been disabled since 2025-10-29 (both as of the generate skill's `references/hosted.md`, checked 2026-10-17). A track you made there yourself is audio to finish: measure, trim, master ([Workflows](Workflows#finishing-a-download)). Keep which plan made it and the date in the project's ledger or brief.
+Not through musicwright's automation. Suno has no public API, so the skills never automate it; paid tiers get rights within a monthly download cap (Pro 20, Premier 60 a month), remixes are non-commercial and the free tier is for personal use. Udio downloads have been disabled since 2025-10-29 (both as of the generate skill's `references/hosted.md`, checked 2026-10-17). A track you made there yourself is audio to finish: measure, trim, master ([Workflows](Workflows-finishing-a-download)). Keep which plan made it and the date in the project's ledger or brief.
 
 ## How do I play a loop in Unity?
 
-Cut it with `mw.py loop` ([Commands](Commands#loop)), import the WAV (or the OGG `--ogg` writes) and set Loop on the AudioSource. Unity ignores the OGG's `LOOPSTART` and `LOOPLENGTH` tags and has no loop import setting. For an intro that runs into a loop, use two AudioSources and schedule the second to start when the first ends; the game skill's `references/unity.md` (Unity 6.6 manual, checked 2026-10-17) gives:
+Cut it with `mw.py loop` ([Commands](Commands-loop)), import the WAV (or the OGG `--ogg` writes) and set Loop on the AudioSource. Unity ignores the OGG's `LOOPSTART` and `LOOPLENGTH` tags and has no loop import setting. For an intro that runs into a loop, use two AudioSources and schedule the second to start when the first ends; the game skill's `references/unity.md` (Unity 6.6 manual, checked 2026-10-17) gives:
 
 <!-- snippets: skip (from the game skill's references/unity.md; not compiled for this wiki) -->
 ```csharp
@@ -36,23 +36,23 @@ Import long music as Streaming with Vorbis compression; short loops and stingers
 
 ## Why does my loop click?
 
-The usual causes, from the game and produce skills: an MP3 in the chain (encoder padding adds silence: +1,728 samples when the gapless tag is missing), a fade or silence inside the loop file, or a cut that is not crossfaded. `mw.py loop` crossfades the audio after the loop's end into its head, and `mw.py seam` scores any file's loop point ([Commands](Commands#seam)). A high `level_jump_db` on a loop that starts on a drum hit is usually the hit itself ([Errors](Errors-and-Edge-Cases#seam-on-a-downbeat)).
+The usual causes, from the game and produce skills: an MP3 in the chain (encoder padding adds silence: +1,728 samples when the gapless tag is missing), a fade or silence inside the loop file, or a cut that is not crossfaded. `mw.py loop` crossfades the audio after the loop's end into its head, and `mw.py seam` scores any file's loop point ([Commands](Commands-seam)). A high `level_jump_db` on a loop that starts on a drum hit is usually the hit itself ([Errors](Errors-seam-on-a-downbeat)).
 
 ## Why did analyze give half my tempo?
 
-Beat trackers often return half or double the tempo; `analyze` says so in its `note`. On the 96 bpm stand-in it returned 47.85 ([Commands](Commands#analyze)). Key estimates on modal or pentatonic music often name the relative major or minor. Set `--bpm` and `--key` from the brief when you know them, and use `analyze` on audio you did not make.
+Beat trackers often return half or double the tempo; `analyze` says so in its `note`. On the 96 bpm stand-in it returned 47.85 ([Commands](Commands-analyze)). Key estimates on modal or pentatonic music often name the relative major or minor. Set `--bpm` and `--key` from the brief when you know them, and use `analyze` on audio you did not make.
 
 ## Why does the louder take always win?
 
-A listener hears the louder of two copies as better, even by a fraction of a dB (the produce skill cites Oltheten, *Mixing With Impact* 5.3). `mw.py preview` writes copies at one loudness, and `--blind` hides which take is which until the listener has ranked them ([Workflows](Workflows#choosing-between-takes)). The owner's own listening checks for 0.1.1 were made this way.
+A listener hears the louder of two copies as better, even by a fraction of a dB (the produce skill cites Oltheten, *Mixing With Impact* 5.3). `mw.py preview` writes copies at one loudness, and `--blind` hides which take is which until the listener has ranked them ([Workflows](Workflows-choosing-between-takes)). The owner's own listening checks for 0.1.1 were made this way.
 
 ## Two layers sound out of tune. Can it tell?
 
-`mw.py analyze lead.flac layer.flac` (librosa) reports each file's tuning against A440 and each later file's `cents_from_first`, and flags a gap over 30 cents (TUNING-GAP). The line was 15 cents until a listener heard a layer 27.6 cents off as in tune; where a gap becomes audible above 30 is untested ([Commands](Commands#analyze)).
+`mw.py analyze lead.flac layer.flac` (librosa) reports each file's tuning against A440 and each later file's `cents_from_first`, and flags a gap over 30 cents (TUNING-GAP). The line was 15 cents until a listener heard a layer 27.6 cents off as in tune; where a gap becomes audible above 30 is untested ([Commands](Commands-analyze)).
 
 ## Can it play my guitar tab or write down a melody?
 
-Yes, as sketches. `mw.py render` plays ABC, ASCII tab, MusicXML or MIDI (FluidSynth with a SoundFont when installed, otherwise a built-in synth), `notate` converts between them, and `transcribe` turns a recording into notes. Tabs carry no rhythm, so give the tempo and check the step `render` chose. In this wiki's run, a transcription of a rendered tune got the pitches and key right and split most notes in two, so treat it as a draft ([Commands](Commands#transcribe)). Guitar Pro files are not read; export MusicXML from MuseScore or TuxGuitar (from the project's handoff notes).
+Yes, as sketches. `mw.py render` plays ABC, ASCII tab, MusicXML or MIDI (FluidSynth with a SoundFont when installed, otherwise a built-in synth), `notate` converts between them, and `transcribe` turns a recording into notes. Tabs carry no rhythm, so give the tempo and check the step `render` chose. In this wiki's run, a transcription of a rendered tune got the pitches and key right and split most notes in two, so treat it as a draft ([Commands](Commands-transcribe)). Guitar Pro files are not read; export MusicXML from MuseScore or TuxGuitar (from the project's handoff notes).
 
 ## Can I ask for music "in the style of" an artist?
 

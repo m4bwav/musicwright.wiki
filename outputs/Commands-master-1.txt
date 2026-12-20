@@ -1,0 +1,37 @@
+{
+ "ok": true,
+ "mode": "shared-gain",
+ "preset": "game-music",
+ "target": {
+  "lufs": -18,
+  "true_peak": -1.0
+ },
+ "gain_db": -2.0,
+ "files": [
+  {
+   "out": "<work>/out/shared/take_shared.wav",
+   "before_lufs": -16.0,
+   "after": {
+    "lufs_i": -18.0,
+    "true_peak_dbtp": -6.3,
+    "lra": 1.8,
+    "duration_s": 45.0,
+    "sample_rate": 48000
+   }
+  },
+  {
+   "out": "<work>/out/shared/quiet_end_shared.wav",
+   "before_lufs": -21.8,
+   "after": {
+    "lufs_i": -23.8,
+    "true_peak_dbtp": -20.1,
+    "lra": 1.8,
+    "duration_s": 26.0,
+    "sample_rate": 48000
+   }
+  }
+ ],
+ "reading": "one gain for all, so the level differences between these files are kept; the engine or film mix still balances them against everything else",
+ "warnings": []
+}
+[exit 0]

@@ -1,0 +1,82 @@
+usage: mw.py [-h] [--version]
+             {doctor,new,gen,measure,sheet,master,edit,join,loop,seam,diff,duck,mix,analyze,pulse,curve,answer,mixcheck,compare,preview,monobass,render,notate,transcribe,verdict,ledger,note} ...
+
+musicwright CLI: generate, measure, look at, finish and log music.
+
+Standard-library Python 3.9+. Needs ffmpeg and ffprobe on PATH (or MUSICWRIGHT_FFMPEG
+pointing at ffmpeg) for audio work; ComfyUI or the ACE-Step REST server only for `gen`.
+Every command prints exactly one JSON object on stdout and fails soft with
+{"ok": false, "error": ...}. Run `mw.py <command> -h` for options.
+
+Commands
+  doctor   what is installed and reachable (ffmpeg, ComfyUI hosts, music models, ACE-Step REST)
+  new      scaffold a music project folder (brief.md, music.json, takes/, out/, sheets/)
+  gen      render takes through ComfyUI (ACE-Step 1.5 XL, MiniMax Music 3) or the ACE-Step REST API,
+           including parts added to an existing track (--task lego --src --track)
+  measure  loudness (LUFS, LRA, true peak), duration, head and tail silence, clipping signs
+  sheet    one PNG of spectrogram + waveform rows for several takes (the agent's way to look)
+  master   two-pass loudness normalisation to a named preset
+  edit     trim, fade and convert one file
+  join     crossfade movements into one cue
+  loop     make a seamless loop (tail crossfaded into head), optionally bar-aligned, and check the seam
+  seam     score how audible a file's loop seam is
+  diff     write what changed between two aligned versions as audio
+  duck     duck music under dialogue or a video's own sound, optionally remux the video
+  mix      layer stems (gain, offset, pan) into one file and write the aligned stems
+  pulse    is there a beat: onsets, inter-onset spread, autocorrelation and grid fit (stdlib)
+  answer   does a layered part answer the lead: its level in the lead's rests against under its notes
+  mixcheck band balance, peak-to-loudness, loudness contour, stereo and low-end mono, with flags (stdlib)
+  compare  mixcheck a take beside a reference the user owns, with the differences
+  preview  loudness-matched copies for fair listening (optionally blind, phone-speaker or quiet)
+  monobass fold the lows under a crossover to mono and leave the rest alone
+  analyze  tempo, key, tuning drift, repetition and --sections (needs librosa; prints the uv one-liner when missing)
+  render   notation to audio: ABC, ASCII tab, MusicXML or MIDI -> MIDI and audio (FluidSynth or a built-in synth)
+  notate   convert between ABC, MusicXML, MIDI and ASCII tab
+  transcribe audio to MIDI and notation (librosa pyin for one instrument, basic-pitch for several)
+  verdict  record a listener's keep/reject/maybe with notes, copied to the studio
+  ledger   list a project's takes with recipes and verdicts
+  note     append a taste note, lesson or recipe to the studio
+
+positional arguments:
+  {doctor,new,gen,measure,sheet,master,edit,join,loop,seam,diff,duck,mix,analyze,pulse,curve,answer,mixcheck,compare,preview,monobass,render,notate,transcribe,verdict,ledger,note}
+    doctor              what is installed and reachable
+    new                 scaffold a music project folder
+    gen                 render takes
+    measure             loudness, peaks, silences
+    sheet               spectrogram + waveform contact sheet
+    master              two-pass loudness normalisation to a preset; --shared-
+                        gain gives several files one gain
+    edit                trim, fade, convert
+    join                crossfade movements into one cue
+    loop                make a seamless loop
+    seam                score a loop seam
+    diff                write the difference between two files
+    duck                duck music under dialogue or a video's sound
+    mix                 layer stems with gain, offset and pan into one file
+    analyze             tempo, key, tuning, repetition and sections (librosa)
+    pulse               is there a beat? onsets, IOI spread, autocorrelation,
+                        grid fit (stdlib)
+    curve               rank takes against a target loudness shape (film cues)
+    answer              does a part answer the lead? its level in the lead's
+                        rests vs under its notes
+    mixcheck            band balance, peak-to-loudness, loudness contour,
+                        stereo and low-end mono, with flags
+    compare             mixcheck a take beside a reference, with the
+                        differences
+    preview             loudness-matched copies of takes for fair listening
+    monobass            fold the lows under a crossover to mono, leave the
+                        rest
+    render              notation to audio: ABC, ASCII tab, MusicXML or MIDI ->
+                        MIDI + WAV/FLAC
+    notate              convert between notations: ABC, MusicXML, MIDI, ASCII
+                        tab
+    transcribe          audio to notation: one instrument (librosa pyin) or
+                        polyphonic (basic-pitch) -> MIDI, ABC, MusicXML, tab
+    verdict             record a listener's verdict on a take
+    ledger              list takes, recipes and verdicts
+    note                append to the studio notes
+
+options:
+  -h, --help            show this help message and exit
+  --version             show program's version number and exit
+[exit 0]

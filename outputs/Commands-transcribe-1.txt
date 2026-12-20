@@ -1,0 +1,48 @@
+{
+ "ok": true,
+ "audio": "<work>\\out\\tune.wav",
+ "engine": "pyin",
+ "gate": {
+  "threshold_db": -47.2,
+  "dropped_quiet": 0,
+  "dropped_out_of_range": 0
+ },
+ "files": {
+  "midi": "<work>\\out\\tune_heard.mid",
+  "abc": "<work>\\out\\tune_heard.abc"
+ },
+ "title": "tune",
+ "tracks": [
+  {
+   "name": "tune",
+   "program": 73,
+   "drums": false,
+   "notes": 47,
+   "range": [
+    "E4",
+    "E5"
+   ]
+  }
+ ],
+ "notes": 47,
+ "beats": 24.427,
+ "duration_s": 12.214,
+ "bpm": 120.0,
+ "tempo_changes": 0,
+ "meter": "4/4",
+ "key": "G major",
+ "warnings": [
+  "pyin follows one line: chords come back as one note, and a free-time take is notated against 120 bpm, so the rhythm is approximate (check mw.py pulse; pass --bpm when you know it)"
+ ],
+ "next": "mw.py render the MIDI and compare it with the recording by ear; open the .musicxml in MuseScore to read or fix it"
+}
+[exit 0]
+X:1
+T:tune
+M:4/4
+L:1/16
+Q:1/4=120
+K:G
+G4 B B3 d d3 B B3 | c c3 e e3 ^d =d3 ^c c3 | B B2 A G G3 E E6- E | G G3 B B3 d d3 B B3 |
+c c3 e e3 d d3 ^c c3 | A B2 A F F3 G G6- G | G2 z12 z2 |]
+[exit 0]

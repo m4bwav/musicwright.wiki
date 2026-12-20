@@ -21,7 +21,7 @@ The files and their formats are on [The project contract and studio](The-Project
 | a recipe that produced a kept take | `mw.py note recipe "<recipe, caption, settings, seed>"`, then promote it |
 | an idea for later | `mw.py note idea "<idea>"` |
 
-It keeps the listener's own words: a paraphrase loses the detail that makes taste usable. Examples with output are on [Commands](Commands#verdict).
+It keeps the listener's own words: a paraphrase loses the detail that makes taste usable. Examples with output are on [Commands](Commands-verdict).
 
 ## Distil, promote, answer
 
@@ -34,6 +34,6 @@ It keeps the listener's own words: a paraphrase loses the detail that makes tast
 - Private stays private: names, paths, machines and other people's projects never go into the plugin's public files.
 - Never invent a verdict; "unjudged" is a valid state, and `mw.py ledger` lists unjudged takes.
 - Append verdicts and notes; only the Profile section and the "Tired of" list are rewritten.
-- Since 0.1.1 `mw.py verdict` refuses a path that is neither a file nor a logged take, and records an unlogged file by its stem ([Commands](Commands#verdict)).
+- Since 0.1.1 `mw.py verdict` refuses a path that is neither a file nor a logged take, and records an unlogged file by its stem ([Commands](Commands-verdict)).
 
 Files: `skills/musicwright-curate/references/studio.md`. Maintenance: tier `slow` (next check due 2027-02-14); 6 eval cases, one run recorded in `TESTS.md` (6/6 on 2026-10-17).

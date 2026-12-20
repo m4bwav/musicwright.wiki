@@ -13,11 +13,11 @@ A music project is a folder with a fixed layout, so other plugins (a film plugin
   out/            deliverables only
 ```
 
-`mw.py new` writes all of it ([Commands](Commands#new)). `gen`, `verdict` and `ledger` find the project's ledger by walking up from the path they are given to the first folder that holds `ledger.jsonl` or `music.json`.
+`mw.py new` writes all of it ([Commands](Commands-new)). `gen`, `verdict` and `ledger` find the project's ledger by walking up from the path they are given to the first folder that holds `ledger.jsonl` or `music.json`.
 
 ## music.json
 
-What `new` wrote for the flute project on [Commands](Commands#verdict):
+What `new` wrote for the flute project on [Commands](Commands-verdict):
 
 ```sh
 cat music/flute/music.json
@@ -47,7 +47,7 @@ The ledger holds the one verdict line `verdict` wrote; a project that `gen` rend
 |---|---|
 | `musicwright` | the version that made the folder |
 | `name`, `use`, `duration_s` | from the brief; `use` is `game-loop`, `game-cue`, `film-cue`, `listening` or `song` |
-| `loudness_preset` | a name from `loudness.json` (since 0.1.1 `new` refuses any other: [Errors](Errors-and-Edge-Cases#new)) |
+| `loudness_preset` | a name from `loudness.json` (since 0.1.1 `new` refuses any other: [Errors](Errors-new)) |
 | `created` | local time the folder was made (written by `new`; in `contract.md`'s table since 0.1.1) |
 | `ai_generated` | true when any deliverable came from a generator (`new` writes `true`) |
 | `deliverables` | a list of `{file, take, model, licence, seed, lufs_i, true_peak_dbtp, loop: {bars, bpm, length_s} or null}` |
@@ -62,7 +62,7 @@ One JSON object per line, appended and never rewritten. From `contract.md` and t
 - **Take lines**, written by `gen` for every downloaded take: `type` ("take"), `date`, `take` (the file name without extension), `file` (absolute), `route`, `recipe`, `model`, `seed`, `caption`, `lyrics`, `duration_s`, `bpm`, `key`, `params` (the merged recipe settings), `host`, and `measure` (`duration_s`, `lufs_i`, `true_peak_dbtp`, `tail_silence_s`, `warnings`); for a source task also `task`, `src` (absolute) and `track` (from the code).
 - **Verdict lines**, written by `verdict`: `type` ("verdict"), `date`, `take`, `file`, `verdict` (`keep`, `reject` or `maybe`), `note`, `by`. A take can have several verdicts; the latest wins.
 
-`ledger` joins them by the `take` field. Since 0.1.1 a verdict given to a file `gen` never logged uses the file's stem as `take` (`flute_s63389` on [Commands](Commands#verdict)), the same form `gen` writes; 0.1.0 used the name with its extension, which no take line could match. `ledger` lists only takes `gen` logged, so such a verdict does not appear in its output.
+`ledger` joins them by the `take` field. Since 0.1.1 a verdict given to a file `gen` never logged uses the file's stem as `take` (`flute_s63389` on [Commands](Commands-verdict)), the same form `gen` writes; 0.1.0 used the name with its extension, which no take line could match. `ledger` lists only takes `gen` logged, so such a verdict does not appear in its output.
 
 ## The studio
 
@@ -78,4 +78,4 @@ One JSON object per line, appended and never rewritten. From `contract.md` and t
 | `ideas.md` | `mw.py note idea` | music to make later |
 | `projects.md` | you or curate | one line per project folder (path, use, status) |
 
-The folder is created by the first `verdict` or `note`; `doctor` reports whether it exists. What it held after one verdict and two notes is on [Commands](Commands#note). `config.json` sets the hosts for every command that reads them, below the environment variables ([Getting started](Getting-Started#what-mwpy-needs)).
+The folder is created by the first `verdict` or `note`; `doctor` reports whether it exists. What it held after one verdict and two notes is on [Commands](Commands-note). `config.json` sets the hosts for every command that reads them, below the environment variables ([Getting started](Getting-Started#what-mwpy-needs)).

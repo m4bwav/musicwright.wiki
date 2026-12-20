@@ -1,0 +1,78 @@
+{
+ "ok": true,
+ "dir": "<work>/music/battle",
+ "manifest": {
+  "musicwright": "0.1.17",
+  "name": "Battle loop",
+  "use": "game-loop",
+  "duration_s": 40.0,
+  "loudness_preset": "game-music",
+  "created": "<now>",
+  "ai_generated": true,
+  "deliverables": [],
+  "disclosure": null
+ },
+ "next": "fill brief.md, then mw.py gen ... --out music/battle/takes"
+}
+[exit 0]
+{
+ "ok": true,
+ "out": "<work>/music/battle/out/battle_loop.wav",
+ "loop_length_s": 30.0,
+ "source_window_s": [
+  5.0,
+  36.5
+ ],
+ "xfade_s": 1.5,
+ "seam": {
+  "file": "music/battle/out/battle_loop.wav",
+  "seam_jump": 262,
+  "p99_step": 308,
+  "ratio": 0.85,
+  "level_jump_db": 1.29,
+  "verdict": "clean"
+ },
+ "bars": 12,
+ "bpm": 96.0
+}
+[exit 0]
+{
+ "ok": true,
+ "out": "<work>/music/battle/out/battle_loop_master.wav",
+ "preset": "game-music",
+ "target": {
+  "lufs": -18,
+  "true_peak": -1.0
+ },
+ "preset_note": "music assets for a game, mastered consistently below the full mix; balance in the engine mixer.",
+ "lra_hint": "narrow for beds heard for minutes under sound effects; let one-shot cues swell",
+ "normalization": "linear",
+ "before": {
+  "lufs_i": -15.8,
+  "true_peak_dbtp": -3.5,
+  "lra": 1.9
+ },
+ "after": {
+  "lufs_i": -17.9,
+  "true_peak_dbtp": -5.6,
+  "lra": 1.9,
+  "duration_s": 30.0,
+  "sample_rate": 48000
+ },
+ "warnings": []
+}
+[exit 0]
+{
+ "ok": true,
+ "files": [
+  {
+   "file": "music/battle/out/battle_loop_master.wav",
+   "seam_jump": 208,
+   "p99_step": 244,
+   "ratio": 0.85,
+   "level_jump_db": 1.29,
+   "verdict": "clean"
+  }
+ ]
+}
+[exit 0]

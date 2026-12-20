@@ -1,0 +1,76 @@
+{
+ "ok": true,
+ "librosa": "1.0.0",
+ "files": [
+  {
+   "file": "in_tune.wav",
+   "tempo_bpm": 0.0,
+   "beats": 0,
+   "key": "A major",
+   "key_confidence": 0.87,
+   "runner_up": "C# minor",
+   "key_margin": 0.228,
+   "runner_up_relation": null,
+   "onset_strength_mean": 0.08,
+   "note": "tempo can come back doubled or halved; key estimates on modal or pentatonic music often name the relative major/minor",
+   "tuning": {
+    "cents": -3.0,
+    "spread_cents": 0.0,
+    "trend_cents": null,
+    "windows": 3
+   },
+   "harmony": {
+    "changes_per_min": 0.0,
+    "longest_span_s": 30.0,
+    "top2_share": 1.0
+   },
+   "repetition": {
+    "share": 0.0,
+    "block_period_s": null
+   },
+   "flags": []
+  },
+  {
+   "file": "sharp.wav",
+   "tempo_bpm": 0.0,
+   "beats": 0,
+   "key": "A major",
+   "key_confidence": 0.83,
+   "runner_up": "C# minor",
+   "key_margin": 0.309,
+   "runner_up_relation": null,
+   "onset_strength_mean": 0.083,
+   "note": "tempo can come back doubled or halved; key estimates on modal or pentatonic music often name the relative major/minor",
+   "tuning": {
+    "cents": 41.0,
+    "spread_cents": 0.0,
+    "trend_cents": null,
+    "windows": 3
+   },
+   "harmony": {
+    "changes_per_min": 0.0,
+    "longest_span_s": 30.0,
+    "top2_share": 1.0
+   },
+   "repetition": {
+    "share": 0.66,
+    "block_period_s": 8.3
+   },
+   "flags": [
+    {
+     "code": "OFF-A440",
+     "says": "tuned +41.0 cents from A440: a part rendered or played at A440 will beat against it",
+     "try": "fine on its own; before layering, pick a take that agrees or pitch-shift the layer by the same cents"
+    },
+    {
+     "code": "TUNING-GAP",
+     "says": "+44.0 cents from in_tune.wav: held notes together will beat",
+     "try": "pick takes that agree, or pitch-shift one by the gap before mixing"
+    }
+   ],
+   "cents_from_first": 44.0
+  }
+ ],
+ "reading": "pointers for what to listen to, not verdicts. tuning cents are against A440, one value per 10 s window; spread_cents is the 10th-90th percentile range (bends, vibrato and pitch effects raise it), trend_cents the last third against the first; repetition.share is the part of the track that repeats an 8 s block heard earlier (reported, not flagged: a listener heard a bed at 0.98 as less stuck than one at 0.13); harmony says how often the chords move (changes_per_min, longest_span_s, top2_share), uncalibrated and not flagged: a low rate names a one-chord take but suits an ambient bed, and it does not say which chords; sections come from timbre and harmony changes (4/4 assumed for bars); tempo can be doubled or halved, may be wrong on one file in ten or more even past that, and means little on rubato"
+}
+[exit 0]

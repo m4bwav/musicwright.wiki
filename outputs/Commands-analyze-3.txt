@@ -1,0 +1,66 @@
+{
+ "ok": true,
+ "librosa": "1.0.0",
+ "files": [
+  {
+   "file": "out/score.wav",
+   "tempo_bpm": 0.0,
+   "beats": 0,
+   "key": "C major",
+   "key_confidence": 0.72,
+   "runner_up": "E minor",
+   "key_margin": 0.028,
+   "runner_up_relation": null,
+   "onset_strength_mean": 0.023,
+   "note": "tempo can come back doubled or halved; key estimates on modal or pentatonic music often name the relative major/minor",
+   "tuning": {
+    "cents": -3.4,
+    "spread_cents": 4.6,
+    "trend_cents": null,
+    "windows": 5
+   },
+   "harmony": {
+    "changes_per_min": 0.0,
+    "longest_span_s": 46.0,
+    "top2_share": 1.0
+   },
+   "repetition": {
+    "share": 0.37,
+    "block_period_s": 8.8
+   },
+   "sections": [
+    {
+     "name": "Dread",
+     "start_s": 0.0,
+     "end_s": 25.4,
+     "start_bar": null,
+     "bars": null
+    },
+    {
+     "name": "Turn",
+     "start_s": 25.4,
+     "end_s": 35.1,
+     "start_bar": null,
+     "bars": null
+    },
+    {
+     "name": "Dawn",
+     "start_s": 35.1,
+     "end_s": 46.0,
+     "start_bar": null,
+     "bars": null
+    }
+   ],
+   "sections_found": 3,
+   "flags": [
+    {
+     "code": "KEY-AMBIGUOUS",
+     "says": "C major only just beats E minor (unrelated)",
+     "try": "name both keys in the caption or brief, or check the bass note of the first and last chord by ear"
+    }
+   ]
+  }
+ ],
+ "reading": "pointers for what to listen to, not verdicts. tuning cents are against A440, one value per 10 s window; spread_cents is the 10th-90th percentile range (bends, vibrato and pitch effects raise it), trend_cents the last third against the first; repetition.share is the part of the track that repeats an 8 s block heard earlier (reported, not flagged: a listener heard a bed at 0.98 as less stuck than one at 0.13); harmony says how often the chords move (changes_per_min, longest_span_s, top2_share), uncalibrated and not flagged: a low rate names a one-chord take but suits an ambient bed, and it does not say which chords; sections come from timbre and harmony changes (4/4 assumed for bars); tempo can be doubled or halved, may be wrong on one file in ten or more even past that, and means little on rubato"
+}
+[exit 0]

@@ -1,0 +1,43 @@
+{
+ "ok": true,
+ "queued": true,
+ "host": "http://127.0.0.1:18199",
+ "queue_before": {
+  "running": 0,
+  "pending": 0
+ },
+ "jobs": [
+  {
+   "seed": 4,
+   "prompt_id": "p1"
+  },
+  {
+   "seed": 5,
+   "prompt_id": "p2"
+  }
+ ],
+ "params": {
+  "unet": "acestep_v1.5_xl_sft_bf16.safetensors",
+  "clip1": "qwen_0.6b_ace15.safetensors",
+  "clip2": "qwen_1.7b_ace15.safetensors",
+  "vae": "ace_1.5_vae.safetensors",
+  "shift": 3.0,
+  "steps": 50,
+  "cfg": 4.5,
+  "sampler": "er_sde",
+  "scheduler": "linear_quadratic",
+  "lm_cfg": 2.0,
+  "temperature": 0.85,
+  "top_p": 0.9,
+  "timesignature": "4",
+  "language": "en"
+ },
+ "filled_in": [
+  "bpm 90",
+  "key C major"
+ ],
+ "filled_note": "the ACE-Step text encoder needs a tempo and a key, so the recipe's values were sent; pass --bpm and --key to choose them",
+ "next": "mw.py gen --collect <work>/music/queue/takes downloads, measures and logs the takes that have finished; run it again for the rest",
+ "ledger": "<work>/music/queue/ledger.jsonl"
+}
+[exit 0]
