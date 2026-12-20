@@ -60,9 +60,18 @@ Chords and melody, seed 7:
 
 https://github.com/user-attachments/assets/b9359ae6-268b-4b93-8607-ea52afb1ad7f
 
-`pcg.py rhythm --seed 7` (kick, snare, hat and a melody):
+```
+python mw.py render song.json --synth builtin --out song.wav --mp4 song.mp4   # song.json from the block above
+```
+
+Rhythm, seed 7 (kick, snare, hat and a melody):
 
 https://github.com/user-attachments/assets/f8cb2238-e495-497e-962e-b58e3ea4b36c
+
+```
+python pcg.py rhythm --seed 7 > rhythm.json
+python mw.py render rhythm.json --synth builtin --out rhythm.wav --mp4 rhythm.mp4
+```
 
 Outputs of each command, including a transcription that split most notes in two: [Commands](Commands#render).
 

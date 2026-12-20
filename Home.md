@@ -60,21 +60,37 @@ The `[exit 0]` line is the exit code, added by the run that produced the output;
 
 Four clips made with `mw.py gen --recipe acestep-xl-sft` (ACE-Step 1.5 XL SFT, MIT weights) on one RTX 5060 Ti. Two takes each, picked with `mw.py mixcheck` and loudness-matched `mw.py preview`, then trimmed to the best stretch with a fade-out. Re-run a command with the same seed for the same take.
 
-**Battle loop** (seed 38100, 75 s take, bass folded with `mw.py monobass`; this clip is 28 s from 0:10): `--caption "epic orchestral boss battle theme, heroic brass melody that develops and modulates, soaring string countermelody, taiko and snare drive, choir swells, call-and-response between sections, evolving arrangement, cinematic video game combat music" --sections "Intro - drums and low brass build|Theme A - heroic horn melody|Theme B - strings take the melody, choir enters|Bridge - breakdown, tension rising|Climax - full orchestra restates the theme" --bpm 140 --key "D minor"`
+**Battle loop** (seed 38100, 75 s take, bass folded with `mw.py monobass`; this clip is 28 s from 0:10).
 
 https://github.com/user-attachments/assets/7c6d269e-f0cc-4729-a0f4-a79d92367558
 
-**Calm menu** (seed 36437, bass folded with `mw.py monobass`): `--caption "calm ambient game menu music, soft felt piano, warm synth pads, gentle harp arpeggios, airy, peaceful, lush reverb" --bpm 80 --key "F major"`
+```
+mw.py gen --recipe acestep-xl-sft --seed 38100 --caption "epic orchestral boss battle theme, heroic brass melody that develops and modulates, soaring string countermelody, taiko and snare drive, choir swells, call-and-response between sections, evolving arrangement, cinematic video game combat music" --sections "Intro - drums and low brass build|Theme A - heroic horn melody|Theme B - strings take the melody, choir enters|Bridge - breakdown, tension rising|Climax - full orchestra restates the theme" --bpm 140 --key "D minor"
+```
+
+**Calm menu** (seed 36437, bass folded with `mw.py monobass`).
 
 https://github.com/user-attachments/assets/f046e483-1dc7-45ac-899b-5cce1a99ee03
 
-**Victory sting** (seed 36478): `--caption "short triumphant victory jingle fanfare, bright brass and glockenspiel, orchestral hit ending, game level complete sting" --duration 12 --bpm 120 --key "C major"`
+```
+mw.py gen --recipe acestep-xl-sft --seed 36437 --caption "calm ambient game menu music, soft felt piano, warm synth pads, gentle harp arpeggios, airy, peaceful, lush reverb" --bpm 80 --key "F major"
+```
+
+**Victory sting** (seed 36478).
 
 https://github.com/user-attachments/assets/e857c065-f09f-4295-8d92-2815e44e24aa
 
-**Song with vocals** (seed 36387): `--caption "upbeat indie pop song, female lead vocal, clean electric guitar, bass, punchy drums, catchy chorus, bright modern production" --bpm 110 --key "A major" --lyrics "[Verse] City lights are calling out my name ... [Chorus] We run, we run into the gold ..."`
+```
+mw.py gen --recipe acestep-xl-sft --seed 36478 --caption "short triumphant victory jingle fanfare, bright brass and glockenspiel, orchestral hit ending, game level complete sting" --duration 12 --bpm 120 --key "C major"
+```
+
+**Song with vocals** (seed 36387).
 
 https://github.com/user-attachments/assets/aaba7fa9-475d-4bd8-876c-78aa652e6b24
+
+```
+mw.py gen --recipe acestep-xl-sft --seed 36387 --caption "upbeat indie pop song, female lead vocal, clean electric guitar, bass, punchy drums, catchy chorus, bright modern production" --bpm 110 --key "A major" --lyrics "[Verse] City lights are calling out my name ... [Chorus] We run, we run into the gold ..."
+```
 
 ## Pages
 
