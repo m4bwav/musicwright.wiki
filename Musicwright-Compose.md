@@ -45,6 +45,25 @@ Nothing is installed (MuseScore, LilyPond, FluidSynth, a DAW bridge) without say
 3. Write it down: `mw.py transcribe take.flac --out notes/take.mid --to abc,musicxml,tab` with `--lowest` and `--highest` set to the instrument's range; pyin for one line, `--engine basic-pitch` for several notes. Free time: run `pulse` and pass `--bpm`.
 4. Render the transcription back, let the listener compare, and say that a transcription is a draft.
 
+## procwright's seeded music as input (0.1.63)
+
+`mw.py render` reads procwright's `pcg.py chords`, `melody` and `rhythm` JSON, or one file `{"chords": ..., "melody": ..., "rhythm": ...}` for a song (one bar a chord). That gives a MIDI file, audio, and a source for an ACE-Step cover. `--mp4 x.mp4` (for any input) adds a piano-roll video, drawn by `avclip.py` vendored from procwright, that lights each note, the bass, each drum and the current chord as they sound. `--twice` renders the built-in synth twice and reports `determinism.same_bytes`. `mw.py spread a.json b.json c.json` gives the expressive range over several seeds and flags a samey generator.
+
+```
+python pcg.py chords --seed 7 > chords.json
+python pcg.py melody --seed 7 > melody.json
+# song.json = {"chords": <chords.json>, "melody": <melody.json>}
+python mw.py render song.json --synth builtin --twice --out song.wav --mp4 song.mp4
+```
+
+Chords and melody, seed 7:
+
+https://github.com/user-attachments/assets/b9359ae6-268b-4b93-8607-ea52afb1ad7f
+
+`pcg.py rhythm --seed 7` (kick, snare, hat and a melody):
+
+https://github.com/user-attachments/assets/f8cb2238-e495-497e-962e-b58e3ea4b36c
+
 Outputs of each command, including a transcription that split most notes in two: [Commands](Commands#render).
 
 Files: `skills/musicwright-compose/references/theory.md`, `vocabulary.md`, `symbolic.md`, `notation.md`. Maintenance: tier `moderate` (next check due 2026-11-16); 11 eval cases, four runs recorded in `TESTS.md` (the latest 3/3 on 2026-10-23).

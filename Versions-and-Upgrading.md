@@ -2,6 +2,7 @@ musicwright is released as tags on GitHub. Each tag runs the release workflow, w
 
 | Version | Date | Tag points at | What it holds |
 |---|---|---|---|
+| 0.1.63 | 2026-12-19 | 83088b5 (pull request #197) | `render` reads procwright JSON, `render --mp4` synced piano-roll video, `--twice` determinism check, `mw.py spread` |
 | 0.1.19 | 2026-11-07 | 3211a94 (pull request #114) | blind test results: under-speech caption words removed, `qsin` kept for fade-outs, a roll-off note for 128 kbps MP3 |
 | 0.1.18 | 2026-11-06 | bbcb436 (pull request #110) | `diff`, `seam --chords`, `analyze --bpm` and `key_ends`, dither and `--bits` in `loop`, a clearer pack refusal |
 | 0.1.17 | 2026-11-06 | 6eef41b (pull request #104) | `master --shared-gain`; the SFT pack recommended for calm and combat; stingers play at once by default |
