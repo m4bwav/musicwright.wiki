@@ -97,6 +97,7 @@ mw.py gen --recipe acestep-xl-sft --seed 36387 --caption "upbeat indie pop song,
 - [Getting started](Getting-Started): install the plugin or the skills, what `mw.py` needs, `doctor`, the first commands.
 - The skills, one page each: [the hub](Musicwright-Hub), [generate](Musicwright-Generate), [compose](Musicwright-Compose), [produce](Musicwright-Produce), [game](Musicwright-Game), [score](Musicwright-Score), [curate](Musicwright-Curate).
 - [Commands](Commands): all 26 `mw.py` commands and their options with real output.
+- [Command list](Command-List): every command of `mw.py` 0.1.77 with its options, from the tool's own help.
 - [Recipes and loudness presets](Recipes-and-Loudness-Presets): the nine generation recipes, the eight loudness presets, overriding them.
 - [The project contract and studio](The-Project-Contract-and-Studio): the project folder, `music.json`, the ledger and the private studio other plugins and later sessions read.
 - [Workflows](Workflows): a game loop, a film score under dialogue, a finished download and choosing between takes, end to end.

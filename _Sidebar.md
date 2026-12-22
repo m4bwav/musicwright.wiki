@@ -45,6 +45,7 @@ Using it
   - [verdict](Commands-verdict)
   - [ledger](Commands-ledger)
   - [note](Commands-note)
+  - [Command list](Command-List)
 - [Recipes and loudness presets](Recipes-and-Loudness-Presets)
 - [The project contract and studio](The-Project-Contract-and-Studio)
 - [Workflows](Workflows)
