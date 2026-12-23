@@ -86,7 +86,7 @@ python mw.py --version
 [exit 0]
 ```
 
-`doctor` says what this machine can do. With no ComfyUI and no ACE-Step server running, no librosa, and a studio folder that does not exist yet (Linux run):
+`doctor` says what this machine can do. With no ComfyUI and no ACE-Step server running, no librosa, and a studio folder that does not exist yet (Linux run of 0.1.17; 0.2.0 prints the same fields):
 
 ```sh
 python mw.py doctor
@@ -132,7 +132,7 @@ python mw.py doctor
 [exit 0]
 ```
 
-`doctor` exits 0 even when nothing is reachable: read `recipes_runnable` and each host's `up`. On a machine with a ComfyUI on port 8199 that holds the music models, and librosa 1.0.0 installed (Windows run, 2026-11-06):
+`doctor` exits 0 even when nothing is reachable: read `recipes_runnable` and each host's `up`. On a machine with a ComfyUI on port 8199 that holds the music models, and librosa 1.0.0 installed (Windows run of 0.1.17, 2026-11-06):
 
 ```sh
 python mw.py doctor --host http://127.0.0.1:8199
