@@ -237,7 +237,7 @@ python mw.py gen --recipe acestep-rest --caption "lofi hip hop, dusty drums, mel
   },
 ```
 
-17 more lines: [full output](https://raw.githubusercontent.com/wiki/m4bwav/musicwright/outputs/Commands-gen-6.txt).
+20 more lines: [full output](https://raw.githubusercontent.com/wiki/m4bwav/musicwright/outputs/Commands-gen-6.txt).
 
 A host given without `http://` gets it added (in 0.1.0 it read as unreachable):
 
@@ -265,6 +265,9 @@ python mw.py gen --recipe acestep-rest --caption "ambient pads" --duration 30 --
     "seed": 5
    }
   }
+ ],
+ "warnings": [
+  "this seed will not re-render this take: the server's planner samples without the seed (batch size 1, ACE-Step PR #1283 open), and with thinking or caption rewrite on its output differs every run. To lock seeds on this route, fish with --set '{\"thinking\": false, \"use_cot_caption\": false}' and give --bpm and --key, or use a ComfyUI recipe, which seeds its planner"
  ]
 }
 [exit 0]

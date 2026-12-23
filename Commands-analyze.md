@@ -35,14 +35,14 @@ With librosa 1.0.0 installed (Windows run), the same command gives:
    "runner_up_relation": "parallel",
    "onset_strength_mean": 0.46,
    "note": "tempo can come back doubled or halved; key estimates on modal or pentatonic music often name the relative major/minor",
-   "tuning": {
-    "cents": -3.0,
-    "spread_cents": 0.0,
-    "trend_cents": null,
-    "windows": 4
+   "key_ends": {
+    "head": "A major",
+    "tail": "A major",
+    "agree_with_whole": [
+     "head",
 ```
 
-16 more lines: [full output](https://raw.githubusercontent.com/wiki/m4bwav/musicwright/outputs/Commands-analyze-1.txt).
+24 more lines: [full output](https://raw.githubusercontent.com/wiki/m4bwav/musicwright/outputs/Commands-analyze-1.txt).
 
 The tempo came back near half of 96, as `note` warns. The new fields, from the code and the `reading` text:
 
@@ -82,14 +82,14 @@ python mw.py analyze in_tune.wav sharp.wav
    "runner_up_relation": null,
    "onset_strength_mean": 0.08,
    "note": "tempo can come back doubled or halved; key estimates on modal or pentatonic music often name the relative major/minor",
-   "tuning": {
-    "cents": -3.0,
-    "spread_cents": 0.0,
-    "trend_cents": null,
-    "windows": 3
+   "key_ends": {
+    "head": "A major",
+    "tail": "A major",
+    "agree_with_whole": [
+     "head",
 ```
 
-56 more lines: [full output](https://raw.githubusercontent.com/wiki/m4bwav/musicwright/outputs/Commands-analyze-2.txt).
+72 more lines: [full output](https://raw.githubusercontent.com/wiki/m4bwav/musicwright/outputs/Commands-analyze-2.txt).
 
 </details>
 
@@ -119,14 +119,14 @@ python mw.py analyze out/score.wav --sections "Dread|Turn|Dawn"
    "runner_up_relation": null,
    "onset_strength_mean": 0.023,
    "note": "tempo can come back doubled or halved; key estimates on modal or pentatonic music often name the relative major/minor",
-   "tuning": {
-    "cents": -3.4,
-    "spread_cents": 4.6,
-    "trend_cents": null,
-    "windows": 5
+   "key_ends": {
+    "head": "G minor",
+    "tail": "E minor",
+    "agree_with_whole": []
+   },
 ```
 
-46 more lines: [full output](https://raw.githubusercontent.com/wiki/m4bwav/musicwright/outputs/Commands-analyze-3.txt).
+51 more lines: [full output](https://raw.githubusercontent.com/wiki/m4bwav/musicwright/outputs/Commands-analyze-3.txt).
 
 </details>
 

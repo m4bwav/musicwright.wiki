@@ -33,6 +33,6 @@ python mw.py master out/song.wav --preset streaming --out out/song_master.wav
    ]
 ```
 
-40 more lines: [full output](https://raw.githubusercontent.com/wiki/m4bwav/musicwright/outputs/Workflows-finishing-a-download-1.txt).
+42 more lines: [full output](https://raw.githubusercontent.com/wiki/m4bwav/musicwright/outputs/Workflows-finishing-a-download-1.txt).
 
-The trimmed file is 20 seconds of 24-bit WAV; `master` raised it 8.2 LU (from -22.0 to -13.8 LUFS) with one gain, and the true peak stayed far below the -1 dBTP ceiling.
+The trimmed file is 20 seconds of 24-bit WAV; `master` raised it 8.0 LU (from -22.0 to -14.0 LUFS) with one gain, and the true peak stayed far below the -1 dBTP ceiling.

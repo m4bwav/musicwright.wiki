@@ -17,17 +17,20 @@ python mw.py preview take.wav m1.wav quiet_end.wav --out previews
   {
    "preview": "<work>/previews/take_normal.wav",
    "gain_db": 0.0,
-   "source_lufs": -16.0
+   "source_lufs": -16.0,
+   "file": "take.wav"
   },
   {
    "preview": "<work>/previews/m1_normal.wav",
    "gain_db": 1.4,
-   "source_lufs": -17.4
+   "source_lufs": -17.4,
+   "file": "m1.wav"
   },
   {
    "preview": "<work>/previews/quiet_end_normal.wav",
    "gain_db": 5.8,
-   "source_lufs": -21.8
+   "source_lufs": -21.8,
+   "file": "quiet_end.wav"
   }
  ],
  "reading": "every copy plays at one loudness, so the louder take no longer wins by being louder; rank on these, never on the raw takes"
@@ -83,12 +86,14 @@ python mw.py preview take.wav m1.wav --out phone --as phone
   {
    "preview": "<work>/phone/take_phone.wav",
    "gain_db": 7.9,
-   "source_lufs": -23.9
+   "source_lufs": -23.9,
+   "file": "take.wav"
   },
   {
    "preview": "<work>/phone/m1_phone.wav",
    "gain_db": 17.6,
-   "source_lufs": -33.6
+   "source_lufs": -33.6,
+   "file": "m1.wav"
   }
  ],
  "reading": "every copy plays at one loudness, so the louder take no longer wins by being louder; rank on these, never on the raw takes"

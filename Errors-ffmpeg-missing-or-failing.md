@@ -116,15 +116,16 @@ python mw.py master take.wav --preset streaming --out new/folder/take_streaming.
  "preset_note": "Spotify normalises to -14 LUFS; keep TP below -1 dBTP (-2 if the master is louder than -14). YouTube turns loud tracks down to about -14.",
  "lra_hint": "wide is fine: normalisation turns loud masters down, so dynamics cost nothing here",
  "normalization": "linear",
+ "gain_db": 2.0,
  "before": {
   "lufs_i": -16.0,
   "true_peak_dbtp": -4.3,
   "lra": 1.9
  },
  "after": {
-  "lufs_i": -13.9,
-  "true_peak_dbtp": -2.2,
-  "lra": 1.9,
+  "lufs_i": -14.0,
+  "true_peak_dbtp": -2.3,
+  "lra": 1.8,
   "duration_s": 45.0,
   "sample_rate": 48000
  },

@@ -32,6 +32,9 @@
     "bpm": 80
    }
   }
+ ],
+ "warnings": [
+  "this seed will not re-render this take: the server's planner samples without the seed (batch size 1, ACE-Step PR #1283 open), and with thinking or caption rewrite on its output differs every run. To lock seeds on this route, fish with --set '{\"thinking\": false, \"use_cot_caption\": false}' and give --bpm and --key, or use a ComfyUI recipe, which seeds its planner"
  ]
 }
 [exit 0]

@@ -9,6 +9,7 @@
  "gain_db": -2.0,
  "files": [
   {
+   "file": "take.wav",
    "out": "<work>/out/shared/take_shared.wav",
    "before_lufs": -16.0,
    "after": {
@@ -20,6 +21,7 @@
    }
   },
   {
+   "file": "quiet_end.wav",
    "out": "<work>/out/shared/quiet_end_shared.wav",
    "before_lufs": -21.8,
    "after": {

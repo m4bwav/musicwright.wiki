@@ -82,7 +82,7 @@ python mw.py --version
 ```
 
 ```text
-0.1.17
+0.2.0
 [exit 0]
 ```
 

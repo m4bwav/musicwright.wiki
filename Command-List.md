@@ -1,6 +1,6 @@
 <!-- wikiwright commands: written from the tool's own help. Run the command again instead of editing. -->
 
-Every command of `mw.py` 0.1.77, printed from the tool's own help.
+Every command of `mw.py` 0.2.0, printed from the tool's own help.
 
 | command | what it does |
 |---|---|
@@ -62,11 +62,12 @@ Commands
            including parts added to an existing track (--task lego --src --track)
   measure  loudness (LUFS, LRA, true peak), duration, head and tail silence, clipping signs
   sheet    one PNG of spectrogram + waveform rows for several takes (the agent's way to look)
-  master   two-pass loudness normalisation to a named preset
+  master   bring a file to a named loudness preset: one gain where the peaks allow it, else a two-pass loudnorm that says so
   edit     trim, fade and convert one file
   join     crossfade movements into one cue
-  loop     make a seamless loop (tail crossfaded into head), optionally bar-aligned, and check the seam
-  seam     score how audible a file's loop seam is
+  loop     make a seamless loop (tail crossfaded into head), optionally bar-aligned, and check the seam; with --intro-from, one
+           file with an intro that plays once and its loop points
+  seam     score how audible a file's loop seam is, at its loop points when it has them
   duck     duck music under dialogue or a video's own sound, optionally remux the video
   mix      layer stems (gain, offset, pan) into one file and write the aligned stems
   pulse    is there a beat: onsets, inter-onset spread, autocorrelation and grid fit (stdlib)
@@ -198,8 +199,8 @@ usage: mw.py gen [-h] [--recipe RECIPE] [--caption CAPTION] [--caption-file CAPT
                  [--planner PLANNER] [--set SET]
                  [--task {text2music,cover,repaint,lego,complete,extract}] [--src SRC]
                  [--track TRACK] [--start START] [--end END] [--hints] [--strength STRENGTH]
-                 [--model MODEL] [--timeout TIMEOUT] [--no-wait] [--collect DIR]
-                 [--lora NAME[:STRENGTH]] [--dry-run]
+                 [--cover-noise 0-1] [--no-fsq] [--model MODEL] [--timeout TIMEOUT] [--no-wait]
+                 [--collect DIR] [--lora NAME[:STRENGTH]] [--dry-run]
 
 options:
   -h, --help            show this help message and exit
@@ -239,8 +240,13 @@ options:
   --hints               cover in ComfyUI, the default unless --strength is given: follow the
                         source's semantic hints (its audio codes) through MWAceStep15CoverGuider
                         instead of a partial denoise
-  --strength STRENGTH   cover: how closely to follow the source, 0-1 (ComfyUI: denoise = 1 -
-                        strength, in place of semantic hints)
+  --strength STRENGTH   cover: how closely to follow the source, 0-1 (REST: the share of steps
+                        steered by the source; ComfyUI: denoise = 1 - strength, in place of
+                        semantic hints)
+  --cover-noise 0-1     REST cover: start from the source mixed with noise instead of pure noise;
+                        higher stays closer (cover_noise_strength); a server on a Mac ignores it
+  --no-fsq              REST cover: steer by the source's full latents instead of its 5 Hz codes
+                        (task cover-nofsq)
   --model MODEL         REST route: DiT the server should use, e.g. acestep-v15-base
   --timeout TIMEOUT     ComfyUI: seconds for one take, from the start of its render; time behind
                         other jobs is not counted
@@ -369,7 +375,8 @@ options:
                    custom)
   --lufs LUFS
   --tp TP
-  --lra LRA
+  --lra LRA        squeeze the loudness range to this many LU (loudnorm, 1 to 20; newer ffmpeg to
+                   50); default: keep the source's range
   --peak PEAK      instead of loudness: gain so the sample peak sits here (-6 for a mastering
                    engineer); no limiter, source rate
   --rate RATE
@@ -435,8 +442,8 @@ Make a seamless loop
 
 ```text
 usage: mw.py loop [-h] --out OUT [--start START] [--end END] [--bars BARS] [--bpm BPM]
-                  [--beats-per-bar BEATS_PER_BAR] [--xfade XFADE] [--rate RATE] [--ogg]
-                  [--bits {16,24}]
+                  [--beats-per-bar BEATS_PER_BAR] [--xfade XFADE] [--intro-from S] [--rate RATE]
+                  [--ogg] [--bits {16,24}]
                   input
 
 positional arguments:
@@ -451,6 +458,8 @@ options:
   --bpm BPM
   --beats-per-bar BEATS_PER_BAR
   --xfade XFADE
+  --intro-from S        keep the take from S seconds up to --start as an intro that plays once,
+                        with the loop's points in the file
   --rate RATE
   --ogg                 also write an OGG with LOOPSTART/LOOPLENGTH tags
   --bits {16,24}        WAV depth: 16 is dithered, 24 needs no dither

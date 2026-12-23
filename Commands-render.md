@@ -33,7 +33,7 @@ python mw.py render tune.abc --check
  "duration_s": 12.0,
 ```
 
-42 more lines: [full output](https://raw.githubusercontent.com/wiki/m4bwav/musicwright/outputs/Commands-render-1.txt).
+67 more lines: [full output](https://raw.githubusercontent.com/wiki/m4bwav/musicwright/outputs/Commands-render-1.txt).
 
 Rendered with the built-in synth (this machine had no FluidSynth). The result is 13.5 seconds: 12 seconds of notes and the synth's decay:
 
@@ -126,7 +126,7 @@ python mw.py render wander.abc --check
  "duration_s": 9.125,
 ```
 
-42 more lines: [full output](https://raw.githubusercontent.com/wiki/m4bwav/musicwright/outputs/Commands-render-4.txt).
+48 more lines: [full output](https://raw.githubusercontent.com/wiki/m4bwav/musicwright/outputs/Commands-render-4.txt).
 
 ```sh
 python mw.py render tune.abc

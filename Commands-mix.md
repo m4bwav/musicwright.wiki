@@ -23,7 +23,8 @@ ls out/stems
    "offset_s": 0.0,
    "pan": -0.3,
    "high_shelf_db": 0.0,
-   "automation": null
+   "automation": null,
+   "pan_keys": null
   },
   {
    "file": "m2.wav",
@@ -31,10 +32,9 @@ ls out/stems
    "offset_s": 4.0,
    "pan": 0.3,
    "high_shelf_db": 0.0,
-   "automation": null
 ```
 
-19 more lines: [full output](https://raw.githubusercontent.com/wiki/m4bwav/musicwright/outputs/Commands-mix-1.txt).
+21 more lines: [full output](https://raw.githubusercontent.com/wiki/m4bwav/musicwright/outputs/Commands-mix-1.txt).
 
 The second file darkened by 6 dB above 3 kHz and faded from 0 to -12 dB over its first 6 seconds, the mix cut to the first file's length:
 
@@ -54,7 +54,8 @@ python mw.py mix m1.wav m2.wav --shelves 0,-6 --automate 2:0=0,6=-12,10=-12 --le
    "offset_s": 0.0,
    "pan": 0.0,
    "high_shelf_db": 0.0,
-   "automation": null
+   "automation": null,
+   "pan_keys": null
   },
   {
    "file": "m2.wav",
@@ -62,10 +63,9 @@ python mw.py mix m1.wav m2.wav --shelves 0,-6 --automate 2:0=0,6=-12,10=-12 --le
    "offset_s": 0.0,
    "pan": 0.0,
    "high_shelf_db": -6.0,
-   "automation": [
 ```
 
-26 more lines: [full output](https://raw.githubusercontent.com/wiki/m4bwav/musicwright/outputs/Commands-mix-2.txt).
+28 more lines: [full output](https://raw.githubusercontent.com/wiki/m4bwav/musicwright/outputs/Commands-mix-2.txt).
 
 ```sh
 python mw.py mix m1.wav m2.wav --gains 0,-6,3 --out out/x.wav

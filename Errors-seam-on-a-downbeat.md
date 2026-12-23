@@ -13,6 +13,7 @@ python mw.py loop take.wav --start 5 --bars 12 --bpm 96 --xfade 1.5 --out out/ta
  "ok": true,
  "out": "<work>/out/take_loop.wav",
  "loop_length_s": 30.0,
+ "loop_samples": 1440000,
  "source_window_s": [
   5.0,
   36.5
@@ -24,8 +25,14 @@ python mw.py loop take.wav --start 5 --bars 12 --bpm 96 --xfade 1.5 --out out/ta
   "p99_step": 308,
   "ratio": 0.85,
   "level_jump_db": 1.29,
-  "verdict": "clean"
+  "gap_ms": 0.0,
+  "verdict": "clean",
+  "why": [],
+  "channel": 1,
+  "samples": 1440000,
+  "rate": 48000
  },
+ "warnings": [],
  "ogg": "<work>/out/take_loop.ogg",
  "ogg_note": "LOOPSTART/LOOPLENGTH (in samples) are read by RPG Maker and some players; Unity ignores them, so set Loop on the AudioSource and import the WAV or this OGG",
  "bars": 12,

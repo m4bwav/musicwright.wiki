@@ -19,7 +19,7 @@
 
 ## Unity
 
-From `references/unity.md` (Unity 6.6 manual, checked 2026-10-17): music clips as Streaming with Vorbis compression, Load In Background on, Preload off; short loops and stingers Compressed In Memory. Unity ignores OGG loop tags and has no loop import setting, so a simple loop is `AudioSource.loop = true` on the file `mw.py loop` wrote, and intro then loop is two sources started with `PlayScheduled`, the second at the end of the first. The FAQ has [the snippet](FAQ#how-do-i-play-a-loop-in-unity).
+From `references/unity.md` (Unity 6.6 manual, checked 2026-10-17): music clips as Streaming with Vorbis compression, Load In Background on, Preload off; short loops and stingers Compressed In Memory. A simple loop is `AudioSource.loop = true` on the file `mw.py loop` wrote. Intro then loop is one WAV from `mw.py loop --intro-from`, whose loop points Unity reads (since 0.2.0), or two sources started with `PlayScheduled`, the second at the end of the first. Unity ignores the loop tags of an OGG. The FAQ has [the snippet](FAQ#how-do-i-play-a-loop-in-unity).
 
 ## Disclosure
 

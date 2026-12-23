@@ -27,7 +27,7 @@ cat studio/taste.md
 
 Appended by mw.py note; curate with musicwright-curate.
 
-- 2026-11-06: flute leads, never a drone under a solo (source: flute solo, October)
+- 2026-12-23: flute leads, never a drone under a solo (source: flute solo, October)
 [exit 0]
 ```
 

@@ -23,6 +23,7 @@ python mw.py monobass wide.wav --out out/wide_monobass.wav
   "low_correlation": null,
   "mono_fold_db": -0.0
  },
+ "warnings": [],
  "next": "listen: the low end should sit centred and firmer; nothing above the crossover changes"
 }
 [exit 0]

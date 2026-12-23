@@ -30,7 +30,7 @@ python mw.py verdict music/flute/takes/flute_s63389.flac keep --note "clean, bre
  "ok": true,
  "dir": "<work>/music/flute",
  "manifest": {
-  "musicwright": "0.1.17",
+  "musicwright": "0.2.0",
   "name": "Flute solo",
   "use": "listening",
   "duration_s": 60.0,
@@ -48,6 +48,6 @@ python mw.py verdict music/flute/takes/flute_s63389.flac keep --note "clean, bre
  "out": "<work>/music/flute/takes/flute_s63389.flac",
 ```
 
-23 more lines: [full output](https://raw.githubusercontent.com/wiki/m4bwav/musicwright/outputs/Commands-verdict-1.txt).
+24 more lines: [full output](https://raw.githubusercontent.com/wiki/m4bwav/musicwright/outputs/Commands-verdict-1.txt).
 
 `"matched_take": false` because the ledger has no `take` line for it; the verdict is recorded without a recipe, under the name `flute_s63389` (0.1.0 used `flute_s63389.flac`, which no take line could match).

@@ -2,6 +2,8 @@ musicwright is released as tags on GitHub. Each tag runs the release workflow, w
 
 | Version | Date | Tag points at | What it holds |
 |---|---|---|---|
+| 0.2.0 | 2026-12-23 | fb9c567 (pull request #230) | an intro and its loop in one file, one gain in `master`, `join` refuses short parts, `seam` on every channel, right OGG lengths; REST cover options |
+| 0.1.77 | 2026-12-22 | see the [CHANGELOG](https://github.com/m4bwav/musicwright/blob/main/CHANGELOG.md) for 0.1.64 to 0.1.77 | `lora-check` reads PEFT and ai-toolkit files, `gen` waits for a busy ComfyUI and keeps the good seeds, `lyriccheck` hears singing again |
 | 0.1.63 | 2026-12-19 | 83088b5 (pull request #197) | `render` reads procwright JSON, `render --mp4` synced piano-roll video, `--twice` determinism check, `mw.py spread` |
 | 0.1.19 | 2026-11-07 | 3211a94 (pull request #114) | blind test results: under-speech caption words removed, `qsin` kept for fade-outs, a roll-off note for 128 kbps MP3 |
 | 0.1.18 | 2026-11-06 | bbcb436 (pull request #110) | `diff`, `seam --chords`, `analyze --bpm` and `key_ends`, dither and `--bits` in `loop`, a clearer pack refusal |
@@ -23,6 +25,19 @@ musicwright is released as tags on GitHub. Each tag runs the release workflow, w
 | 0.1.2 | 2026-10-25 | b56242e (pull request #14) | the 0.1.1 commands and skills with three fixes found by this wiki's 0.1.1 run: `mixcheck` and `compare` on static ffmpeg 7.0.2, `seam` on a downbeat loop, `pulse` on a swelling tone |
 | 0.1.1 | 2026-10-23 | 2e5052d (pull request #10) | 25 `mw.py` commands, 5 recipes, 8 loudness presets with an `lra_hint`, notation, mix checks, layering, the listening-check rulings and the bug fixes below |
 | 0.1.0 | 2026-10-17 | e22d9f9 (pull request #4) | the seven skills, `mw.py` with 15 commands, 4 recipes, 8 loudness presets, the checks and CI |
+
+## 0.2.0 (2026-12-23)
+
+What to check when you upgrade:
+
+- `master` keeps the loudness range. `--lra` has no default any more (it was 11); give it when you want the range squeezed. Files that an older version reported as `dynamic` are worth mastering again.
+- `join` refuses a part that is too short for its slot. Read `crossfade_starts_s` for the hits; `crossfade_centres_s` still carries the same list.
+- `seam` reads every channel and finds silence at the seam, so a file that read "clean" can now read worse. Its reply has new fields: `gap_ms`, `why`, `channel`, `samples`, `rate`.
+- `edit`, `join`, `loop`, `curve` and `monobass` now always reply with a `warnings` list.
+- No command writes over one of its inputs any more.
+- An OGG that an older version tagged can be up to 841 samples too long with ffmpeg 9.1. Write it again if it has to loop.
+
+New: `loop --intro-from`, `gen --cover-noise` and `--no-fsq` on the REST route.
 
 ## 0.1.19 (2026-11-07)
 

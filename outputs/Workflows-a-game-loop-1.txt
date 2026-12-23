@@ -2,7 +2,7 @@
  "ok": true,
  "dir": "<work>/music/battle",
  "manifest": {
-  "musicwright": "0.1.17",
+  "musicwright": "0.2.0",
   "name": "Battle loop",
   "use": "game-loop",
   "duration_s": 40.0,
@@ -19,6 +19,7 @@
  "ok": true,
  "out": "<work>/music/battle/out/battle_loop.wav",
  "loop_length_s": 30.0,
+ "loop_samples": 1440000,
  "source_window_s": [
   5.0,
   36.5
@@ -30,8 +31,14 @@
   "p99_step": 308,
   "ratio": 0.85,
   "level_jump_db": 1.29,
-  "verdict": "clean"
+  "gap_ms": 0.0,
+  "verdict": "clean",
+  "why": [],
+  "channel": 1,
+  "samples": 1440000,
+  "rate": 48000
  },
+ "warnings": [],
  "bars": 12,
  "bpm": 96.0
 }
@@ -47,14 +54,15 @@
  "preset_note": "music assets for a game, mastered consistently below the full mix; balance in the engine mixer.",
  "lra_hint": "narrow for beds heard for minutes under sound effects; let one-shot cues swell",
  "normalization": "linear",
+ "gain_db": -2.2,
  "before": {
   "lufs_i": -15.8,
   "true_peak_dbtp": -3.5,
   "lra": 1.9
  },
  "after": {
-  "lufs_i": -17.9,
-  "true_peak_dbtp": -5.6,
+  "lufs_i": -18.0,
+  "true_peak_dbtp": -5.7,
   "lra": 1.9,
   "duration_s": 30.0,
   "sample_rate": 48000
@@ -67,11 +75,16 @@
  "files": [
   {
    "file": "music/battle/out/battle_loop_master.wav",
-   "seam_jump": 208,
-   "p99_step": 244,
+   "seam_jump": 203,
+   "p99_step": 239,
    "ratio": 0.85,
    "level_jump_db": 1.29,
-   "verdict": "clean"
+   "gap_ms": 0.0,
+   "verdict": "clean",
+   "why": [],
+   "channel": 1,
+   "samples": 1440000,
+   "rate": 48000
   }
  ]
 }

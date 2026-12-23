@@ -2,11 +2,17 @@
  "ok": true,
  "out": "<work>/music/short/out/score.wav",
  "duration_s": 46.0,
+ "crossfade_starts_s": [
+  24.0,
+  34.0
+ ],
  "crossfade_centres_s": [
   24.0,
   34.0
  ],
- "note": "each crossfade starts at the hit point and lasts --xfade seconds"
+ "xfade_s": 2.0,
+ "note": "each crossfade starts at its hit point: the next part is as loud as the last one 1 s later and alone after 2 s. For a hit that must land hard on the next part's first beat, join with --xfade 0.05. crossfade_centres_s is the old name of crossfade_starts_s",
+ "warnings": []
 }
 [exit 0]
 {
@@ -20,13 +26,14 @@
  "preset_note": "music bed or score under web video; one level for every cue in a film.",
  "lra_hint": "narrow: phones and laptops under speech; keep sections within a few LU of each other",
  "normalization": "linear",
+ "gain_db": 1.4,
  "before": {
   "lufs_i": -17.4,
   "true_peak_dbtp": -10.6,
   "lra": 8.3
  },
  "after": {
-  "lufs_i": -15.9,
+  "lufs_i": -16.0,
   "true_peak_dbtp": -9.2,
   "lra": 8.3,
   "duration_s": 46.0,

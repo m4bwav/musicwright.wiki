@@ -133,6 +133,6 @@
   "bpm",
   "key"
  ],
- "ignored_note": "this model has no tempo or key input; put them in the caption"
+ "ignored_note": "this model has no tempo, key or language input; put tempo and key in the caption"
 }
 [exit 0]

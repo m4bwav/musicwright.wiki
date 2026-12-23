@@ -17,7 +17,8 @@ python mw.py edit take.wav --start 5 --end 35 --fade-in 0.5 --fade-out 2 --rate 
  "duration_s": 20.0,
  "sample_rate": 48000,
  "channels": 1,
- "codec": "pcm_s24le"
+ "codec": "pcm_s24le",
+ "warnings": []
 }
 [exit 0]
 {
@@ -27,7 +28,8 @@ python mw.py edit take.wav --start 5 --end 35 --fade-in 0.5 --fade-out 2 --rate 
  "duration_s": 30.0,
  "sample_rate": 48000,
  "channels": 2,
- "codec": "vorbis"
+ "codec": "vorbis",
+ "warnings": []
 }
 [exit 0]
 ```

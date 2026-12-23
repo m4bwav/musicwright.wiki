@@ -22,7 +22,7 @@ Not through musicwright's automation. Suno has no public API, so the skills neve
 
 ## How do I play a loop in Unity?
 
-Cut it with `mw.py loop` ([Commands](Commands-loop)), import the WAV (or the OGG `--ogg` writes) and set Loop on the AudioSource. Unity ignores the OGG's `LOOPSTART` and `LOOPLENGTH` tags and has no loop import setting. For an intro that runs into a loop, use two AudioSources and schedule the second to start when the first ends; the game skill's `references/unity.md` (Unity 6.6 manual, checked 2026-10-17) gives:
+Cut it with `mw.py loop` ([Commands](Commands-loop)), import the WAV and set Loop on the AudioSource. For an intro that runs into its loop, add `--intro-from` ([example](Commands-loop#an-intro-in-the-same-file)): Unity reads the loop points in the WAV, plays the intro once and repeats the rest. It ignores the `LOOPSTART` and `LOOPLENGTH` tags of an OGG. Test it in the build you ship: the game skill's `references/unity.md` lists the cases where Unity handled loop points differently. Two AudioSources work everywhere; schedule the second to start when the first ends:
 
 <!-- snippets: skip (from the game skill's references/unity.md; not compiled for this wiki) -->
 ```csharp

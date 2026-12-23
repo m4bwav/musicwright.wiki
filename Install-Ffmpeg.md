@@ -29,6 +29,8 @@ Not tested on macOS; written from <https://ffmpeg.org/download.html>, read 2026-
 brew install ffmpeg
 ```
 
+Homebrew's `ffmpeg` is built without libvorbis, so `mw.py` writes OGG files with ffmpeg's own, plainer encoder; their length is right since 0.2.0. `brew install ffmpeg-full` has libvorbis. `mw.py doctor` says when it is missing.
+
 ## Linux
 
 These steps are for Debian and Ubuntu.

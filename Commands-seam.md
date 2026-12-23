@@ -2,7 +2,7 @@
 
 # seam
 
-Scores how audible a file's loop point is: `seam_jump` is the difference between the last and the first sample (16-bit, left channel), `p99_step` the file's own 99th-percentile sample-to-sample step, `ratio` the first over the second, and `level_jump_db` the level at the start against the level at the end. Since 0.1.2 each end's level is read from a robust line (Theil-Sen) through the 50 ms window levels over that half second, taken at the seam, so one drum hit on the first beat, or a swell running through the seam, does not count as a jump. 0.1.1 took the median of those windows; 0.1.0 compared the first and last 50 ms alone. Verdicts: "clean" (ratio 2 or less, level jump under 3 dB), "check by ear" (ratio 5 or less, under 6 dB), otherwise "audible seam likely". Files that are not 16-bit WAV are converted first.
+Scores how audible a file's loop point is, on the channel where it is worst (`channel`). `seam_jump` is the difference between the last and the first sample (16-bit), `p99_step` the file's own 99th-percentile sample-to-sample step, `ratio` the first over the second, `level_jump_db` the level at the start against the level at the end, and `gap_ms` a silence at the seam that the music has nowhere else. Each end's level is read from a robust line (Theil-Sen) through the 50 ms window levels over half a second, taken at the seam, so one drum hit on the first beat, or a swell running through the seam, does not count as a jump. Verdicts: "clean" (ratio 2 or less, level jump under 3 dB), "check by ear" (ratio 5 or less, under 6 dB), otherwise "audible seam likely"; `why` names the fault. A file with loop points is scored where its loop joins, not at its ends. Files that are not 16-bit WAV are converted first. Before 0.2.0 only the left channel was read, and silence at the seam went unnoticed.
 
 A tone cut mid-cycle, the loop above, and its OGG:
 
@@ -20,7 +20,14 @@ python mw.py seam hardcut.wav out/take_loop.wav out/take_loop.ogg
    "p99_step": 236,
    "ratio": 17.31,
    "level_jump_db": 0.0,
-   "verdict": "audible seam likely"
+   "gap_ms": 0.0,
+   "verdict": "audible seam likely",
+   "why": [
+    "the waveform jumps at the seam by 17.31 times the file's usual step"
+   ],
+   "channel": 1,
+   "samples": 96027,
+   "rate": 48000
   },
   {
    "file": "out/take_loop.wav",
@@ -28,15 +35,25 @@ python mw.py seam hardcut.wav out/take_loop.wav out/take_loop.ogg
    "p99_step": 308,
    "ratio": 0.85,
    "level_jump_db": 1.29,
-   "verdict": "clean"
+   "gap_ms": 0.0,
+   "verdict": "clean",
+   "why": [],
+   "channel": 1,
+   "samples": 1440000,
+   "rate": 48000
   },
   {
    "file": "out/take_loop.ogg",
-   "seam_jump": 173,
+   "seam_jump": 315,
    "p99_step": 311,
-   "ratio": 0.56,
+   "ratio": 1.01,
    "level_jump_db": 1.27,
-   "verdict": "clean"
+   "gap_ms": 0.0,
+   "verdict": "clean",
+   "why": [],
+   "channel": 1,
+   "samples": 1440000,
+   "rate": 48000
   }
  ]
 }
@@ -61,7 +78,14 @@ python mw.py seam step.wav
    "p99_step": 754,
    "ratio": 0.5,
    "level_jump_db": 6.02,
-   "verdict": "audible seam likely"
+   "gap_ms": 0.0,
+   "verdict": "audible seam likely",
+   "why": [
+    "the level changes by +6.0 dB across the seam"
+   ],
+   "channel": 1,
+   "samples": 480000,
+   "rate": 48000
   }
  ]
 }

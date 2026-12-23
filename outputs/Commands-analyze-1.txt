@@ -13,6 +13,14 @@
    "runner_up_relation": "parallel",
    "onset_strength_mean": 0.46,
    "note": "tempo can come back doubled or halved; key estimates on modal or pentatonic music often name the relative major/minor",
+   "key_ends": {
+    "head": "A major",
+    "tail": "A major",
+    "agree_with_whole": [
+     "head",
+     "tail"
+    ]
+   },
    "tuning": {
     "cents": -3.0,
     "spread_cents": 0.0,

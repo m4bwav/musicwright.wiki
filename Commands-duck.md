@@ -2,7 +2,7 @@
 
 # duck
 
-Ducks music under dialogue or a video's own sound with a sidechain compressor keyed by the `--under` input, and mixes the two. When `--under` has a video stream and `--out` ends in `.mp4`, `.mov` or `.mkv`, the video is copied and the new mix becomes its sound (AAC 256 kb/s). Options: `--under` and `--out` (required), `--music-gain` (dB before ducking, default 0), `--threshold` (0.03), `--ratio` (4), `--attack` (40 ms), `--release` (500 ms), `--stem` (write the ducked music alone instead of the mix). Since 0.1.1 the result says what it `returns` and its `duration_s`.
+Ducks music under dialogue or a video's own sound with a sidechain compressor keyed by the `--under` input, and mixes the two. When `--under` has a video stream and `--out` ends in `.mp4`, `.mov`, `.mkv`, `.m4v` or `.webm`, the video is copied and the new mix becomes its sound (AAC 256 kb/s). Options: `--under` and `--out` (required), `--music-gain` (dB before ducking, default 0), `--threshold` (0.03), `--ratio` (4), `--attack` (40 ms), `--release` (500 ms), `--stem` (write the ducked music alone instead of the mix). Since 0.1.1 the result says what it `returns` and its `duration_s`.
 
 The joined score under a 20-second dialogue stand-in (bursts of a 900 Hz tone, two seconds in every six):
 

@@ -67,6 +67,6 @@ python mw.py curve arc.wav --shape 0:-30,20:-18,50%:-14,end:-24
       -18.0
 ```
 
-19 more lines: [full output](https://raw.githubusercontent.com/wiki/m4bwav/musicwright/outputs/Errors-curve-1.txt).
+20 more lines: [full output](https://raw.githubusercontent.com/wiki/m4bwav/musicwright/outputs/Errors-curve-1.txt).
 
 </details>

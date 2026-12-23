@@ -57,6 +57,12 @@
   "flag": false,
   "reading": "a hint, not an error: chromatic notes on strong beats can be meant; when the key was not declared it was estimated, so declare K: or a key signature"
  },
+ "chord_fit": null,
+ "cadence": null,
+ "bar_lengths": {
+  "ok": true,
+  "bad": []
+ },
  "next": "fix the warnings (a bar that is too long or short usually means a wrong note length); melody hints are rules of thumb for lines you wrote, not errors; then render with --out"
 }
 [exit 0]

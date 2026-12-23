@@ -9,7 +9,8 @@
    "offset_s": 0.0,
    "pan": -0.3,
    "high_shelf_db": 0.0,
-   "automation": null
+   "automation": null,
+   "pan_keys": null
   },
   {
    "file": "m2.wav",
@@ -17,7 +18,8 @@
    "offset_s": 4.0,
    "pan": 0.3,
    "high_shelf_db": 0.0,
-   "automation": null
+   "automation": null,
+   "pan_keys": null
   }
  ],
  "scaled_db": 0.0,

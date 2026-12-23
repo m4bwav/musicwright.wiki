@@ -26,7 +26,7 @@ cat music/flute/ledger.jsonl
 
 ```text
 {
- "musicwright": "0.1.17",
+ "musicwright": "0.2.0",
  "name": "Flute solo",
  "use": "listening",
  "duration_s": 60.0,

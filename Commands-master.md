@@ -2,7 +2,7 @@
 
 # master
 
-Two-pass loudness normalisation with ffmpeg's `loudnorm` to a preset from `loudness.json`, resampled to 48 kHz, with before and after numbers. Options: `--preset` (default `streaming`), `--lufs` and `--tp` (override the targets), `--lra` (default 11), `--peak` (gain only instead, below), `--rate` (default 48000), `--out` (default `<input name>_<preset>.wav` beside the input). WAV output is 24-bit. Since 0.1.1 the result carries the preset's `lra_hint`, advice on how much loudness range suits the destination.
+Brings a file to a loudness preset from `loudness.json`, resampled to 48 kHz, with before and after numbers. Since 0.2.0 it applies one plain gain wherever the peaks allow it (`normalization` is `linear`, and `gain_db` says how much), so the piece keeps its dynamics. When they do not, it runs ffmpeg's two-pass `loudnorm`, which re-levels the piece, and the warning says by how much to lower the target instead ([below](#when-one-gain-is-not-enough)). Options: `--preset` (default `streaming`), `--lufs` and `--tp` (override the targets), `--lra` (squeeze the loudness range to this many LU; without it the range stays), `--peak` (gain only, below), `--rate` (default 48000), `--out` (default `<input name>_<preset>.wav` beside the input). WAV output is 24-bit. `lra_hint` is the preset's advice on how much loudness range suits the destination.
 
 ```sh
 python mw.py master take.wav --preset streaming --out out/take_streaming.wav
@@ -20,15 +20,16 @@ python mw.py master take.wav --preset streaming --out out/take_streaming.wav
  "preset_note": "Spotify normalises to -14 LUFS; keep TP below -1 dBTP (-2 if the master is louder than -14). YouTube turns loud tracks down to about -14.",
  "lra_hint": "wide is fine: normalisation turns loud masters down, so dynamics cost nothing here",
  "normalization": "linear",
+ "gain_db": 2.0,
  "before": {
   "lufs_i": -16.0,
   "true_peak_dbtp": -4.3,
   "lra": 1.9
  },
  "after": {
-  "lufs_i": -13.9,
-  "true_peak_dbtp": -2.2,
-  "lra": 1.9,
+  "lufs_i": -14.0,
+  "true_peak_dbtp": -2.3,
+  "lra": 1.8,
   "duration_s": 45.0,
   "sample_rate": 48000
  },
@@ -55,15 +56,16 @@ python mw.py master take.wav --preset game-music --out out/take_game.wav
  "preset_note": "music assets for a game, mastered consistently below the full mix; balance in the engine mixer.",
  "lra_hint": "narrow for beds heard for minutes under sound effects; let one-shot cues swell",
  "normalization": "linear",
+ "gain_db": -2.0,
  "before": {
   "lufs_i": -16.0,
   "true_peak_dbtp": -4.3,
   "lra": 1.9
  },
  "after": {
-  "lufs_i": -17.9,
-  "true_peak_dbtp": -6.2,
-  "lra": 1.9,
+  "lufs_i": -18.0,
+  "true_peak_dbtp": -6.3,
+  "lra": 1.8,
   "duration_s": 45.0,
   "sample_rate": 48000
  },
@@ -90,15 +92,16 @@ python mw.py master take.wav --lufs -20 --tp -2 --out out/take_minus20.wav
  "preset_note": null,
  "lra_hint": null,
  "normalization": "linear",
+ "gain_db": -4.0,
  "before": {
   "lufs_i": -16.0,
   "true_peak_dbtp": -4.3,
   "lra": 1.9
  },
  "after": {
-  "lufs_i": -19.9,
-  "true_peak_dbtp": -8.2,
-  "lra": 1.9,
+  "lufs_i": -20.0,
+  "true_peak_dbtp": -8.3,
+  "lra": 1.8,
   "duration_s": 45.0,
   "sample_rate": 48000
  },
@@ -107,7 +110,7 @@ python mw.py master take.wav --lufs -20 --tp -2 --out out/take_minus20.wav
 [exit 0]
 ```
 
-Without `--out`, the file is written beside the input. This one is a steady test tone, which loudnorm will not treat linearly; the warning now says that peaks were not the cause ([Errors](Errors-master-says-dynamic)):
+Without `--out`, the file is written beside the input. This one is a steady test tone. Before 0.2.0 loudnorm re-levelled such a tone; now it gets one gain like any other file:
 
 ```sh
 python mw.py master tone.wav --preset broadcast
@@ -124,25 +127,66 @@ python mw.py master tone.wav --preset broadcast
  },
  "preset_note": "EBU R128 v5.0 (Nov 2023): -23 LUFS +-0.5 LU.",
  "lra_hint": "moderate: narrower than cinema, wider than phones",
- "normalization": "dynamic",
+ "normalization": "linear",
+ "gain_db": -9.7,
  "before": {
   "lufs_i": -13.3,
   "true_peak_dbtp": -5.2,
   "lra": 0.0
  },
  "after": {
-  "lufs_i": -23.0,
-  "true_peak_dbtp": -14.6,
+  "lufs_i": -23.3,
+  "true_peak_dbtp": -14.9,
   "lra": 0.0,
   "duration_s": 12.0,
   "sample_rate": 48000
  },
+ "warnings": []
+}
+[exit 0]
+```
+
+### When one gain is not enough
+
+The take peaks at -4.3 dBTP, so it can rise 3.3 dB before it passes the ceiling. A target of -8 LUFS needs 8 dB:
+
+```sh
+python mw.py master take.wav --lufs -8 --out out/take_loud.wav
+```
+
+```text
+{
+ "ok": true,
+ "out": "<work>/out/take_loud.wav",
+ "preset": "custom",
+ "target": {
+  "lufs": -8.0,
+  "true_peak": -1.0
+ },
+ "preset_note": null,
+ "lra_hint": null,
+ "normalization": "dynamic",
+ "gain_db": null,
+ "before": {
+  "lufs_i": -16.0,
+  "true_peak_dbtp": -4.3,
+  "lra": 1.9
+ },
+ "after": {
+  "lufs_i": -8.1,
+  "true_peak_dbtp": -1.0,
+  "lra": 1.7,
+  "duration_s": 45.0,
+  "sample_rate": 48000
+ },
  "warnings": [
-  "loudnorm used dynamic mode on a source with almost no loudness range (LRA 0.0), as it does on steady tones and drones; peaks were not the cause. Check the result's level; the sound is usually unchanged."
+  "loudnorm changed the dynamics (dynamic mode): the target needs +8.0 dB and the peaks allow +3.3. To keep them, lower the target by 4.7 dB."
  ]
 }
 [exit 0]
 ```
+
+The file lands on the target, but quiet and loud parts moved closer together. Follow the warning to keep them as they were ([Errors](Errors-master-says-dynamic)).
 
 An unknown preset lists the eight names:
 
@@ -223,6 +267,7 @@ python mw.py master take.wav quiet_end.wav --shared-gain --preset game-music --o
  "gain_db": -2.0,
  "files": [
   {
+   "file": "take.wav",
    "out": "<work>/out/shared/take_shared.wav",
    "before_lufs": -16.0,
    "after": {
@@ -231,10 +276,9 @@ python mw.py master take.wav quiet_end.wav --shared-gain --preset game-music --o
     "lra": 1.8,
     "duration_s": 45.0,
     "sample_rate": 48000
-   }
 ```
 
-17 more lines: [full output](https://raw.githubusercontent.com/wiki/m4bwav/musicwright/outputs/Commands-master-1.txt).
+19 more lines: [full output](https://raw.githubusercontent.com/wiki/m4bwav/musicwright/outputs/Commands-master-1.txt).
 
 The two files stay 5.8 LU apart, before and after. Several files without the option, one file with it, and the option with `--peak` are refused:
 

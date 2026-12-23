@@ -2,10 +2,52 @@
 
 # master says "dynamic"
 
-`master` runs ffmpeg's `loudnorm` twice and asks for one linear gain (`linear=true`). When loudnorm declines, `normalization` is `"dynamic"`. There are two reasons, and since 0.1.1 the warning names the one that applies:
+`"normalization": "dynamic"` means that ffmpeg's `loudnorm` re-levelled the piece: quiet and loud parts moved closer together. Since 0.2.0 that happens in two cases only:
 
-- The source has almost no loudness range (its first-pass LRA is under 1 LU), as a steady tone or drone has. loudnorm then used dynamic mode whichever way the gain went: turning the steady test tone down to `broadcast` ([Commands](Commands-master)) and turning it up 1.3 LU both came back dynamic. The warning says peaks were not the cause.
-- Otherwise the warning is "loudnorm fell back to dynamic mode (the target needs more gain than the peaks allow); dynamics were changed. Lower the target or accept it." (from the code; no run here met it).
+- The target needs more gain than the peaks allow. The warning gives both numbers and says by how much to lower the target to keep the dynamics.
+- You asked for it with `--lra`, which squeezes the loudness range to that many LU.
+
+In every other case `master` applies one gain to the whole file and says `linear`.
+
+```sh
+python mw.py master take.wav --lufs -8 --out out/take_loud.wav
+```
+
+```text
+{
+ "ok": true,
+ "out": "<work>/out/take_loud.wav",
+ "preset": "custom",
+ "target": {
+  "lufs": -8.0,
+  "true_peak": -1.0
+ },
+ "preset_note": null,
+ "lra_hint": null,
+ "normalization": "dynamic",
+ "gain_db": null,
+ "before": {
+  "lufs_i": -16.0,
+  "true_peak_dbtp": -4.3,
+  "lra": 1.9
+ },
+ "after": {
+  "lufs_i": -8.1,
+  "true_peak_dbtp": -1.0,
+  "lra": 1.7,
+  "duration_s": 45.0,
+  "sample_rate": 48000
+ },
+ "warnings": [
+  "loudnorm changed the dynamics (dynamic mode): the target needs +8.0 dB and the peaks allow +3.3. To keep them, lower the target by 4.7 dB."
+ ]
+}
+[exit 0]
+```
+
+Here -12.7 LUFS is the loudest target that keeps the take as it is: `--lufs -12.7`.
+
+A steady tone or a drone, which used to come back dynamic whichever way the gain went, gets one gain now:
 
 ```sh
 python mw.py master tone.wav --lufs -12 --tp -1 --out out/tone_up.wav
@@ -22,24 +64,27 @@ python mw.py master tone.wav --lufs -12 --tp -1 --out out/tone_up.wav
  },
  "preset_note": null,
  "lra_hint": null,
- "normalization": "dynamic",
+ "normalization": "linear",
+ "gain_db": 1.3,
  "before": {
   "lufs_i": -13.3,
   "true_peak_dbtp": -5.2,
   "lra": 0.0
  },
  "after": {
-  "lufs_i": -12.0,
-  "true_peak_dbtp": -3.6,
+  "lufs_i": -12.3,
+  "true_peak_dbtp": -3.9,
   "lra": 0.0,
   "duration_s": 12.0,
   "sample_rate": 48000
  },
- "warnings": [
-  "loudnorm used dynamic mode on a source with almost no loudness range (LRA 0.0), as it does on steady tones and drones; peaks were not the cause. Check the result's level; the sound is usually unchanged."
- ]
+ "warnings": []
 }
 [exit 0]
 ```
 
-Files whose measured range was above zero (the stand-in take at 1.9 LU, the joined score at 8.3 LU, the trimmed download at 0.3 LU) got `linear` for every target tried. The numbers still landed on the target here (-23.0 and -12.0 LUFS). The produce skill's advice for fades follows from this: fade before `master` when it reports `linear`, after it when it reports `dynamic`.
+## Before 0.2.0
+
+`master` handed every file to `loudnorm` with a loudness range of 11 LU as its target. A source with a wider range than that, or with almost none, came back dynamic even when one gain would have done. A file mastered with an older version and reported as `dynamic` is worth mastering again.
+
+Fades: fade before `master` when it reports `linear`, after it when it reports `dynamic`.

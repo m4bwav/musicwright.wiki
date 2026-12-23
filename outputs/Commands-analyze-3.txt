@@ -13,6 +13,11 @@
    "runner_up_relation": null,
    "onset_strength_mean": 0.023,
    "note": "tempo can come back doubled or halved; key estimates on modal or pentatonic music often name the relative major/minor",
+   "key_ends": {
+    "head": "G minor",
+    "tail": "E minor",
+    "agree_with_whole": []
+   },
    "tuning": {
     "cents": -3.4,
     "spread_cents": 4.6,

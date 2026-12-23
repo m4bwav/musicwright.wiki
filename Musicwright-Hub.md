@@ -29,7 +29,7 @@ Each row spans its own file's length (45 s, 8 s and 26 s here), so columns do no
 - One GPU-heavy job at a time on a shared card; never cancel someone else's job.
 - Install nothing and spend nothing without asking.
 
-Gotchas it carries: short renders often go quiet at the end (render longer, then trim); MP3 adds silence that breaks loops; cfg 7 on ACE-Step XL sounds harsh to some listeners (the default recipe uses 4.5); `master` says "dynamic" when loudnorm could not apply one gain ([why](Errors-master-says-dynamic)).
+Gotchas it carries: short renders often go quiet at the end (render longer, then trim); MP3 adds silence that breaks loops; cfg 7 on ACE-Step XL sounds harsh to some listeners (the default recipe uses 4.5); `master` says "dynamic" when the target needs more gain than the peaks allow ([why](Errors-master-says-dynamic)).
 
 ## Files
 

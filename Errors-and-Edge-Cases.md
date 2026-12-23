@@ -1,4 +1,4 @@
-Every error below was printed by `mw.py` 0.1.17 (tag `v0.1.17`, 6eef41b; 0.1.19 changed none of them except the SFT pack refusal, on [Commands](Commands)) in the runs these pages come from, unless it says "from the code". The behaviour notes are things the README and the skills do not say.
+Every error below was printed by `mw.py` 0.1.17 on 2026-11-06 or, where 0.2.0 answers something else, by 0.2.0 on 2026-12-23, unless it says "from the code". The behaviour notes are things the README and the skills do not say.
 
 | Page | What it covers |
 |---|---|
@@ -6,7 +6,7 @@ Every error below was printed by `mw.py` 0.1.17 (tag `v0.1.17`, 6eef41b; 0.1.19 
 | [ffmpeg missing or failing](Errors-ffmpeg-missing-or-failing) | With no ffmpeg on `PATH` and no `MUSICWRIGHT_FFMPEG`, an audio command names the first tool it looked for (`measure` asks ffprobe first): |
 | [new](Errors-new) | `new` refuses a folder that already has `music.json`: |
 | [gen](Errors-gen) | The third and fourth commands point at a closed port, so nothing was submitted. |
-| [master says "dynamic"](Errors-master-says-dynamic) | `master` runs ffmpeg's `loudnorm` twice and asks for one linear gain (`linear=true`). |
+| [master says "dynamic"](Errors-master-says-dynamic) | The target needs more gain than the peaks allow, or you asked for a smaller loudness range; the piece was re-levelled. |
 | [seam on a downbeat](Errors-seam-on-a-downbeat) | 0.1.1 changed `seam`'s `level_jump_db` from the first and last 50 ms to the median of 50 ms windows over the first and last half second, so... |
 | [duck length and mix](Errors-duck-length-and-mix) |  |
 | [monobass on opposite-phase lows](Errors-monobass-on-opposite-phase-lows) | `monobass` sends the mid signal of the lows to both channels. |

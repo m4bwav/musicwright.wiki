@@ -35,7 +35,7 @@ python mw.py curve level.wav arc.wav --shape 0:-30,10:-18,50%:-14,end:-24
      "target_lufs": [
 ```
 
-69 more lines: [full output](https://raw.githubusercontent.com/wiki/m4bwav/musicwright/outputs/Commands-curve-1.txt).
+70 more lines: [full output](https://raw.githubusercontent.com/wiki/m4bwav/musicwright/outputs/Commands-curve-1.txt).
 
 `arc.wav` ranks first, at 1.48 LU rms and correlation 0.94; the steady tone misses by 3.35 LU, and its correlation is null because its loudness never moves. The output's `reading` calls under about 2 LU a follow and over 4 a miss; the project's research notes say those lines have not been judged on real cues. With `--absolute`, the offset stays in the score:
 
@@ -68,7 +68,7 @@ python mw.py curve arc.wav --shape 0:-30,10:-18,50%:-14,end:-24 --absolute
       -18.0
 ```
 
-28 more lines: [full output](https://raw.githubusercontent.com/wiki/m4bwav/musicwright/outputs/Commands-curve-2.txt).
+29 more lines: [full output](https://raw.githubusercontent.com/wiki/m4bwav/musicwright/outputs/Commands-curve-2.txt).
 
 </details>
 

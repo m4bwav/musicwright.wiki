@@ -2,7 +2,7 @@
  "ok": true,
  "dir": "<work>/music/flute",
  "manifest": {
-  "musicwright": "0.1.17",
+  "musicwright": "0.2.0",
   "name": "Flute solo",
   "use": "listening",
   "duration_s": 60.0,
@@ -22,7 +22,8 @@
  "duration_s": 8.0,
  "sample_rate": 8000,
  "channels": 1,
- "codec": "flac"
+ "codec": "flac",
+ "warnings": []
 }
 [exit 0]
 {

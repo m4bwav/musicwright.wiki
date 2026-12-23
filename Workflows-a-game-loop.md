@@ -16,7 +16,7 @@ python mw.py seam music/battle/out/battle_loop_master.wav
  "ok": true,
  "dir": "<work>/music/battle",
  "manifest": {
-  "musicwright": "0.1.17",
+  "musicwright": "0.2.0",
   "name": "Battle loop",
   "use": "game-loop",
   "duration_s": 40.0,
@@ -34,6 +34,6 @@ python mw.py seam music/battle/out/battle_loop_master.wav
  "out": "<work>/music/battle/out/battle_loop.wav",
 ```
 
-58 more lines: [full output](https://raw.githubusercontent.com/wiki/m4bwav/musicwright/outputs/Workflows-a-game-loop-1.txt).
+71 more lines: [full output](https://raw.githubusercontent.com/wiki/m4bwav/musicwright/outputs/Workflows-a-game-loop-1.txt).
 
-What to read in it: the loop is exactly 30.0 s; `master` applied one gain (`linear`) from -15.8 to -17.9 LUFS; the seam ratio stayed 0.85 after mastering. The loop starts on the kick and the level jump reads 1.29 dB, "clean" (0.1.1 read 3.5 dB and "check by ear": [why](Errors-seam-on-a-downbeat)); a listener plays the loop three times through before it ships. For Unity, import the WAV and set Loop on the AudioSource ([FAQ](FAQ#how-do-i-play-a-loop-in-unity)).
+What to read in it: the loop is exactly 30.0 s; `master` applied one gain (`linear`) from -15.8 to -18.0 LUFS; the seam ratio stayed 0.85 after mastering. The loop starts on the kick and the level jump reads 1.29 dB, "clean" (0.1.1 read 3.5 dB and "check by ear": [why](Errors-seam-on-a-downbeat)); a listener plays the loop three times through before it ships. For Unity, import the WAV and set Loop on the AudioSource ([FAQ](FAQ#how-do-i-play-a-loop-in-unity)).
