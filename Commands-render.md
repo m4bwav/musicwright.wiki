@@ -128,6 +128,8 @@ python mw.py render wander.abc --check
 
 48 more lines: [full output](https://raw.githubusercontent.com/wiki/m4bwav/musicwright/outputs/Commands-render-4.txt).
 
+The MIDI file goes beside the audio under the same name. Since 0.2.1 `render` replaces such a file only when `render` wrote it. With a MIDI file of your own at `out/tune.mid`, `python mw.py render tune.abc --out out/tune.wav` leaves it alone, writes `out/tune_render.mid` and says so in `warnings`: "tune.mid was there and is not from mw.py render, so it stays; the MIDI of this render is tune_render.mid". A file that an older version of `render` wrote carries no mark and counts as yours. `--midi` still names the file yourself.
+
 ```sh
 python mw.py render tune.abc
 python mw.py render tune.abc --out out/tune.mid

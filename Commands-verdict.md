@@ -30,7 +30,7 @@ python mw.py verdict music/flute/takes/flute_s63389.flac keep --note "clean, bre
  "ok": true,
  "dir": "<work>/music/flute",
  "manifest": {
-  "musicwright": "0.2.0",
+  "musicwright": "0.2.1",
   "name": "Flute solo",
   "use": "listening",
   "duration_s": 60.0,

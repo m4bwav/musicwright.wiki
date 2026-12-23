@@ -13,7 +13,7 @@ python mw.py new music/menu --name "Main menu" --use game-loop --duration 150
  "ok": true,
  "dir": "<work>/music/menu",
  "manifest": {
-  "musicwright": "0.2.0",
+  "musicwright": "0.2.1",
   "name": "Main menu",
   "use": "game-loop",
   "duration_s": 150.0,

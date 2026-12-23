@@ -208,6 +208,8 @@ python mw.py gen --recipe minimax-music3 --caption-file caption.txt --duration 1
 
 </details>
 
+On the REST server a seed can fail while the others work. Since 0.2.1 the run then goes on: the finished takes are in the ledger and `failed` names the seeds that gave nothing. When the server stops answering, the run ends and keeps what it has.
+
 The REST route prints one payload per seed, and since 0.1.1 the task. It takes `--bpm` and `--key` (as `bpm` and `key_scale`):
 
 ```sh

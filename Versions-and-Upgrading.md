@@ -2,6 +2,7 @@ musicwright is released as tags on GitHub. Each tag runs the release workflow, w
 
 | Version | Date | Tag points at | What it holds |
 |---|---|---|---|
+| 0.2.1 | 2026-12-23 | d3ce8b3 (pull request #232) | `render` keeps a MIDI file it did not write; on the REST server a failed seed no longer costs the ledger rows of the other takes |
 | 0.2.0 | 2026-12-23 | fb9c567 (pull request #230) | an intro and its loop in one file, one gain in `master`, `join` refuses short parts, `seam` on every channel, right OGG lengths; REST cover options |
 | 0.1.77 | 2026-12-22 | see the [CHANGELOG](https://github.com/m4bwav/musicwright/blob/main/CHANGELOG.md) for 0.1.64 to 0.1.77 | `lora-check` reads PEFT and ai-toolkit files, `gen` waits for a busy ComfyUI and keeps the good seeds, `lyriccheck` hears singing again |
 | 0.1.63 | 2026-12-19 | 83088b5 (pull request #197) | `render` reads procwright JSON, `render --mp4` synced piano-roll video, `--twice` determinism check, `mw.py spread` |
