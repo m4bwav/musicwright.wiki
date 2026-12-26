@@ -6,6 +6,8 @@ Since 0.1.6, `--task cover` and `--task repaint` run on the ACE-Step ComfyUI rec
 
 The other custom nodes, `MWAceStep15TaskTextEncode`, `MWAceStep15ExtractGuider` and `MWAceStep15CoverGuider`, are vendored from ComfyUI_RyanOnTheInside at 52daf66 (MIT) with its import-time mask patch left out. All of them ship in `skills/musicwright/comfy_nodes/musicwright_nodes`: copy that folder into ComfyUI's `custom_nodes` and restart ComfyUI. A real run checks the host for the node first ([Errors](Errors-gen#gen-with-a-source-inside-comfyui)).
 
+Since 0.3.0 the folder also holds three ready workflows, so none of this needs a graph drawn by hand: after the restart, open Browse Templates in ComfyUI and pick "Cover a song", "Redo a part of a song" or "Take one instrument out" under musicwright_nodes. Load your song in the node YOUR SONG and run. If you copied the folder before 0.3.0, copy it again.
+
 ```sh
 python mw.py gen --task cover --src take.wav --strength 0.7 --caption "warm felt piano, same tune" --duration 45 --bpm 96 --key "A minor" --seeds 21 --name cover --out music/cover/takes --dry-run
 ```
