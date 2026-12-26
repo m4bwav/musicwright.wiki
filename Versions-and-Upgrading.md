@@ -2,6 +2,7 @@ musicwright is released as tags on GitHub. Each tag runs the release workflow, w
 
 | Version | Date | Tag points at | What it holds |
 |---|---|---|---|
+| 0.3.1 | 2026-12-26 | c7e6d70 (pull request #235) | corrected notes in two of the ComfyUI templates |
 | 0.3.0 | 2026-12-25 | a8d1483 (pull request #234) | ComfyUI templates for cover, repaint and extract, shown in Browse Templates |
 | 0.2.1 | 2026-12-23 | d3ce8b3 (pull request #232) | `render` keeps a MIDI file it did not write; on the REST server a failed seed no longer costs the ledger rows of the other takes |
 | 0.2.0 | 2026-12-23 | fb9c567 (pull request #230) | an intro and its loop in one file, one gain in `master`, `join` refuses short parts, `seam` on every channel, right OGG lengths; REST cover options |
